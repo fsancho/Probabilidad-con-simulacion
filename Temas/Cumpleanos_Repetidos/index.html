@@ -1,0 +1,355 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Cumpleaños repetidos
+
+En [La apuesta del caballero de Méré](../La_Apuesta_de_Mere/index.html) vimos que, cuando todos los resultados son igual de probables, calcular una probabilidad es **contar**. Contar parece lo más fácil del mundo, y es donde más se equivoca la gente. En este capítulo aprendemos a contar sin escribir la lista, y lo hacemos con un problema en el que casi todas las intuiciones fallan, y siempre hacia el mismo lado.
+
+## El problema
+
+!!!note: Un partido de fútbol
+   En el campo hay veintitrés personas: dos equipos de once y quien arbitra. **¿Qué probabilidad hay de que dos de ellas cumplan años el mismo día?**
+
+Piensa un número antes de seguir. El año tiene $365$ días y solo hay $23$ personas; ocupan, como mucho, un día de cada dieciséis. Mucha gente contesta que un $5$ o un $6\,\%$.
+
+La respuesta es **algo más de la mitad**.
+
+## La idea
+
+En la figura, cada cuadro es un día del año. Haz entrar personas en la sala, de una en una, hasta que dos coincidan. Repítelo varias veces. ¿Cuántas suelen hacer falta?
+
+:::pieza cumpleanos
+
+El año está casi vacío, y aun así llega la coincidencia. ¿Por qué nos sorprende? Porque, sin darnos cuenta, contestamos a otra pregunta: qué probabilidad hay de que alguien cumpla años **el mismo día que yo**. Para eso hay $22$ oportunidades. Pero el problema no habla de mí. Cualquiera puede coincidir con cualquiera.
+
+!!!observacion: La idea
+   Lo que coincide no son personas, sino **parejas**. Con $23$ personas hay $\frac{23 \cdot 22}{2} = 253$ parejas, y cada una es una oportunidad. Las personas crecen de una en una; las parejas, **mucho más deprisa**.
+
+Con $253$ oportunidades de uno entre $365$, que salga alguna ya no parece raro.
+
+## Experimentar
+
+!!!code: Pruébalo: cien mil partidos
+   `fechas(23)` elige los $23$ cumpleaños; `hay_repetidos` mira si dos son iguales.
+
+   ~~~~ Julia live
+   include("Coincidencias.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(23)
+   partido() = hay_repetidos(fechas(23))
+   println("partidos con coincidencia: ",
+           mean(repetir(partido, 100_000)))
+
+   conmigo() = 100 in fechas(22)        # yo cumplo el día 100
+   println("alguien coincide conmigo:  ",
+           mean(repetir(conmigo, 100_000)))
+   ~~~~
+
+Las dos preguntas se parecen en la frase y no se parecen en nada en la respuesta. Veamos cómo cambia la primera con el número de personas.
+
+!!!code: Pruébalo: según se llena la sala
+   La proporción de salas con alguna coincidencia, para cada número de personas.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   personas = 0:3:75
+   coinciden = [mean(repetir(() -> hay_repetidos(fechas(n)), 10_000))
+                for n in personas]
+
+   scatter(personas, coinciden; legend = false, ylims = (0, 1.05),
+           xlabel = "personas en la sala",
+           ylabel = "salas con coincidencia")
+   hline!([0.5]; color = :gray)
+   ~~~~
+
+Con diez personas es raro; con veintitrés, mitad y mitad; con sesenta, casi seguro. La curva sube con mucha decisión. ¿Qué fórmula tiene? ¿Y por qué $23$, y no otro número? ¿Qué pasaría en un planeta con un año de mil días?
+
+## La teoría
+
+### Contar sin hacer la lista
+
+Todo lo que se puede contar en este capítulo sale de una sola regla.
+
+!!!proposicion:#producto Regla del producto
+   Si una elección se hace en pasos, y en el paso $i$ hay $m_i$ opciones **sea lo que sea lo elegido antes**, el número total de resultados es $m_1 \cdot m_2 \cdots m_k$.
+
+!!!demo: Demostración
+   Con un paso no hay nada que decir. Si hay $M$ maneras de hacer los primeros $k - 1$ pasos, cada una se puede continuar de $m_k$ maneras, y dos resultados distintos nunca coinciden. En total, $M \cdot m_k$. El resto es inducción.
+
+De ella salen los tres recuentos más usados. Tenemos $n$ cosas y se eligen $k$.
+
+!!!teorema:#recuentos Tres maneras de elegir
+   | Se eligen $k$ cosas de $n$… | ¿Importa el orden? | Número de maneras |
+   |---|:---:|:---:|
+   | pudiendo repetir | sí | $n^k$ |
+   | sin repetir | sí | $n(n-1)\cdots(n-k+1)$ |
+   | sin repetir | no | $\dbinom{n}{k} = \dfrac{n(n-1)\cdots(n-k+1)}{k!}$ |
+
+!!!demo: Demostración
+   Las dos primeras son la regla del producto. Pudiendo repetir, siempre hay $n$ opciones. Sin repetir hay $n$ para la primera, $n - 1$ para la segunda (cambian **cuáles** quedan, pero no **cuántas**), y así hasta $n - k + 1$.
+
+   Para la tercera, contamos las listas ordenadas de otra manera: se elige primero el conjunto, y luego se ordena, lo que se puede hacer de $k \cdot (k - 1) \cdots 1 = k!$ maneras. Si $C$ es el número de conjuntos, $C \cdot k! = n(n-1)\cdots(n-k+1)$.
+
+La última demostración tiene un truco que se usa continuamente: **contar de más, a propósito, y dividir** por las veces que se ha repetido cada cosa. Las parejas de $23$ personas son $\binom{23}{2} = \frac{23 \cdot 22}{2} = 253$: eligiendo primero una y luego otra se obtienen $23 \cdot 22$, y cada pareja sale dos veces.
+
+!!!att: ¿Qué es lo que es igual de probable?
+   Antes de dividir casos favorables entre posibles hay que asegurarse de que los casos son **igual de probables**. Al tirar dos monedas se pueden contar tres resultados sin orden (dos caras, dos cruces, una y una), pero el último ocurre el doble que los otros. Con las listas **ordenadas** no hay duda, y por eso los cumpleaños los contaremos así.
+
+### El teorema de los cumpleaños
+
+!!!teorema:#cumpleanos Coincidencias
+   Si $n$ personas tienen cumpleaños independientes, y los $d$ días son igual de probables, la probabilidad de que al menos dos coincidan es
+
+   $$1 - \frac{d(d-1)\cdots(d-n+1)}{d^n} = 1 - \prod_{i=1}^{n-1}\left(1 - \frac{i}{d}\right)$$
+
+!!!demo: Demostración
+   «Al menos dos» invita a contar lo contrario: que sean **todos distintos**. Hay $d^n$ listas de cumpleaños, igual de probables, y $d(d-1)\cdots(d-n+1)$ sin repeticiones, por el [[#recuentos]]. Su cociente es un producto de $n$ fracciones: $\frac{d}{d}$, $\frac{d-1}{d}$, …, $\frac{d-n+1}{d}$.
+
+El producto se lee muy bien. Cada persona que entra encuentra algunos días ocupados, y debe esquivarlos: la segunda, uno; la tercera, dos; la vigésimo tercera, veintidós. **Esquivar es fácil cada vez, y difícil todas las veces.** Con $n = 23$ y $d = 365$ sale $0.5073$.
+
+### Por qué veintitrés
+
+La fórmula da el número, pero no deja ver de qué depende. Para eso hace falta simplificarla, y hay una desigualdad que parece hecha para la ocasión.
+
+!!!proposicion:#exponencial La desigualdad más útil
+   Para todo número real $x$ se cumple $1 - x \le e^{-x}$. Además, si $0 \le x \le \frac{1}{2}$, se cumple $1 - x \ge e^{-x - x^2}$.
+
+!!!demo: Demostración
+   La función $g(x) = e^{-x} - (1 - x)$ tiene derivada $1 - e^{-x}$, negativa antes de $0$ y positiva después. Su mínimo es $g(0) = 0$.
+
+   Para la segunda, tomamos $h(x) = \ln(1 - x) + x + x^2$. Vale $0$ en $0$, y su derivada es $-\frac{1}{1 - x} + 1 + 2x = \frac{x(1 - 2x)}{1 - x}$, que no es negativa si $0 \le x \le \frac{1}{2}$. Luego $h(x) \ge 0$.
+
+:::pieza funcion f="1 - x" g="exp(-x)" x=-0.6..1.4 y=-0.3..1.8
+
+Geométricamente, la recta es la tangente a la curva en $0$, y se queda debajo. Cerca de $0$ casi no se distinguen, y eso permite cambiar un **producto** incómodo por la exponencial de una **suma**.
+
+!!!teorema:#raiz-dias La regla de la raíz
+   La probabilidad de que $n$ cumpleaños sean todos distintos es, como mucho, $e^{-n(n-1)/2d}$. Y si $n = c\sqrt{d}$, con $c$ fijo, tiende a $e^{-c^2/2}$ cuando $d$ crece.
+
+!!!demo: Demostración
+   Si $n > d$, la probabilidad es $0$ y no hay nada que demostrar. Si $n \le d$, los factores no son negativos, y se puede aplicar la [[#exponencial]] a cada uno, con $x = \frac{i}{d}$,
+
+   $$\prod_{i=1}^{n-1}\left(1 - \frac{i}{d}\right) \le \prod_{i=1}^{n-1} e^{-i/d} = e^{-(1 + 2 + \cdots + (n-1))/d} = e^{-n(n-1)/2d}$$
+
+   Sea ahora $n = c\sqrt{d}$. Entonces $\frac{i}{d} < \frac{c}{\sqrt{d}}$, que es menor que $\frac{1}{2}$ en cuanto $d$ es grande, y se puede usar la otra desigualdad: el producto es al menos $e^{-n(n-1)/2d - (1^2 + \cdots + (n-1)^2)/d^2}$. El primer exponente tiende a $-\frac{c^2}{2}$, y el segundo no pasa de $\frac{n^3}{d^2} = \frac{c^3}{\sqrt{d}}$, que tiende a $0$.
+
+En el exponente está la idea del principio: $\frac{n(n-1)}{2}$ es el número de **parejas**, y $\frac{1}{d}$, la probabilidad de que una pareja coincida. Para que haya coincidencia la mitad de las veces hace falta $\frac{n^2}{2d} \approx \ln 2$, es decir,
+
+$$n \approx \sqrt{2 \ln 2 \cdot d} \approx 1.18\,\sqrt{d}$$
+
+Con $d = 365$ sale $22.5$. En un año de mil días bastarían $38$ personas, y en uno de un millón, $1178$. **Lo que cuenta es la raíz del número de días.**
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la fórmula exacta y la aproximada
+   Los puntos de antes, la fórmula exacta y la aproximación con la exponencial.
+
+   ~~~~ Julia live
+   aproximada(n) = 1 - exp(-n * (n - 1) / 730)
+   scatter(personas, coinciden; label = "simulación",
+           ylims = (0, 1.05), xlabel = "personas en la sala",
+           ylabel = "probabilidad de coincidencia",
+           legend = :bottomright)
+   plot!(0:75, prob_coincidencia.(0:75); linewidth = 5, alpha = 0.4,
+         color = :firebrick, label = "exacta")
+   plot!(0:75, aproximada.(0:75); color = :black, linestyle = :dash,
+         label = "1 − exp(−n(n−1)/2d)")
+   ~~~~
+
+!!!code: Pruébalo: años de otros tamaños
+   El primer número de personas con el que la coincidencia es más probable que no, frente a la regla de la raíz.
+
+   ~~~~ Julia live
+   function mitad(dias)
+       n = 1
+       while prob_coincidencia(n; dias) < 0.5
+           n += 1
+       end
+       return n
+   end
+   for dias in (6, 100, 365, 1000, 1_000_000)
+       @printf("%8d días: %5d personas   1.18·√d = %7.1f\n",
+               dias, mitad(dias), 1.1774 * sqrt(dias))
+   end
+   ~~~~
+
+### Romper una hipótesis: días que no son iguales
+
+Los nacimientos no se reparten por igual a lo largo del año. ¿Estropea eso el resultado? Exageremos: tres meses en los que se nace el **triple** que en el resto.
+
+!!!code: Pruébalo: un año desigual
+   Cada día aparece en la lista tantas veces como pesa: tres, los primeros $91$, y una, los demás.
+
+   ~~~~ Julia live
+   Random.seed!(9)
+   urna = [repeat(1:91, 3); 92:365]
+   desigual() = hay_repetidos(rand(urna, 23))
+   igual() = hay_repetidos(fechas(23))
+
+   println("todos los días iguales: ",
+           mean(repetir(igual, 100_000)))
+   println("tres meses, el triple:  ",
+           mean(repetir(desigual, 100_000)))
+   ~~~~
+
+La fórmula ya no vale, porque las listas han dejado de ser igual de probables. Pero el error va siempre hacia el mismo lado: con días desiguales, las coincidencias son **más** frecuentes. Para una pareja se demuestra en una línea.
+
+!!!proposicion:#desiguales Repartir por igual es lo que menos coincide
+   Si el día $i$ tiene probabilidad $p_i$, dos personas con cumpleaños independientes coinciden con probabilidad $p_1^2 + \cdots + p_d^2 \ge \frac{1}{d}$, y solo hay igualdad cuando todos los días son iguales.
+
+!!!demo: Demostración
+   Coincidir es que las dos sean del día $1$, o las dos del $2$…, y esos sucesos son incompatibles: se suman los productos $p_i \cdot p_i$. Como las $p_i$ suman $1$,
+
+   $$0 \le \sum_i \left(p_i - \tfrac{1}{d}\right)^2 = \sum_i p_i^2 - \tfrac{2}{d} + \tfrac{1}{d} = \sum_i p_i^2 - \tfrac{1}{d}$$
+
+   y la suma de cuadrados solo es cero si $p_i = \frac{1}{d}$ para todo $i$.
+
+Así que $23$ es, en la realidad, un número prudente.
+
+## Resultados
+
+| | En general, $d$ días | Con $365$ días |
+|---|:---:|:---:|
+| Parejas entre $n$ personas | $\frac{n(n-1)}{2}$ | $253$, con $23$ personas |
+| Probabilidad de coincidencia | $\approx 1 - e^{-n(n-1)/2d}$ | $0.507$, con $23$ personas |
+| Personas para llegar a la mitad | $\approx 1.18\,\sqrt{d}$ | $23$ |
+| Personas para llegar al $99\,\%$ | $\approx 3.03\,\sqrt{d}$ | $57$ |
+| Personas para que alguien coincida **contigo**, la mitad de las veces | $\approx 0.69\,d$ | $253$ |
+
+## De vuelta al partido
+
+Con veintitrés personas, la probabilidad de que dos compartan cumpleaños es del $50.7\,\%$. No es una curiosidad del número $365$. Es que se comparan **todas con todas**, y las comparaciones crecen como el cuadrado.
+
+La última fila de la tabla merece una parada. Para que alguien coincida **contigo** hacen falta $253$ personas. ¡Y $253$ es también el número de parejas que hay entre $23$! No es casualidad. En los dos casos hacen falta unas $0.69 \cdot 365 \approx 253$ **oportunidades** de uno entre $365$; una multitud alrededor de ti las consigue de una en una, y un grupo pequeño, mirándose entre sí, de golpe.
+
+El aviso vale para la vida diaria. Cuando algo muy improbable ocurre, pregunta **cuántas parejas** podían haberlo producido. Muchas coincidencias asombrosas son la sala de los cumpleaños: nadie había dicho antes *cuál* esperaba [@diaconis1989].
+
+## Más allá de los cumpleaños
+
+### Dos ficheros con la misma huella
+
+Los ordenadores resumen cada fichero con una **huella**, un número que se calcula a partir de su contenido, y dan por iguales dos ficheros con la misma huella. Si hay $d$ huellas posibles, ¿con cuántos ficheros aparecerán dos distintos con la misma? No con $d$, sino con unos $1.18\sqrt{d}$.
+
+!!!code: Pruébalo: huellas de varios tamaños
+   Con huellas de $b$ bits hay $2^b$ posibles.
+
+   ~~~~ Julia live
+   for bits in (16, 32, 64, 128, 256)
+       @printf("%4d bits: la mitad de las veces, con %.1e ficheros\n",
+               bits, 1.1774 * 2.0^(bits / 2))
+   end
+   ~~~~
+
+Con $32$ bits hay más de cuatro mil millones de huellas, y bastan $77\,000$ ficheros para que lo normal sea una colisión. Por eso las huellas que protegen algo importante tienen $256$ bits: en la práctica, defienden como si tuvieran la mitad.
+
+### Contar peces sin verlos todos
+
+La misma cuenta, al revés, sirve para medir. Si no se sabe cuántos «días» hay, las coincidencias lo delatan: **cuanto más pequeño es el mundo, antes se repite**. Se anotan $n$ peces vistos al azar, reconociéndolos por sus manchas, y se cuentan las parejas de avistamientos del mismo pez. Como se esperan unas $\frac{n^2}{2d}$, si aparecen $r$, el lago tiene unos $d \approx \frac{n^2}{2r}$ peces.
+
+!!!code: Pruébalo: ¿cuántos peces hay?
+   Un lago con $2000$ peces, que no conocemos. Se hacen $300$ avistamientos, y el estudio se repite cinco veces.
+
+   ~~~~ Julia live
+   Random.seed!(41)
+   for estudio in 1:5
+       vistos = fechas(300; dias = 2000)       # qué pez es cada uno
+       r = parejas_iguales(vistos)
+       println(r, " parejas repetidas: unos ",
+               round(Int, 300^2 / 2r), " peces")
+   end
+   ~~~~
+
+Con ver trescientas veces algún pez se estima un lago de dos mil. No es muy preciso, porque se basa en unas pocas decenas de coincidencias, pero acierta con el orden de magnitud sin haber sacado del agua un solo pez.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Vencer la incredulidad, que con este problema es mucha. Comparar dos preguntas que en palabras se confunden. Y responder, sin fórmula, qué pasa cuando los días no son iguales.
+
+!!!note: Lo que dio la teoría
+   - **Contar sin hacer la lista.** Una regla, el producto, y el truco de contar de más y dividir.
+   - **La razón del 23.** Son las parejas: $\frac{n^2}{2}$ oportunidades de $\frac{1}{d}$.
+   - **Una ley que se transporta.** La raíz de $d$ sirve para años, huellas y peces.
+   - **La garantía de que la hipótesis no engaña.** Si los días no son iguales, la coincidencia es más probable, y no menos.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **cuando todos pueden coincidir con todos, cuenta parejas, no personas**. Y la desigualdad $1 - x \le e^{-x}$, que convierte productos en sumas, te acompañará el resto del libro.
+
+## Ejercicios
+
+!!!ejercicio:#ej-conmigo Alguien como yo
+   Escribe una función que dé la probabilidad de que, entre `n` personas, **alguna** cumpla años el mismo día que tú.
+
+   ~~~~ Julia live ejercicio
+   function prob_conmigo(n; dias = 365)
+       return -1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   prob_conmigo(0) ≈ 0
+   prob_conmigo(1) ≈ 1 / 365
+   prob_conmigo(253) > 0.5 && prob_conmigo(252) < 0.5
+   prob_conmigo(1; dias = 2) ≈ 0.5
+   ~~~~
+
+   ~~~~ Julia solucion
+   prob_conmigo(n; dias = 365) = 1 - (1 - 1 / dias)^n
+   ~~~~
+
+!!!ejercicio:#ej-vecinos Casi el mismo día
+   Escribe un experimento que diga si, entre `n` personas, hay dos que cumplen años el mismo día **o en días seguidos** (el 31 de diciembre y el 1 de enero también lo son).
+
+   ~~~~ Julia live ejercicio
+   function casi_coinciden(n)
+       return true   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   casi_coinciden(1) == false                                       # una persona sola
+   casi_coinciden(183) == true                                      # más de la mitad de los días
+   abs(mean(repetir(() -> casi_coinciden(2), 200_000)) - 3 / 365) < 0.002
+   abs(mean(repetir(() -> casi_coinciden(14), 50_000)) - 0.54) < 0.02   # ¡bastan 14!
+   ~~~~
+
+   ~~~~ Julia solucion
+   function casi_coinciden(n)
+       n < 2 && return false
+       dias = sort(fechas(n))
+       huecos = [diff(dias); dias[1] + 365 - dias[end]]
+       return minimum(huecos) <= 1
+   end
+   ~~~~
+
+!!!ejercicio:#ej-loteria La lotería
+   En una lotería se eligen `k` números de `n`, sin orden. Escribe una función que dé la probabilidad de acertar **exactamente** `a` de los números premiados con un boleto. (`binomial(n, k)` da $\binom{n}{k}$.)
+
+   ~~~~ Julia live ejercicio
+   function prob_acertar(a, n, k)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   prob_acertar(6, 49, 6) ≈ 1 / 13_983_816
+   sum(prob_acertar(a, 49, 6) for a in 0:6) ≈ 1       # algo tiene que salir
+   round(prob_acertar(3, 49, 6); digits = 4) == 0.0177
+   ~~~~
+
+   ~~~~ Julia solucion
+   prob_acertar(a, n, k) = binomial(k, a) * binomial(n - k, k - a) / binomial(n, k)
+   ~~~~
+
+!!!ejercicio:#ej-trio Tres a la vez
+   ¿Cuántas personas hacen falta para que **tres** cumplan años el mismo día, la mitad de las veces? Haz primero una estimación contando tríos en lugar de parejas, y después simúlalo. ¿Por qué la estimación se queda un poco corta?
+
+!!!ejercicio:#ej-caminos Caminos en una cuadrícula
+   ¿De cuántas maneras se puede ir de una esquina de una cuadrícula a la opuesta, avanzando siempre hacia la derecha o hacia arriba, si hay que dar $a$ pasos en una dirección y $b$ en la otra? Usa la respuesta para demostrar que $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$ sin hacer cuentas.
+
+!!!ejercicio:#ej-monedas Dos amigas en el mismo grupo
+   Una clase de treinta personas se reparte al azar en tres grupos de diez. ¿Con qué probabilidad caen juntas dos amigas? Encuentra una respuesta que no use ningún número combinatorio.
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

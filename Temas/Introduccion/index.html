@@ -1,0 +1,163 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Introducción
+
+Una persona tira una moneda cien veces y apunta lo que sale. Otra no la tira: se **inventa** cien resultados, procurando que parezcan de verdad. Aquí tienes las dos listas. ¿Cuál es la de la moneda?
+
+:::pieza monedas
+
+Prueba unas cuantas veces antes de seguir leyendo.
+
+## Un libro entero, en pequeño
+
+Si has jugado un rato, quizá hayas visto el truco. Quien inventa azar cambia de cara demasiado a menudo: tras cuatro caras seguidas, piensa que una quinta «no parecería al azar». La moneda no piensa nada, y hace rachas.
+
+¿Cuánto de largas? No hace falta saber probabilidad para averiguarlo. Se tira una moneda cien veces, se mira la racha más larga, y se repite todo muchas veces. Para eso están los ordenadores.
+
+!!!code: Pruébalo: la racha más larga
+   Diez mil veces cien tiradas. ¿Con qué frecuencia hay una racha de esa longitud, o mayor?
+
+   ~~~~ Julia live
+   include("Simular.jl")
+   using Random, Statistics
+
+   function racha_mas_larga(tiradas)
+       mayor, racha, anterior = 0, 0, 0
+       for _ in 1:tiradas
+           moneda = rand((1, 2))
+           racha = moneda == anterior ? racha + 1 : 1
+           mayor, anterior = max(mayor, racha), moneda
+       end
+       return mayor
+   end
+
+   Random.seed!(1)
+   rachas = repetir(() -> racha_mas_larga(100), 10_000)
+   for longitud in 4:9
+       println("de ", longitud, " o más: ",
+               round(100 * mean(rachas .>= longitud); digits = 1), " %")
+   end
+   ~~~~
+
+Ocho de cada diez veces hay seis iguales seguidas, o más. Casi nadie se atreve a inventar eso.
+
+Ya sabemos **qué** pasa. Falta **por qué**, y aquí entra la otra mitad del libro. En cien tiradas hay $95$ lugares donde puede empezar un grupo de seis seguidas. En cada uno, las seis son iguales con probabilidad $\frac{2}{2^6} = \frac{1}{32}$. Así que, de media, hay $\frac{95}{32} \approx 3$ grupos así. Lo raro no es que aparezca alguno: lo raro sería que no apareciera ninguno.
+
+Esa cuenta es corta y explica el resultado entero. También deja preguntas. ¿Se pueden sumar probabilidades de esa manera, si los grupos se solapan? ¿Por qué nos fiamos de que diez mil repeticiones dan una buena respuesta? ¿Qué quiere decir, exactamente, «de media»? Responderlas es lo que hacen los capítulos que siguen.
+
+Acabas de recorrer el libro en pequeño: **un problema, una idea, un experimento y una razón**.
+
+## Qué te vas a encontrar
+
+Este es un libro de probabilidad, con sus definiciones, sus teoremas y sus demostraciones. Lo que cambia es el orden en que llegan. En muchos cursos la teoría va primero, y los ejemplos la ilustran después. Aquí cada capítulo parte de un problema que se entiende sin saber nada, se experimenta con él, y la teoría aparece cuando ya **hace falta**: para explicar algo que se ha visto y no se comprende.
+
+La razón es sencilla. La intuición sobre el azar suele ser mala, la de todos, y no se corrige leyendo un teorema. Se corrige apostando por una respuesta, viendo que falla, y buscando por qué. Una demostración que contesta a una pregunta propia se entiende de otro modo que una que contesta a nada.
+
+### Por qué simular
+
+- **Obliga a precisar.** Para programar un experimento hay que decidir qué se hace, en qué orden y cuándo termina. Muchos enunciados confusos se aclaran, o se deshacen, al intentarlo.
+- **Enseña antes de explicar.** Se ve la forma de una respuesta sin tener la herramienta para calcularla.
+- **Vigila.** Una fórmula mal deducida no sobrevive a un millón de repeticiones.
+- **Llega donde no llegan las fórmulas.** En los problemas de verdad, muchas veces es lo único que hay.
+
+### Por qué demostrar
+
+- **Una simulación dice cuánto, y no por qué.** Y sin el porqué no se sabe qué pasará al cambiar los datos.
+- **Vale para todos los casos a la vez.** Un ordenador comprueba $100$ cromos, o $1000$. Un teorema, cualquier número.
+- **Dice cuándo deja de ser cierto.** Cada hipótesis es una advertencia. En este libro se rompen a propósito, para ver qué ocurre.
+- **Avisa de lo que no se ve.** Hay simulaciones que parecen perfectas y están muy equivocadas. Encontrarás varias.
+
+Ninguna de las dos sobra, y la una sin la otra engaña.
+
+## La ruta de cada capítulo
+
+Todos los capítulos siguen el mismo camino. Conocerlo ayuda a saber en todo momento dónde se está, y qué se puede saltar.
+
+| Parada | Qué hay |
+|---|---|
+| **El problema** | Una pregunta concreta, sin vocabulario técnico. Vale la pena apostar por una respuesta. |
+| **La idea** | Una figura para jugar, que funciona sin instalar nada, y la idea central en unas líneas. |
+| **Experimentar** | Simulaciones. Terminan con una pregunta que ellas no pueden contestar. |
+| **La teoría** | Definiciones, teoremas y demostraciones. Antes de cada uno, qué dice en palabras corrientes. |
+| **Verificar** | La fórmula contra el experimento. Después se **rompe una hipótesis**, y se busca qué paso de la demostración deja de valer. |
+| **Resultados** | Una tabla. Es lo que hay que consultar al volver. |
+| **De vuelta** | La respuesta al problema, y lo que ha quedado sin contestar. |
+| **Más allá** | Otros problemas que eran el mismo, a veces en lugares inesperados. |
+| **Qué ganamos** | Qué dio la simulación, qué dio la teoría, y la única idea que hay que recordar. |
+
+Después vienen seis ejercicios, tres de los cuales se corrigen solos, y las referencias.
+
+## Qué hay en cada parte, y por qué está
+
+Los dieciséis capítulos no son un catálogo de temas. Cuentan una sola historia, y cada parte contesta a lo que la anterior deja pendiente.
+
+### Poner números al azar
+
+*Los dados del caballero de Méré, los cumpleaños repetidos, el positivo que casi nunca lo es.*
+
+Antes de nada hay que saber **qué es una probabilidad** y cómo se combina con otras. Son tres problemas en los que la intuición se equivoca con mucha seguridad, y los tres se resuelven con muy poco: contar lo contrario, contar parejas, y preguntarse *de cuántos*. Están también porque son los errores que más se cometen fuera de los libros, y el último, en las consultas médicas y en los juzgados.
+
+### Medir el azar
+
+*El álbum de cromos, la misma media con distinto riesgo, la cuerda al azar, el autobús que siempre tarda.*
+
+Un resultado al azar es un número, y los números se resumen. La **esperanza** dice qué cabe esperar; la **varianza**, cuánto fiarse de eso. Con ellas se resuelven problemas complicados partiéndolos en trozos fáciles. Luego se da el paso a cantidades continuas, que tiene una trampa, y por eso empieza con una pregunta que admite tres respuestas. Y se cierra con el azar que ocurre en el tiempo.
+
+### Mucho azar da orden
+
+*Por qué funciona simular, la campana, las encuestas.*
+
+Es el corazón del libro. Hasta aquí se ha simulado confiando en que las proporciones se asientan. Ahora se demuestra **por qué**, se ve a qué velocidad, y aparece una forma que no depende de lo que se sume. Es también donde la teoría se vuelve útil para todo el mundo: gracias a ella se puede preguntar a mil personas y saber algo de millones.
+
+### Azar con memoria
+
+*La ruina del jugador, olvidar el principio, los sistemas para ganar en el casino.*
+
+Todo lo anterior trata de cosas que se repiten **sin influirse**. Casi nada en el mundo es así: el dinero de mañana depende del de hoy. Esta parte estudia el azar que avanza paso a paso. Está por lo que explica, y porque prepara la herramienta más potente de la parte siguiente.
+
+### El azar como herramienta
+
+*Fabricar azar, calcular tirando dados, descifrar un mensaje.*
+
+La última parte da la vuelta al planteamiento. El azar deja de ser lo que se estudia y pasa a ser **el método**: para calcular volúmenes que no se pueden medir de otra manera, o para leer un mensaje cifrado cambiando letras. Está al final porque lo usa todo, y porque es la razón por la que la probabilidad está hoy en el centro de la ciencia de datos, de la física y de la inteligencia artificial.
+
+### Los apéndices
+
+Son de consulta: [las matemáticas que se usan](../Matematicas_que_se_Usan/index.html), con el lugar donde hacen falta; [lo imprescindible de Julia](../Simular_en_Julia/index.html) para cambiar los experimentos; y [qué añade la teoría de la medida](../Que_Anade_la_Medida/index.html), para quien quiera saber qué se ha dado por bueno.
+
+## Qué no hay, y por qué
+
+- **Estadística.** Salvo las encuestas, no se tratan los contrastes de hipótesis, la regresión ni el análisis de datos. Se apoyan en lo que hay aquí, y merecen su propio libro.
+- **Listas de distribuciones.** Cada una aparece cuando un problema la pide, y están reunidas en una tabla en el primer apéndice.
+- **Teoría de la medida.** Todo está demostrado con las herramientas de un primer curso, y donde eso no alcanza **se dice**.
+- **Fórmulas sin demostrar** presentadas como si lo estuvieran. Si un resultado solo se enuncia, o se demuestra en un caso particular, el texto lo avisa y dice dónde encontrar el resto.
+
+## Qué hace falta saber
+
+Cálculo de un primer curso (derivadas, integrales, series sencillas), y algo de álgebra: multiplicar una matriz por un vector, y solo en dos capítulos. De probabilidad, **nada**. De programación, tampoco: los bloques de código se pueden leer como quien lee una receta, y ejecutar sin cambiarlos.
+
+## Cómo leerlo
+
+**La primera vez, en orden.** Cada capítulo usa los anteriores y nunca los siguientes. Las secciones marcadas como **avanzadas** se pueden saltar sin perder el hilo.
+
+**Apuesta.** Antes de pulsar un botón o de seguir leyendo, di en voz baja qué crees que va a salir. Equivocarse ahí es la mitad del aprendizaje.
+
+**Toca el código.** Los bloques enseñan un resultado guardado. Con [el servidor del libro](../../Julia/empieza.html) en tu ordenador se pueden cambiar y volver a ejecutar. Cambia un número y mira qué pasa: casi siempre es más instructivo que leer otra página.
+
+**No te saltes «Romper una hipótesis».** Es donde se entiende para qué sirve cada condición de un teorema.
+
+Hay también caminos más cortos:
+
+| Si buscas… | Lee |
+|---|---|
+| Lo esencial | [Méré](../La_Apuesta_de_Mere/index.html), [el positivo](../Un_Positivo_que_Casi_Nunca_lo_Es/index.html), [el álbum](../Completar_el_Album/index.html), [el riesgo](../La_Misma_Media_Distinto_Riesgo/index.html), [por qué funciona simular](../Por_que_Funciona_Simular/index.html) y [la campana](../La_Campana_Aparece_Sola/index.html) |
+| Entender noticias y encuestas | [El positivo](../Un_Positivo_que_Casi_Nunca_lo_Es/index.html), [el riesgo](../La_Misma_Media_Distinto_Riesgo/index.html), [la campana](../La_Campana_Aparece_Sola/index.html) y [las encuestas](../Preguntar_a_Mil/index.html) |
+| Simular por tu cuenta | [El apéndice de Julia](../Simular_en_Julia/index.html), y la última parte, desde [Fabricar azar](../Fabricar_Azar/index.html) |
+| Azar que avanza en el tiempo | [El autobús](../El_Autobus_que_Siempre_Tarda/index.html) y la cuarta parte, desde [La ruina del jugador](../La_Ruina_del_Jugador/index.html) |
+
+En los tres últimos, si algo no te suena, el [mapa de conceptos](../../Mapa/index.html) dice dónde se explica y qué hay que saber antes.
+
+## Una última cosa
+
+De este libro se puede salir con unas cuantas fórmulas. Son útiles, y se olvidan. Lo que nos gustaría que quedara es una costumbre: ante algo que depende del azar, **preguntarse qué pasaría si se repitiera muchas veces**, intentar verlo, y no quedarse tranquilo hasta saber por qué.
+
+Empecemos por el principio, con [una apuesta de hace casi cuatro siglos](../La_Apuesta_de_Mere/index.html).

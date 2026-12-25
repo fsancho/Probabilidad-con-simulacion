@@ -1,0 +1,4409 @@
+{
+ "curso": {
+  "titulo": "Probabilidad con simulación",
+  "base": "../Temas/",
+  "descripcion": "Conceptos del libro y sus dependencias"
+ },
+ "bloques": [
+  {
+   "id": "introduccion",
+   "titulo": "Introducción"
+  },
+  {
+   "id": "parte_i_pone",
+   "titulo": "Parte I · Poner números al azar"
+  },
+  {
+   "id": "parte_ii_med",
+   "titulo": "Parte II · Medir el azar"
+  },
+  {
+   "id": "parte_iii_mu",
+   "titulo": "Parte III · Mucho azar da orden"
+  },
+  {
+   "id": "parte_iv_aza",
+   "titulo": "Parte IV · Azar con memoria"
+  },
+  {
+   "id": "parte_v_el_a",
+   "titulo": "Parte V · El azar como herramienta"
+  },
+  {
+   "id": "apendices",
+   "titulo": "Apéndices"
+  }
+ ],
+ "unidades": [
+  {
+   "id": "introduccion",
+   "titulo": "Introducción",
+   "bloque": "introduccion",
+   "numero": "",
+   "orden": 0,
+   "pagina": "Introduccion/index.html"
+  },
+  {
+   "id": "la_apuesta_de_mere",
+   "titulo": "La apuesta del caballero de Méré",
+   "bloque": "parte_i_pone",
+   "numero": "1",
+   "orden": 1,
+   "pagina": "La_Apuesta_de_Mere/index.html"
+  },
+  {
+   "id": "cumpleanos_repetidos",
+   "titulo": "Cumpleaños repetidos",
+   "bloque": "parte_i_pone",
+   "numero": "2",
+   "orden": 2,
+   "pagina": "Cumpleanos_Repetidos/index.html"
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es",
+   "titulo": "Un positivo que casi nunca lo es",
+   "bloque": "parte_i_pone",
+   "numero": "3",
+   "orden": 3,
+   "pagina": "Un_Positivo_que_Casi_Nunca_lo_Es/index.html"
+  },
+  {
+   "id": "completar_el_album",
+   "titulo": "Completar el álbum",
+   "bloque": "parte_ii_med",
+   "numero": "4",
+   "orden": 4,
+   "pagina": "Completar_el_Album/index.html"
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo",
+   "titulo": "La misma media, distinto riesgo",
+   "bloque": "parte_ii_med",
+   "numero": "5",
+   "orden": 5,
+   "pagina": "La_Misma_Media_Distinto_Riesgo/index.html"
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar",
+   "titulo": "Elegir una cuerda al azar",
+   "bloque": "parte_ii_med",
+   "numero": "6",
+   "orden": 6,
+   "pagina": "Elegir_una_Cuerda_al_Azar/index.html"
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda",
+   "titulo": "El autobús que siempre tarda",
+   "bloque": "parte_ii_med",
+   "numero": "7",
+   "orden": 7,
+   "pagina": "El_Autobus_que_Siempre_Tarda/index.html"
+  },
+  {
+   "id": "por_que_funciona_simular",
+   "titulo": "Por qué funciona simular",
+   "bloque": "parte_iii_mu",
+   "numero": "8",
+   "orden": 8,
+   "pagina": "Por_que_Funciona_Simular/index.html"
+  },
+  {
+   "id": "la_campana_aparece_sola",
+   "titulo": "La campana aparece sola",
+   "bloque": "parte_iii_mu",
+   "numero": "9",
+   "orden": 9,
+   "pagina": "La_Campana_Aparece_Sola/index.html"
+  },
+  {
+   "id": "preguntar_a_mil",
+   "titulo": "Preguntar a mil para saber de millones",
+   "bloque": "parte_iii_mu",
+   "numero": "10",
+   "orden": 10,
+   "pagina": "Preguntar_a_Mil/index.html"
+  },
+  {
+   "id": "la_ruina_del_jugador",
+   "titulo": "La ruina del jugador",
+   "bloque": "parte_iv_aza",
+   "numero": "11",
+   "orden": 11,
+   "pagina": "La_Ruina_del_Jugador/index.html"
+  },
+  {
+   "id": "olvidar_el_principio",
+   "titulo": "Olvidar el principio",
+   "bloque": "parte_iv_aza",
+   "numero": "12",
+   "orden": 12,
+   "pagina": "Olvidar_el_Principio/index.html"
+  },
+  {
+   "id": "no_hay_sistema_que_gane",
+   "titulo": "No hay sistema que gane",
+   "bloque": "parte_iv_aza",
+   "numero": "13",
+   "orden": 13,
+   "pagina": "No_Hay_Sistema_que_Gane/index.html"
+  },
+  {
+   "id": "fabricar_azar",
+   "titulo": "Fabricar azar",
+   "bloque": "parte_v_el_a",
+   "numero": "14",
+   "orden": 14,
+   "pagina": "Fabricar_Azar/index.html"
+  },
+  {
+   "id": "calcular_tirando_dados",
+   "titulo": "Calcular tirando dados",
+   "bloque": "parte_v_el_a",
+   "numero": "15",
+   "orden": 15,
+   "pagina": "Calcular_Tirando_Dados/index.html"
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar",
+   "titulo": "Descifrar un mensaje al azar",
+   "bloque": "parte_v_el_a",
+   "numero": "16",
+   "orden": 16,
+   "pagina": "Descifrar_un_Mensaje_al_Azar/index.html"
+  },
+  {
+   "id": "matematicas_que_se_usan",
+   "titulo": "Matemáticas que se usan",
+   "bloque": "apendices",
+   "numero": "A",
+   "orden": 17,
+   "pagina": "Matematicas_que_se_Usan/index.html"
+  },
+  {
+   "id": "simular_en_julia",
+   "titulo": "Simular en Julia",
+   "bloque": "apendices",
+   "numero": "B",
+   "orden": 18,
+   "pagina": "Simular_en_Julia/index.html"
+  },
+  {
+   "id": "que_anade_la_medida",
+   "titulo": "Qué añade la teoría de la medida",
+   "bloque": "apendices",
+   "numero": "C",
+   "orden": 19,
+   "pagina": "Que_Anade_la_Medida/index.html"
+  }
+ ],
+ "conceptos": [
+  {
+   "id": "la_apuesta_de_mere.espacio_muestral",
+   "nombre": "Espacio muestral y sucesos",
+   "tipo": "definicion",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "El conjunto de los resultados posibles de un experimento; un suceso es un subconjunto suyo.",
+   "alias": [
+    "espacio muestral"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dados.jl: resultados"
+   ],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "Decir qué puede pasar",
+    "ancla": "la_teor%C3%ADa/decir_qu%C3%A9_puede_pasar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_apuesta_de_mere",
+     "seccion": "El reparto de una partida interrumpida",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_dados/el_reparto_de_una_partida_interrumpida",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Lo que se cambia",
+     "ancla": "lo_que_se_cambia",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "la_apuesta_de_mere.probabilidad",
+   "nombre": "Probabilidad (axiomas de Kolmogórov)",
+   "tipo": "definicion",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "Asigna a cada suceso un número no negativo, vale 1 en el total y se suma en sucesos incompatibles.",
+   "alias": [
+    "axiomas de Kolmogórov",
+    "axiomas de probabilidad"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "Decir qué puede pasar",
+    "ancla": "la_teor%C3%ADa/decir_qu%C3%A9_puede_pasar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "La ley débil",
+     "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil",
+     "rol": "usa"
+    },
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Lo que se cambia",
+     "ancla": "lo_que_se_cambia",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.espacio_muestral",
+     "por_que": "se asigna a los sucesos, que son subconjuntos del espacio muestral"
+    }
+   ]
+  },
+  {
+   "id": "la_apuesta_de_mere.resultados_igual_probables",
+   "nombre": "Resultados igual de probables (regla de Laplace)",
+   "tipo": "proposicion",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "Si todos los resultados pesan lo mismo, la probabilidad es el número de favorables entre el de posibles.",
+   "alias": [
+    "regla de Laplace",
+    "casos favorables entre posibles"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dados.jl: resultados"
+   ],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "Decir qué puede pasar",
+    "ancla": "la_teor%C3%ADa/decir_qu%C3%A9_puede_pasar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "cumpleanos_repetidos",
+     "seccion": "El teorema de los cumpleaños",
+     "ancla": "la_teor%C3%ADa/el_teorema_de_los_cumplea%C3%B1os",
+     "rol": "usa"
+    },
+    {
+     "unidad": "cumpleanos_repetidos",
+     "seccion": "Contar sin hacer la lista",
+     "ancla": "la_teor%C3%ADa/contar_sin_hacer_la_lista",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "se deduce del segundo y el tercer axioma"
+    }
+   ]
+  },
+  {
+   "id": "la_apuesta_de_mere.reglas_probabilidad",
+   "nombre": "Lo contrario, la unión y la cota de la suma",
+   "tipo": "proposicion",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "Tres consecuencias de los axiomas: P(Aᶜ) = 1 − P(A), la fórmula de la unión y que la suma de probabilidades es un tope.",
+   "alias": [
+    "probabilidad del suceso contrario",
+    "probabilidad de la unión",
+    "cota de la suma"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "Lo que sale gratis de los axiomas",
+    "ancla": "la_teor%C3%ADa/lo_que_sale_gratis_de_los_axiomas"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "se demuestran con los axiomas"
+    }
+   ]
+  },
+  {
+   "id": "la_apuesta_de_mere.al_menos_una_vez",
+   "nombre": "Al menos una vez",
+   "tipo": "teorema",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "En n intentos independientes de probabilidad p, se acierta alguna vez con probabilidad 1 − (1 − p)ⁿ.",
+   "alias": [
+    "contar lo contrario"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dados.jl: prob_al_menos_uno",
+    "Julia/Librerias/Dados.jl: gana_con_un_dado",
+    "Julia/Librerias/Dados.jl: gana_con_dos_dados"
+   ],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "Contar lo contrario",
+    "ancla": "la_teor%C3%ADa/contar_lo_contrario"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_apuesta_de_mere",
+     "seccion": "Lo que casi nunca pasa acaba pasando",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_dados/lo_que_casi_nunca_pasa_acaba_pasando",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Contar lo que cae al azar",
+     "ancla": "la_teor%C3%ADa/contar_lo_que_cae_al_azar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.reglas_probabilidad",
+     "por_que": "se calcula la probabilidad de lo contrario, fallar siempre"
+    }
+   ]
+  },
+  {
+   "id": "la_apuesta_de_mere.umbral_mitad",
+   "nombre": "Intentos para llegar a la mitad",
+   "tipo": "proposicion",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "El número de intentos con el que acertar alguna vez llega a ser tan probable como no: más o menos 0.69/p.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "¿Por qué la regla de tres engaña?",
+    "ancla": "la_teor%C3%ADa/por_qu%C3%A9_la_regla_de_tres_enga%C3%B1a"
+   },
+   "aparece_en": [
+    {
+     "unidad": "cumpleanos_repetidos",
+     "seccion": "De vuelta al partido",
+     "ancla": "de_vuelta_al_partido",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.al_menos_una_vez",
+     "por_que": "se despeja n en su fórmula"
+    }
+   ]
+  },
+  {
+   "id": "la_apuesta_de_mere.partida_interrumpida",
+   "nombre": "El reparto de una partida interrumpida",
+   "tipo": "problema",
+   "unidad": "la_apuesta_de_mere",
+   "descripcion": "Cómo repartir el bote de una partida que se corta: cuenta lo que falta por jugar, y no lo jugado.",
+   "alias": [
+    "problema del reparto",
+    "problema de los puntos"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_apuesta_de_mere",
+    "seccion": "El reparto de una partida interrumpida",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_dados/el_reparto_de_una_partida_interrumpida"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.resultados_igual_probables",
+     "por_que": "Fermat lo resuelve contando resultados igual de probables"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.regla_producto",
+   "nombre": "Regla del producto",
+   "tipo": "proposicion",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "Si una elección se hace en pasos con un número fijo de opciones en cada uno, los resultados se multiplican.",
+   "alias": [
+    "regla del producto"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Contar sin hacer la lista",
+    "ancla": "la_teor%C3%ADa/contar_sin_hacer_la_lista"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Barajar bien",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_f%C3%A1brica/barajar_bien",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "cumpleanos_repetidos.recuentos",
+   "nombre": "Listas, ordenaciones y conjuntos",
+   "tipo": "teorema",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "Cuántas maneras hay de elegir k cosas de n, según se pueda repetir y según importe el orden.",
+   "alias": [
+    "números combinatorios",
+    "número combinatorio"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Contar sin hacer la lista",
+    "ancla": "la_teor%C3%ADa/contar_sin_hacer_la_lista"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Contar lo que cae al azar",
+     "ancla": "la_teor%C3%ADa/contar_lo_que_cae_al_azar",
+     "rol": "usa"
+    },
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "¿Se vuelve siempre a casa?",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/se_vuelve_siempre_casa",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.regla_producto",
+     "por_que": "las listas se cuentan multiplicando las opciones de cada paso"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.problema_cumpleanos",
+   "nombre": "El problema de los cumpleaños",
+   "tipo": "teorema",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "La probabilidad de que coincidan al menos dos de n cumpleaños; con 23 personas pasa de la mitad.",
+   "alias": [
+    "problema de los cumpleaños",
+    "paradoja del cumpleaños"
+   ],
+   "codigo": [
+    "Julia/Librerias/Coincidencias.jl: fechas",
+    "Julia/Librerias/Coincidencias.jl: hay_repetidos",
+    "Julia/Librerias/Coincidencias.jl: prob_coincidencia",
+    "Julia/Librerias/Coincidencias.jl: personas_hasta_repetir"
+   ],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "El teorema de los cumpleaños",
+    "ancla": "la_teor%C3%ADa/el_teorema_de_los_cumplea%C3%B1os"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Romper una hipótesis: números que no son independientes",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_n%C3%BAmeros_que_no_son_independientes",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.recuentos",
+     "por_que": "se cuentan las listas sin repeticiones"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.resultados_igual_probables",
+     "por_que": "todas las listas de cumpleaños pesan lo mismo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.reglas_probabilidad",
+     "por_que": "se calcula lo contrario, que sean todos distintos"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.desigualdad_exponencial",
+   "nombre": "1 − x ≤ e⁻ˣ",
+   "tipo": "proposicion",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "La recta 1 − x queda siempre por debajo de la exponencial, y cambia productos por sumas.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Por qué veintitrés",
+    "ancla": "la_teor%C3%ADa/por_qu%C3%A9_veintitr%C3%A9s"
+   },
+   "aparece_en": [
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Muchas veces algo pequeño",
+     "ancla": "exponenciales_y_logaritmos/muchas_veces_algo_peque%C3%B1o",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "cumpleanos_repetidos.regla_raiz_dias",
+   "nombre": "La regla de la raíz de los días",
+   "tipo": "teorema",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "Las coincidencias se hacen probables con unas 1.18·√d personas, donde d es el número de días.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Por qué veintitrés",
+    "ancla": "la_teor%C3%ADa/por_qu%C3%A9_veintitr%C3%A9s"
+   },
+   "aparece_en": [
+    {
+     "unidad": "cumpleanos_repetidos",
+     "seccion": "Dos ficheros con la misma huella",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_cumplea%C3%B1os/dos_ficheros_con_la_misma_huella",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.problema_cumpleanos",
+     "por_que": "simplifica su fórmula exacta"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.desigualdad_exponencial",
+     "por_que": "se aplica a cada factor del producto"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.coincidencia_desigual",
+   "nombre": "Los días desiguales aumentan las coincidencias",
+   "tipo": "proposicion",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "La probabilidad de que dos coincidan es la suma de los cuadrados, y es mínima cuando todos los días pesan igual.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Romper una hipótesis: días que no son iguales",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_d%C3%ADas_que_no_son_iguales"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "se suman sucesos incompatibles, uno por día"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.colision_huellas",
+   "nombre": "Colisión de huellas",
+   "tipo": "ejemplo",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "Dos ficheros distintos con la misma huella aparecen con unos √d ficheros, y no con d.",
+   "alias": [
+    "huella de un fichero",
+    "colisión de huellas"
+   ],
+   "codigo": [
+    "Julia/Librerias/Coincidencias.jl: prob_coincidencia"
+   ],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Dos ficheros con la misma huella",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_cumplea%C3%B1os/dos_ficheros_con_la_misma_huella"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.regla_raiz_dias",
+     "por_que": "es la misma cuenta, con huellas en vez de días"
+    }
+   ]
+  },
+  {
+   "id": "cumpleanos_repetidos.captura_recaptura",
+   "nombre": "Estimar una población por sus repeticiones",
+   "tipo": "tecnica",
+   "unidad": "cumpleanos_repetidos",
+   "descripcion": "Contar cuántas veces se repite un individuo para estimar cuántos hay sin verlos todos.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Coincidencias.jl: parejas_iguales"
+   ],
+   "definido_en": {
+    "unidad": "cumpleanos_repetidos",
+    "seccion": "Contar peces sin verlos todos",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_cumplea%C3%B1os/contar_peces_sin_verlos_todos"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.problema_cumpleanos",
+     "por_que": "usa al revés la cuenta de las parejas que coinciden"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+   "nombre": "Probabilidad condicionada",
+   "tipo": "definicion",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "La probabilidad de A mirando solo los casos en que ocurre B: P(A ∩ B)/P(B).",
+   "alias": [
+    "probabilidad condicionada"
+   ],
+   "codigo": [
+    "Julia/Librerias/Diagnostico.jl: persona_al_azar"
+   ],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "Cambiar de grupo",
+    "ancla": "la_teor%C3%ADa/cambiar_de_grupo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "No tener memoria",
+     "ancla": "la_teor%C3%ADa/no_tener_memoria",
+     "rol": "usa"
+    },
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "Cadenas de Márkov",
+     "ancla": "la_teor%C3%ADa/cadenas_de_m%C3%A1rkov",
+     "rol": "usa"
+    },
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "Repetir y mirar",
+     "ancla": "repetir_y_mirar",
+     "rol": "usa"
+    },
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Condicionar por lo que se sabe",
+     "ancla": "condicionar_por_lo_que_se_sabe",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "es un cociente de probabilidades, y vuelve a cumplir los axiomas"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+   "nombre": "Sucesos independientes",
+   "tipo": "definicion",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "Saber que ha ocurrido uno no cambia la probabilidad del otro: P(A ∩ B) = P(A)·P(B).",
+   "alias": [
+    "sucesos independientes"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "Independencia",
+    "ancla": "la_teor%C3%ADa/independencia"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_apuesta_de_mere",
+     "seccion": "Contar lo contrario",
+     "ancla": "la_teor%C3%ADa/contar_lo_contrario",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "equivale a que condicionar no cambie la probabilidad"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.probabilidad_total",
+   "nombre": "Probabilidad total",
+   "tipo": "teorema",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "La probabilidad de B sumando, causa a causa, lo que cada una pesa por lo que la produce.",
+   "alias": [
+    "fórmula de la probabilidad total"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "Partir y volver a juntar",
+    "ancla": "la_teor%C3%ADa/partir_y_volver_juntar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "El método del primer paso",
+     "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_del_primer_paso",
+     "rol": "usa"
+    },
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "Cadenas de Márkov",
+     "ancla": "la_teor%C3%ADa/cadenas_de_m%C3%A1rkov",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "cada sumando es P(H)·P(B | H)"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.bayes",
+   "nombre": "Teorema de Bayes",
+   "tipo": "teorema",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "Da la vuelta a una probabilidad condicionada: de cómo producen pistas las causas a qué causa hay tras una pista.",
+   "alias": [
+    "teorema de Bayes",
+    "fórmula de Bayes"
+   ],
+   "codigo": [
+    "Julia/Librerias/Diagnostico.jl: bayes",
+    "Julia/Librerias/Diagnostico.jl: prueba"
+   ],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "Partir y volver a juntar",
+    "ancla": "la_teor%C3%ADa/partir_y_volver_juntar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "un_positivo_que_casi_nunca_lo_es",
+     "seccion": "Aprender",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_consulta/aprender",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "Lo que queremos, y lo que no podemos calcular",
+     "ancla": "la_teor%C3%ADa/lo_que_queremos_y_lo_que_no_podemos_calcular",
+     "rol": "usa"
+    },
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "Aprender de los datos",
+     "ancla": "m%C3%A1s_all%C3%A1_del_mensaje/aprender_de_los_datos",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "es la definición, escrita en los dos sentidos"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.probabilidad_total",
+     "por_que": "da el denominador"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.ventajas",
+   "nombre": "Ventajas y fuerza de una pista",
+   "tipo": "proposicion",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "La ventaja de una hipótesis después de una pista es la de antes multiplicada por la fuerza de la pista.",
+   "alias": [
+    "fuerza de la pista",
+    "ventaja de una hipótesis"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "La forma de usarlo de cabeza",
+    "ancla": "la_teor%C3%ADa/la_forma_de_usarlo_de_cabeza"
+   },
+   "aparece_en": [
+    {
+     "unidad": "un_positivo_que_casi_nunca_lo_es",
+     "seccion": "Romper una hipótesis: errores que se repiten",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_errores_que_se_repiten",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.bayes",
+     "por_que": "se dividen dos fórmulas de Bayes, y el denominador desaparece"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.tres_puertas",
+   "nombre": "Las tres puertas",
+   "tipo": "problema",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "El concurso en que conviene cambiar de puerta, porque quien abre sabe dónde está el coche.",
+   "alias": [
+    "problema de Monty Hall",
+    "las tres puertas"
+   ],
+   "codigo": [
+    "Julia/Librerias/Diagnostico.jl: concurso"
+   ],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "Las tres puertas",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_consulta/las_tres_puertas"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.ventajas",
+     "por_que": "la respuesta depende de la fuerza de la pista en cada caso"
+    }
+   ]
+  },
+  {
+   "id": "un_positivo_que_casi_nunca_lo_es.trampa_fiscal",
+   "nombre": "La trampa del fiscal",
+   "tipo": "ejemplo",
+   "unidad": "un_positivo_que_casi_nunca_lo_es",
+   "descripcion": "Tomar la probabilidad de la pista si es inocente por la de que sea inocente dada la pista.",
+   "alias": [
+    "trampa del fiscal",
+    "falacia del fiscal"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_positivo_que_casi_nunca_lo_es",
+    "seccion": "La trampa del fiscal",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_consulta/la_trampa_del_fiscal"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.bayes",
+     "por_que": "es confundir los dos sentidos de la condicionada"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.variable_aleatoria",
+   "nombre": "Variable aleatoria discreta",
+   "tipo": "definicion",
+   "unidad": "completar_el_album",
+   "descripcion": "Una regla que asigna un número a cada resultado del experimento; su distribución dice con qué probabilidad toma cada valor.",
+   "alias": [
+    "variable aleatoria",
+    "variables aleatorias",
+    "variable aleatoria discreta"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "Variables aleatorias",
+    "ancla": "la_teor%C3%ADa/variables_aleatorias"
+   },
+   "aparece_en": [
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Lo que se cambia",
+     "ancla": "lo_que_se_cambia",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.espacio_muestral",
+     "por_que": "es una función definida en los resultados"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "su distribución son las probabilidades de sus valores"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.esperanza",
+   "nombre": "Esperanza",
+   "tipo": "definicion",
+   "unidad": "completar_el_album",
+   "descripcion": "La media de los valores de una variable, cada uno con el peso de su probabilidad.",
+   "alias": [
+    "valor esperado",
+    "esperanza matemática"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "La esperanza",
+    "ancla": "la_teor%C3%ADa/la_esperanza"
+   },
+   "aparece_en": [
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Cuando ningún valor tiene probabilidad",
+     "ancla": "la_teor%C3%ADa/cuando_ning%C3%BAn_valor_tiene_probabilidad",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "La integral",
+     "ancla": "%C3%A1reas/la_integral",
+     "rol": "usa"
+    },
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Una sola esperanza",
+     "ancla": "una_sola_esperanza",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "es la media de sus valores"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.linealidad",
+   "nombre": "Linealidad de la esperanza",
+   "tipo": "teorema",
+   "unidad": "completar_el_album",
+   "descripcion": "La media de una suma es la suma de las medias, se influyan o no las variables.",
+   "alias": [
+    "linealidad de la esperanza"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "Sumar esperanzas",
+    "ancla": "la_teor%C3%ADa/sumar_esperanzas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "Medir la distancia a la media",
+     "ancla": "la_teor%C3%ADa/medir_la_distancia_la_media",
+     "rol": "usa"
+    },
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Y otra vez la linealidad",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_cuerda/y_otra_vez_la_linealidad",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "es una propiedad de la esperanza"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.geometrica",
+   "nombre": "Espera del primer acierto (distribución geométrica)",
+   "tipo": "teorema",
+   "unidad": "completar_el_album",
+   "descripcion": "Si cada intento acierta con probabilidad p, el primer acierto llega, de media, en 1/p intentos.",
+   "alias": [
+    "distribución geométrica",
+    "espera del primer acierto"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "Cuánto dura una espera",
+    "ancla": "la_teor%C3%ADa/cu%C3%A1nto_dura_una_espera"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "El álbum que dejamos a medias",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_apuesta/el_%C3%A1lbum_que_dejamos_medias",
+     "rol": "usa"
+    },
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Lanzar y descartar",
+     "ancla": "la_teor%C3%ADa/lanzar_y_descartar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "se calcula su media"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "los intentos no se influyen, y las probabilidades se multiplican"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.coleccionista",
+   "nombre": "El problema del coleccionista",
+   "tipo": "teorema",
+   "unidad": "completar_el_album",
+   "descripcion": "Completar una colección de n cromos cuesta, de media, n(1 + 1/2 + … + 1/n) compras.",
+   "alias": [
+    "problema del coleccionista"
+   ],
+   "codigo": [
+    "Julia/Librerias/Album.jl: completar_album",
+    "Julia/Librerias/Album.jl: compras_album",
+    "Julia/Librerias/Album.jl: compras_esperadas",
+    "Julia/Librerias/Album.jl: esperas"
+   ],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "El teorema del álbum",
+    "ancla": "la_teor%C3%ADa/el_teorema_del_%C3%A1lbum"
+   },
+   "aparece_en": [
+    {
+     "unidad": "completar_el_album",
+     "seccion": "Cambiar cromos con amigos",
+     "ancla": "m%C3%A1s_all%C3%A1_del_%C3%A1lbum/cambiar_cromos_con_amigos",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "¿Cuánto hay que barajar?",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_web/cu%C3%A1nto_hay_que_barajar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.geometrica",
+     "por_que": "cada cromo nuevo es una espera"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.linealidad",
+     "por_que": "el total es la suma de las esperas"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.armonico",
+   "nombre": "Números armónicos",
+   "tipo": "proposicion",
+   "unidad": "completar_el_album",
+   "descripcion": "La suma 1 + 1/2 + … + 1/n, que crece como el logaritmo de n.",
+   "alias": [
+    "número armónico",
+    "números armónicos",
+    "constante de Euler"
+   ],
+   "codigo": [
+    "Julia/Librerias/Album.jl: armonico"
+   ],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "¿Y eso cuánto es?",
+    "ancla": "la_teor%C3%ADa/y_eso_cu%C3%A1nto_es"
+   },
+   "aparece_en": [
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Los números armónicos",
+     "ancla": "contar_y_sumar/los_n%C3%BAmeros_arm%C3%B3nicos",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "completar_el_album.indicadoras",
+   "nombre": "Variables indicadoras",
+   "tipo": "tecnica",
+   "unidad": "completar_el_album",
+   "descripcion": "Escribir un recuento como suma de unos y ceros para calcular su media con la linealidad.",
+   "alias": [
+    "variables indicadoras",
+    "variable indicadora"
+   ],
+   "codigo": [
+    "Julia/Librerias/Album.jl: distintos_esperados"
+   ],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "Contar sin ordenar",
+    "ancla": "la_teor%C3%ADa/contar_sin_ordenar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "completar_el_album",
+     "seccion": "Los abrigos cambiados",
+     "ancla": "m%C3%A1s_all%C3%A1_del_%C3%A1lbum/los_abrigos_cambiados",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "La ley débil",
+     "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Indicadores",
+     "ancla": "indicadores",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.linealidad",
+     "por_que": "la media del recuento es la suma de las medias"
+    }
+   ]
+  },
+  {
+   "id": "completar_el_album.abrigos",
+   "nombre": "Los abrigos cambiados",
+   "tipo": "ejemplo",
+   "unidad": "completar_el_album",
+   "descripcion": "Si cada persona toma un abrigo al azar, de media acierta una, sean las que sean.",
+   "alias": [
+    "problema de los abrigos"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "completar_el_album",
+    "seccion": "Los abrigos cambiados",
+    "ancla": "m%C3%A1s_all%C3%A1_del_%C3%A1lbum/los_abrigos_cambiados"
+   },
+   "aparece_en": [
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "De una pregunta a un programa",
+     "ancla": "de_una_pregunta_un_programa",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.indicadoras",
+     "por_que": "se cuenta quién acierta sumando unos y ceros"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.varianza",
+   "nombre": "Varianza y desviación típica",
+   "tipo": "definicion",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "La media del cuadrado de la distancia a la media; su raíz es la desviación típica.",
+   "alias": [
+    "varianza",
+    "desviación típica"
+   ],
+   "codigo": [
+    "Julia/Librerias/Apuestas.jl: varianza",
+    "Julia/Librerias/Apuestas.jl: desviacion"
+   ],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Medir la distancia a la media",
+    "ancla": "la_teor%C3%ADa/medir_la_distancia_la_media"
+   },
+   "aparece_en": [
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "¿Cuántas veces?",
+     "ancla": "cu%C3%A1ntas_veces",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "es la esperanza de una distancia al cuadrado"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.covarianza",
+   "nombre": "Covarianza",
+   "tipo": "definicion",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Mide si dos variables se apartan de sus medias hacia el mismo lado.",
+   "alias": [
+    "correlación"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Qué pasa al sumar",
+    "ancla": "la_teor%C3%ADa/qu%C3%A9_pasa_al_sumar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "Una raíz que es un teorema de Pitágoras",
+     "ancla": "la_teor%C3%ADa/una_ra%C3%ADz_que_es_un_teorema_de_pit%C3%A1goras",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Preguntar sin repetir",
+     "ancla": "la_teor%C3%ADa/preguntar_sin_repetir",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "es el término que falta para que las varianzas se sumen"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.varianza_suma",
+   "nombre": "Varianza de una suma",
+   "tipo": "teorema",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Las varianzas se suman si las variables son independientes; si no, hay que añadir las covarianzas.",
+   "alias": [
+    "varianza de la suma",
+    "varianza de una suma"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Qué pasa al sumar",
+    "ancla": "la_teor%C3%ADa/qu%C3%A9_pasa_al_sumar"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.covarianza",
+     "por_que": "aparece al desarrollar el cuadrado de la suma"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.linealidad",
+     "por_que": "se toman medias término a término"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "hace que la covarianza sea cero"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.ley_raiz",
+   "nombre": "La ley de la raíz de n",
+   "tipo": "teorema",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "La media de n variables independientes se aparta de su esperanza √n veces menos que una sola.",
+   "alias": [
+    "ley de la raíz"
+   ],
+   "codigo": [
+    "Julia/Librerias/Apuestas.jl: ganancia_repartida"
+   ],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Una raíz que es un teorema de Pitágoras",
+    "ancla": "la_teor%C3%ADa/una_ra%C3%ADz_que_es_un_teorema_de_pit%C3%A1goras"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "Cuánto fiarse de una simulación",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_apuesta/cu%C3%A1nto_fiarse_de_una_simulaci%C3%B3n",
+     "rol": "usa"
+    },
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "La ley débil",
+     "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil",
+     "rol": "usa"
+    },
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Estimar con margen",
+     "ancla": "la_teor%C3%ADa/estimar_con_margen",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza_suma",
+     "por_que": "las varianzas de las n variables se suman"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.markov_desigualdad",
+   "nombre": "Desigualdad de Márkov",
+   "tipo": "proposicion",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Una variable no negativa no puede superar c con probabilidad mayor que su media dividida entre c.",
+   "alias": [
+    "desigualdad de Márkov"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "De la desviación a la probabilidad",
+    "ancla": "la_teor%C3%ADa/de_la_desviaci%C3%B3n_la_probabilidad"
+   },
+   "aparece_en": [
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Una garantía, sin «para n grande»",
+     "ancla": "la_teor%C3%ADa/una_garant%C3%ADa_sin_para_n_grande",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "acota una probabilidad con la media"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.chebyshev",
+   "nombre": "Desigualdad de Chebyshev",
+   "tipo": "teorema",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Apartarse k desviaciones típicas o más tiene probabilidad 1/k² como mucho, sea cual sea la distribución.",
+   "alias": [
+    "desigualdad de Chebyshev",
+    "cota de Chebyshev"
+   ],
+   "codigo": [
+    "Julia/Librerias/Apuestas.jl: probabilidad_perder"
+   ],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "De la desviación a la probabilidad",
+    "ancla": "la_teor%C3%ADa/de_la_desviaci%C3%B3n_la_probabilidad"
+   },
+   "aparece_en": [
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "La ley débil",
+     "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.markov_desigualdad",
+     "por_que": "se aplica al cuadrado de la distancia a la media"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "es la media de ese cuadrado"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.riesgo_comun",
+   "nombre": "El riesgo que no se reparte",
+   "tipo": "proposicion",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Si las variables tienen correlación positiva, promediar muchas no elimina todo el azar.",
+   "alias": [
+    "riesgo común"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Romper una hipótesis: monedas que se copian",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_monedas_que_se_copian"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "Seguros, carteras y terremotos",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_apuesta/seguros_carteras_y_terremotos",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza_suma",
+     "por_que": "las covarianzas no se anulan"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "la_misma_media_distinto_riesgo.ley_raiz",
+     "por_que": "es lo que ocurre cuando falla su hipótesis de independencia"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.varianza_espera",
+   "nombre": "Varianza de una espera",
+   "tipo": "proposicion",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "La varianza del número de intentos hasta el primer acierto es (1 − p)/p².",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "El álbum que dejamos a medias",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_apuesta/el_%C3%A1lbum_que_dejamos_medias"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "es la varianza de la distribución geométrica"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.geometrica",
+     "por_que": "usa su media, 1/p"
+    }
+   ]
+  },
+  {
+   "id": "la_misma_media_distinto_riesgo.error_simulacion",
+   "nombre": "Error de una simulación",
+   "tipo": "tecnica",
+   "unidad": "la_misma_media_distinto_riesgo",
+   "descripcion": "Una media de N repeticiones se equivoca en unos σ/√N: para la mitad de error, cuatro veces más repeticiones.",
+   "alias": [
+    "error típico",
+    "error de una simulación"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_misma_media_distinto_riesgo",
+    "seccion": "Cuánto fiarse de una simulación",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_apuesta/cu%C3%A1nto_fiarse_de_una_simulaci%C3%B3n"
+   },
+   "aparece_en": [
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "El margen de nuestras simulaciones",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_encuesta/el_margen_de_nuestras_simulaciones",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    },
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "¿Cuántas veces?",
+     "ancla": "cu%C3%A1ntas_veces",
+     "rol": "práctica"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.ley_raiz",
+     "por_que": "una simulación es una media de repeticiones independientes"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.densidad",
+   "nombre": "Densidad de una variable continua",
+   "tipo": "definicion",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "La curva cuya área entre a y b da la probabilidad de caer entre a y b.",
+   "alias": [
+    "función de densidad",
+    "variable aleatoria continua",
+    "función de distribución"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "Cuando ningún valor tiene probabilidad",
+    "ancla": "la_teor%C3%ADa/cuando_ning%C3%BAn_valor_tiene_probabilidad"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_campana_aparece_sola",
+     "seccion": "La campana",
+     "ancla": "la_teor%C3%ADa/la_campana",
+     "rol": "usa"
+    },
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Una distribución cabe en un número",
+     "ancla": "la_teor%C3%ADa/una_distribuci%C3%B3n_cabe_en_un_n%C3%BAmero",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "describe las que toman una cantidad continua de valores"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "la de un intervalo es un área"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.uniforme",
+   "nombre": "Distribución uniforme",
+   "tipo": "definicion",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "La de densidad constante en un intervalo: cada trozo pesa lo que mide.",
+   "alias": [
+    "distribución uniforme"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "Cuando ningún valor tiene probabilidad",
+    "ancla": "la_teor%C3%ADa/cuando_ning%C3%BAn_valor_tiene_probabilidad"
+   },
+   "aparece_en": [
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Uniforme, sí, pero ¿en qué?",
+     "ancla": "la_teor%C3%ADa/uniforme_s%C3%AD_pero_en_qu%C3%A9",
+     "rol": "usa"
+    },
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Una distribución cabe en un número",
+     "ancla": "la_teor%C3%ADa/una_distribuci%C3%B3n_cabe_en_un_n%C3%BAmero",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "es la densidad más sencilla, la constante"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.cambio_variable",
+   "nombre": "Cambio de variable",
+   "tipo": "teorema",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "Cómo cambia una densidad al transformar la variable: donde el eje se estira, adelgaza.",
+   "alias": [
+    "teorema del cambio de variable",
+    "cambio de variable"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "Uniforme, sí, pero ¿en qué?",
+    "ancla": "la_teor%C3%ADa/uniforme_s%C3%AD_pero_en_qu%C3%A9"
+   },
+   "aparece_en": [
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Romper una hipótesis: una función que se dobla",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_una_funci%C3%B3n_que_se_dobla",
+     "rol": "usa"
+    },
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "Cuando no hay media",
+     "ancla": "la_teor%C3%ADa/cuando_no_hay_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "relaciona la densidad de X con la de g(X)"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.bertrand",
+   "nombre": "La paradoja de Bertrand",
+   "tipo": "teorema",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "Una cuerda «al azar» es larga con probabilidad 1/3, 1/2 o 1/4, según qué se reparta por igual.",
+   "alias": [
+    "paradoja de Bertrand"
+   ],
+   "codigo": [
+    "Julia/Librerias/AzarGeometrico.jl: cuerda_por_extremos",
+    "Julia/Librerias/AzarGeometrico.jl: cuerda_por_radio",
+    "Julia/Librerias/AzarGeometrico.jl: cuerda_por_centro",
+    "Julia/Librerias/AzarGeometrico.jl: es_larga"
+   ],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "Las tres densidades de Bertrand",
+    "ancla": "la_teor%C3%ADa/las_tres_densidades_de_bertrand"
+   },
+   "aparece_en": [
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "La idea",
+     "ancla": "la_idea",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "De vuelta a la cuerda",
+     "ancla": "de_vuelta_la_cuerda",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Lo que hay que preguntar siempre",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_cuerda/lo_que_hay_que_preguntar_siempre",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "cada método reparte por igual una cosa distinta"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.cambio_variable",
+     "por_que": "da la densidad de la distancia al centro"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.media_funcion",
+   "nombre": "Esperanza de una función de X",
+   "tipo": "proposicion",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "La media de g(X) se calcula con la densidad de X, sin buscar la de g(X).",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/AzarGeometrico.jl: longitud"
+   ],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "La media de una función",
+    "ancla": "la_teor%C3%ADa/la_media_de_una_funci%C3%B3n"
+   },
+   "aparece_en": [
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "se integra g por la densidad"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "es la media de una variable transformada"
+    }
+   ]
+  },
+  {
+   "id": "elegir_una_cuerda_al_azar.buffon",
+   "nombre": "La aguja de Buffon",
+   "tipo": "teorema",
+   "unidad": "elegir_una_cuerda_al_azar",
+   "descripcion": "Una aguja de longitud ℓ cruza las juntas de un suelo de tablas de anchura s con probabilidad 2ℓ/(πs).",
+   "alias": [
+    "aguja de Buffon"
+   ],
+   "codigo": [
+    "Julia/Librerias/AzarGeometrico.jl: cruza_aguja"
+   ],
+   "definido_en": {
+    "unidad": "elegir_una_cuerda_al_azar",
+    "seccion": "La aguja de Buffon",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_cuerda/la_aguja_de_buffon"
+   },
+   "aparece_en": [
+    {
+     "unidad": "elegir_una_cuerda_al_azar",
+     "seccion": "Y otra vez la linealidad",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_cuerda/y_otra_vez_la_linealidad",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "Lo que se puede medir promediando",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/lo_que_se_puede_medir_promediando",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "la posición y el ángulo se reparten por igual"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "la posición y el ángulo no se influyen"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.poisson",
+   "nombre": "Distribución de Poisson",
+   "tipo": "definicion",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "El reparto del número de sucesos cuando hay muchas ocasiones y cada una es muy improbable.",
+   "alias": [
+    "distribución de Poisson"
+   ],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: prob_poisson"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "Contar lo que cae al azar",
+    "ancla": "la_teor%C3%ADa/contar_lo_que_cae_al_azar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Las bombas de Londres",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_parada/las_bombas_de_londres",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "es la distribución de un recuento"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.limite_poisson",
+   "nombre": "Muchas ocasiones, poca probabilidad",
+   "tipo": "teorema",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "Los aciertos en n intentos de probabilidad λ/n tienden a la distribución de Poisson de media λ.",
+   "alias": [
+    "aproximación de Poisson"
+   ],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: llegadas_esparcidas",
+    "Julia/Librerias/Llegadas.jl: por_tramos"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "Contar lo que cae al azar",
+    "ancla": "la_teor%C3%ADa/contar_lo_que_cae_al_azar"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.poisson",
+     "por_que": "es la distribución límite"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.recuentos",
+     "por_que": "se eligen los intentos en que se acierta"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "los intentos no se influyen"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.exponencial",
+   "nombre": "Distribución exponencial",
+   "tipo": "definicion",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "El tiempo hasta el siguiente suceso cuando ocurren al azar: P(T > t) = e^(−λt).",
+   "alias": [
+    "distribución exponencial"
+   ],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: exponencial"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "Cuánto dura un hueco",
+    "ancla": "la_teor%C3%ADa/cu%C3%A1nto_dura_un_hueco"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "es una variable continua, y se da su densidad"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "el_autobus_que_siempre_tarda.poisson",
+     "por_que": "que tarde más de t es que no haya ninguna llegada en t minutos"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.proceso_poisson",
+   "nombre": "Proceso de Poisson",
+   "tipo": "definicion",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "Llegadas al azar en el tiempo: cuentas de Poisson en cada intervalo, e independientes si no se solapan.",
+   "alias": [
+    "proceso de Poisson",
+    "procesos de Poisson"
+   ],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: llegadas_esparcidas"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "Cuánto dura un hueco",
+    "ancla": "la_teor%C3%ADa/cu%C3%A1nto_dura_un_hueco"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Juntar y separar",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_parada/juntar_y_separar",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.poisson",
+     "por_que": "las cuentas de cada intervalo la siguen"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "los intervalos separados no se influyen"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.sin_memoria",
+   "nombre": "La exponencial no tiene memoria",
+   "tipo": "teorema",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "Haber esperado ya un rato no cambia lo que queda por esperar, y solo la exponencial lo cumple.",
+   "alias": [
+    "falta de memoria",
+    "no tiene memoria"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "No tener memoria",
+    "ancla": "la_teor%C3%ADa/no_tener_memoria"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Romper una hipótesis: que haya horario",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_que_haya_horario",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.exponencial",
+     "por_que": "es la propiedad que la caracteriza"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "se compara la espera sabiendo que ya se ha esperado"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.espera_poisson",
+   "nombre": "La espera en un proceso de Poisson",
+   "tipo": "proposicion",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "Desde un instante cualquiera se espera, de media, 1/λ, y el hueco en que se cae dura 2/λ.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: espera",
+    "Julia/Librerias/Llegadas.jl: intervalo",
+    "Julia/Librerias/Llegadas.jl: instante_al_azar"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "No tener memoria",
+    "ancla": "la_teor%C3%ADa/no_tener_memoria"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.proceso_poisson",
+     "por_que": "se cuentan las llegadas antes y después del instante"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.exponencial",
+     "por_que": "la espera la sigue"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.sesgo_inspeccion",
+   "nombre": "Sesgo de inspección",
+   "tipo": "teorema",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "Quien llega en un momento cualquiera cae más a menudo en los huecos largos, y espera más de lo que dice la frecuencia.",
+   "alias": [
+    "sesgo de inspección",
+    "paradoja de la inspección"
+   ],
+   "codigo": [
+    "Julia/Librerias/Llegadas.jl: llegadas_con_huecos"
+   ],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "El sesgo de inspección",
+    "ancla": "la_teor%C3%ADa/el_sesgo_de_inspecci%C3%B3n"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "La idea",
+     "ancla": "la_idea",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "el_autobus_que_siempre_tarda",
+     "seccion": "Tus amigos tienen más amigos que tú",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_parada/tus_amigos_tienen_m%C3%A1s_amigos_que_t%C3%BA",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Esperar una palabra",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/esperar_una_palabra",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "el instante de llegada se reparte por igual en el tiempo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "el exceso es la varianza dividida entre la media"
+    }
+   ]
+  },
+  {
+   "id": "el_autobus_que_siempre_tarda.paradoja_amistad",
+   "nombre": "La paradoja de la amistad",
+   "tipo": "ejemplo",
+   "unidad": "el_autobus_que_siempre_tarda",
+   "descripcion": "De media, tus amigos tienen más amigos que tú, porque quien tiene muchos sale más veces.",
+   "alias": [
+    "paradoja de la amistad"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_autobus_que_siempre_tarda",
+    "seccion": "Tus amigos tienen más amigos que tú",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_parada/tus_amigos_tienen_m%C3%A1s_amigos_que_t%C3%BA"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_autobus_que_siempre_tarda.sesgo_inspeccion",
+     "por_que": "las personas salen en proporción a sus amistades"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.ley_debil",
+   "nombre": "Ley débil de los grandes números",
+   "tipo": "teorema",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "La media de muchas repeticiones independientes está cerca de la esperanza, con probabilidad tan alta como se quiera.",
+   "alias": [
+    "ley débil",
+    "ley de los grandes números",
+    "converge en probabilidad"
+   ],
+   "codigo": [
+    "Julia/Librerias/Medias.jl: caminos"
+   ],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "La ley débil",
+    "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil"
+   },
+   "aparece_en": [
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "Dibujar cualquier curva tirando monedas",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/dibujar_cualquier_curva_tirando_monedas",
+     "rol": "usa"
+    },
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "Cuánto se tarda en volver",
+     "ancla": "la_teor%C3%ADa/cu%C3%A1nto_se_tarda_en_volver",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.ley_raiz",
+     "por_que": "la varianza de la media tiende a cero"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.chebyshev",
+     "por_que": "convierte esa varianza en una probabilidad"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.frecuencias",
+   "nombre": "Las frecuencias se acercan a las probabilidades",
+   "tipo": "proposicion",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "La proporción de veces que ocurre un suceso converge a su probabilidad.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "La ley débil",
+    "ancla": "la_teor%C3%ADa/la_ley_d%C3%A9bil"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_apuesta_de_mere",
+     "seccion": "De vuelta a la apuesta",
+     "ancla": "de_vuelta_la_apuesta",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "por_que_funciona_simular.ley_debil",
+     "por_que": "se aplica a una variable que vale uno si ocurre"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.indicadoras",
+     "por_que": "la proporción es la media de unos y ceros"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.ley_fuerte",
+   "nombre": "Ley fuerte de los grandes números",
+   "tipo": "teorema",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "Con probabilidad 1, cada serie de medias acaba acercándose a la esperanza y se queda.",
+   "alias": [
+    "ley fuerte"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "La ley fuerte",
+    "ancla": "la_teor%C3%ADa/la_ley_fuerte"
+   },
+   "aparece_en": [
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Con probabilidad uno",
+     "ancla": "con_probabilidad_uno",
+     "rol": "usa"
+    },
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Pasar al límite",
+     "ancla": "una_sola_esperanza/pasar_al_l%C3%ADmite",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.linealidad",
+     "por_que": "se calcula la media de una suma de cuartas potencias"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "los productos con un factor suelto tienen media cero"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "por_que_funciona_simular.ley_debil",
+     "por_que": "dice algo más fuerte sobre lo mismo"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.cauchy",
+   "nombre": "Distribución de Cauchy",
+   "tipo": "definicion",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "La del punto que ilumina un faro que gira: es simétrica y no tiene esperanza.",
+   "alias": [
+    "distribución de Cauchy"
+   ],
+   "codigo": [
+    "Julia/Librerias/Medias.jl: cauchy"
+   ],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "Cuando no hay media",
+    "ancla": "la_teor%C3%ADa/cuando_no_hay_media"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_campana_aparece_sola",
+     "seccion": "Romper una hipótesis: unos pocos que mandan",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_unos_pocos_que_mandan",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.cambio_variable",
+     "por_que": "se obtiene de un ángulo uniforme"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "el interés está en que no la tiene"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.un_solo_valor",
+   "nombre": "Un solo valor lo estropea todo",
+   "tipo": "proposicion",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "Con la distribución de Cauchy, siempre queda casi un 47 % de probabilidad de que un único valor mueva la media.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "Cuando no hay media",
+    "ancla": "la_teor%C3%ADa/cuando_no_hay_media"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "por_que_funciona_simular.cauchy",
+     "por_que": "es una propiedad de esa distribución"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.al_menos_una_vez",
+     "por_que": "se calcula la probabilidad de que alguno sea enorme"
+    }
+   ]
+  },
+  {
+   "id": "por_que_funciona_simular.bernstein",
+   "nombre": "Polinomios de Bernstein",
+   "tipo": "tecnica",
+   "unidad": "por_que_funciona_simular",
+   "descripcion": "Aproximar una función continua por polinomios, tomando la media de f en la proporción de caras.",
+   "alias": [
+    "polinomios de Bernstein",
+    "teorema de Weierstrass"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "por_que_funciona_simular",
+    "seccion": "Dibujar cualquier curva tirando monedas",
+    "ancla": "m%C3%A1s_all%C3%A1_del_casino/dibujar_cualquier_curva_tirando_monedas"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "por_que_funciona_simular.ley_debil",
+     "por_que": "la proporción de caras se acerca a x"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.recuentos",
+     "por_que": "el polinomio tiene números combinatorios"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.normal",
+   "nombre": "Distribución normal",
+   "tipo": "definicion",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "La de densidad en forma de campana, que queda descrita por su media y su desviación típica.",
+   "alias": [
+    "distribución normal",
+    "normal estándar",
+    "campana de Gauss"
+   ],
+   "codigo": [
+    "Julia/Librerias/Campana.jl: campana",
+    "Julia/Librerias/Campana.jl: prob_normal"
+   ],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "La campana",
+    "ancla": "la_teor%C3%ADa/la_campana"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "La campana, con un radio y un ángulo",
+     "ancla": "la_teor%C3%ADa/la_campana_con_un_radio_y_un_%C3%A1ngulo",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Lo que casi nunca pasa",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_bola/lo_que_casi_nunca_pasa",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "se define por su densidad"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "la desviación típica fija su anchura"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.tipificar",
+   "nombre": "Tipificar",
+   "tipo": "tecnica",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "Medir un valor en desviaciones típicas desde su media, para comparar azares distintos.",
+   "alias": [
+    "tipificar",
+    "tipificada",
+    "tipificamos"
+   ],
+   "codigo": [
+    "Julia/Librerias/Campana.jl: tipificar"
+   ],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "Experimentar",
+    "ancla": "experimentar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_campana_aparece_sola",
+     "seccion": "El teorema central del límite",
+     "ancla": "la_teor%C3%ADa/el_teorema_central_del_l%C3%ADmite",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza",
+     "por_que": "la unidad de medida es la desviación típica"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.area_campana",
+   "nombre": "El área y la varianza de la campana",
+   "tipo": "proposicion",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "La campana encierra área 1, y la normal estándar tiene media 0 y varianza 1.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "La campana",
+    "ancla": "la_teor%C3%ADa/la_campana"
+   },
+   "aparece_en": [
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Tres que conviene tener a mano",
+     "ancla": "%C3%A1reas/tres_que_conviene_tener_mano",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.normal",
+     "por_que": "son sus propiedades básicas"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.suma_normales",
+   "nombre": "Sumar normales da una normal",
+   "tipo": "teorema",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "La suma de dos normales independientes es normal, y se suman las medias y las varianzas.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "La campana",
+    "ancla": "la_teor%C3%ADa/la_campana"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_campana_aparece_sola",
+     "seccion": "El teorema central del límite",
+     "ancla": "la_teor%C3%ADa/el_teorema_central_del_l%C3%ADmite",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.normal",
+     "por_que": "dice que esa familia no cambia al sumar"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "la densidad en el plano es un producto"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.tcl",
+   "nombre": "Teorema central del límite",
+   "tipo": "teorema",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "La suma tipificada de muchas variables independientes se reparte como una normal, se sume lo que se sume.",
+   "alias": [
+    "teorema central del límite"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "El teorema central del límite",
+    "ancla": "la_teor%C3%ADa/el_teorema_central_del_l%C3%ADmite"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_misma_media_distinto_riesgo",
+     "seccion": "De vuelta a la apuesta",
+     "ancla": "de_vuelta_la_apuesta",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Estimar con margen",
+     "ancla": "la_teor%C3%ADa/estimar_con_margen",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Una integral es una media",
+     "ancla": "la_teor%C3%ADa/una_integral_es_una_media",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.suma_normales",
+     "por_que": "al cambiar todos los sumandos por normales queda exactamente una normal"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.tipificar",
+     "por_que": "se enuncia para la suma tipificada"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "permite cambiar un sumando sin tocar los demás"
+    }
+   ]
+  },
+  {
+   "id": "la_campana_aparece_sola.lognormal",
+   "nombre": "Distribución lognormal",
+   "tipo": "ejemplo",
+   "unidad": "la_campana_aparece_sola",
+   "descripcion": "La de lo que resulta de multiplicar muchos efectos: su logaritmo tiene forma de campana.",
+   "alias": [
+    "distribución lognormal",
+    "lognormal"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_campana_aparece_sola",
+    "seccion": "Cuando los efectos se multiplican",
+    "ancla": "m%C3%A1s_all%C3%A1_de_las_monedas/cuando_los_efectos_se_multiplican"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.tcl",
+     "por_que": "el logaritmo de un producto es una suma"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.intervalo_confianza",
+   "nombre": "Intervalo de confianza",
+   "tipo": "definicion",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "Un intervalo calculado con los datos que contiene el valor desconocido en una proporción fijada de las veces.",
+   "alias": [
+    "intervalo de confianza",
+    "intervalos de confianza"
+   ],
+   "codigo": [
+    "Julia/Librerias/Encuestas.jl: intervalo_confianza"
+   ],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Estimar con margen",
+    "ancla": "la_teor%C3%ADa/estimar_con_margen"
+   },
+   "aparece_en": [
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "la confianza es la probabilidad de que el método acierte"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.margen_encuesta",
+   "nombre": "El margen de error de una encuesta",
+   "tipo": "teorema",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "Con n personas al azar, la proporción se equivoca en menos de 1/√n, más o menos, 95 de cada 100 veces.",
+   "alias": [
+    "margen de error"
+   ],
+   "codigo": [
+    "Julia/Librerias/Encuestas.jl: encuesta",
+    "Julia/Librerias/Encuestas.jl: encuesta_en"
+   ],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Estimar con margen",
+    "ancla": "la_teor%C3%ADa/estimar_con_margen"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Parar cuando conviene",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/parar_cuando_conviene",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.ley_raiz",
+     "por_que": "da la desviación típica de la proporción"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.tcl",
+     "por_que": "da la probabilidad de estar a menos de 1.96 desviaciones"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "preguntar_a_mil.intervalo_confianza",
+     "por_que": "es la longitud del intervalo"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.hoeffding",
+   "nombre": "Desigualdad de Hoeffding",
+   "tipo": "teorema",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "La media de n variables entre 0 y 1 se aparta ε de la suya con probabilidad 2e^(−2nε²) como mucho.",
+   "alias": [
+    "desigualdad de Hoeffding"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Una garantía, sin «para n grande»",
+    "ancla": "la_teor%C3%ADa/una_garant%C3%ADa_sin_para_n_grande"
+   },
+   "aparece_en": [
+    {
+     "unidad": "preguntar_a_mil",
+     "seccion": "Aprender de ejemplos",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_encuesta/aprender_de_ejemplos",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.markov_desigualdad",
+     "por_que": "se aplica a una exponencial de la suma"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "la media de un producto es el producto de las medias"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.sin_repetir",
+   "nombre": "Preguntar sin repetir",
+   "tipo": "proposicion",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "Elegir personas distintas reduce la varianza, que se multiplica por (N − n)/(N − 1).",
+   "alias": [
+    "muestreo sin repetición"
+   ],
+   "codigo": [
+    "Julia/Librerias/Encuestas.jl: encuesta_en"
+   ],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Preguntar sin repetir",
+    "ancla": "la_teor%C3%ADa/preguntar_sin_repetir"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.varianza_suma",
+     "por_que": "las respuestas no son independientes, y cuenta la covarianza"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_misma_media_distinto_riesgo.covarianza",
+     "por_que": "es negativa, y se obtiene preguntando a todo el país"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.sesgo_respuesta",
+   "nombre": "Sesgo de quien contesta",
+   "tipo": "ejemplo",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "Si contestar depende de lo que se opina, más respuestas dan más precisión en un número equivocado.",
+   "alias": [
+    "sesgo de no respuesta"
+   ],
+   "codigo": [
+    "Julia/Librerias/Encuestas.jl: encuesta_voluntaria"
+   ],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Romper una hipótesis: quien quiere contesta",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_quien_quiere_contesta"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "preguntar_a_mil.margen_encuesta",
+     "por_que": "solo cuenta el error del azar"
+    }
+   ]
+  },
+  {
+   "id": "preguntar_a_mil.respuesta_aleatorizada",
+   "nombre": "Respuesta aleatorizada",
+   "tipo": "tecnica",
+   "unidad": "preguntar_a_mil",
+   "descripcion": "Proteger una respuesta comprometida con una moneda, y despejar después la proporción verdadera.",
+   "alias": [
+    "respuesta aleatorizada"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "preguntar_a_mil",
+    "seccion": "Preguntar lo que nadie quiere contestar",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_encuesta/preguntar_lo_que_nadie_quiere_contestar"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "preguntar_a_mil.margen_encuesta",
+     "por_que": "se paga con un margen mayor"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.probabilidad_total",
+     "por_que": "relaciona los «sí» con la proporción buscada"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.primer_paso",
+   "nombre": "El método del primer paso",
+   "tipo": "tecnica",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "Relacionar cada estado con sus vecinos mirando solo lo que ocurre a continuación.",
+   "alias": [
+    "método del primer paso"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "El método del primer paso",
+    "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_del_primer_paso"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "Cuánto dura la partida",
+     "ancla": "la_teor%C3%ADa/cu%C3%A1nto_dura_la_partida",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.probabilidad_total",
+     "por_que": "se parte según lo que pase en la próxima apuesta"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.ruina",
+   "nombre": "La ruina del jugador",
+   "tipo": "teorema",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "La probabilidad de llegar a N antes que a cero apostando de uno en uno, en un juego justo o desfavorable.",
+   "alias": [
+    "ruina del jugador"
+   ],
+   "codigo": [
+    "Julia/Librerias/Paseo.jl: jugar_hasta",
+    "Julia/Librerias/Paseo.jl: prob_objetivo",
+    "Julia/Librerias/Paseo.jl: historia_del_dinero"
+   ],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "El método del primer paso",
+    "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_del_primer_paso"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "Aseguradoras, genes y tenis",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/aseguradoras_genes_y_tenis",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "La ruina, en dos líneas",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/la_ruina_en_dos_l%C3%ADneas",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_ruina_del_jugador.primer_paso",
+     "por_que": "da la ecuación que se resuelve por escalones"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.duracion_partida",
+   "nombre": "Duración media de la partida",
+   "tipo": "proposicion",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "En un juego justo, la partida dura de media k(N − k) apuestas.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Paseo.jl: jugar_hasta"
+   ],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "Cuánto dura la partida",
+    "ancla": "la_teor%C3%ADa/cu%C3%A1nto_dura_la_partida"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_ruina_del_jugador.primer_paso",
+     "por_que": "la media cumple otra ecuación con los vecinos"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_ruina_del_jugador.ruina",
+     "por_que": "la fórmula del juego injusto usa la probabilidad de llegar"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.ruina_segura",
+   "nombre": "Jugar para siempre",
+   "tipo": "proposicion",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "Quien juega sin objetivo contra un rival infinito se arruina seguro, salvo que el juego le favorezca.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "Contra un rival infinito",
+    "ancla": "la_teor%C3%ADa/contra_un_rival_infinito"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "¿Se vuelve siempre a casa?",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/se_vuelve_siempre_casa",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_ruina_del_jugador.ruina",
+     "por_que": "es el límite cuando el objetivo crece"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.paseo_azar",
+   "nombre": "Paseo al azar",
+   "tipo": "modelo",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "Moverse un paso en una dirección elegida al azar cada vez, en una calle, una ciudad o el espacio.",
+   "alias": [
+    "paseo al azar",
+    "paseos al azar"
+   ],
+   "codigo": [
+    "Julia/Librerias/Paseo.jl: pasos_hasta_volver"
+   ],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "¿Se vuelve siempre a casa?",
+    "ancla": "m%C3%A1s_all%C3%A1_del_casino/se_vuelve_siempre_casa"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "cada posición es una suma de pasos al azar"
+    }
+   ]
+  },
+  {
+   "id": "la_ruina_del_jugador.polya",
+   "nombre": "Teorema de Pólya",
+   "tipo": "teorema",
+   "unidad": "la_ruina_del_jugador",
+   "descripcion": "El paseo al azar vuelve siempre al origen en una y dos dimensiones, y en tres puede no volver.",
+   "alias": [
+    "teorema de Pólya"
+   ],
+   "codigo": [
+    "Julia/Librerias/Paseo.jl: pasos_hasta_volver"
+   ],
+   "definido_en": {
+    "unidad": "la_ruina_del_jugador",
+    "seccion": "¿Se vuelve siempre a casa?",
+    "ancla": "m%C3%A1s_all%C3%A1_del_casino/se_vuelve_siempre_casa"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_ruina_del_jugador.paseo_azar",
+     "por_que": "habla de si vuelve al origen"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.geometrica",
+     "por_que": "el número de visitas al origen es geométrico"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.recuentos",
+     "por_que": "se cuentan los caminos que vuelven"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "la_campana_aparece_sola.tcl",
+     "por_que": "da el tamaño de la probabilidad de estar en el origen"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.cadena_markov",
+   "nombre": "Cadena de Márkov",
+   "tipo": "definicion",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "Una sucesión de estados en la que el siguiente depende solo del actual, según una matriz de probabilidades.",
+   "alias": [
+    "cadena de Márkov",
+    "cadenas de Márkov",
+    "matriz de transición"
+   ],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: matriz_de_enlaces",
+    "Julia/Librerias/Cadenas.jl: un_paso",
+    "Julia/Librerias/Cadenas.jl: avanzar"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Cadenas de Márkov",
+    "ancla": "la_teor%C3%ADa/cadenas_de_m%C3%A1rkov"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_ruina_del_jugador",
+     "seccion": "Romper una hipótesis: un juego con rachas",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_un_juego_con_rachas",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "El método de Metropolis",
+     "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_de_metropolis",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Matrices",
+     "ancla": "matrices",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "la matriz contiene probabilidades condicionadas al estado actual"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.probabilidad_total",
+     "por_que": "así se avanza un paso el reparto"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.estacionaria",
+   "nombre": "Distribución estacionaria",
+   "tipo": "definicion",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "El reparto que un paso de la cadena deja igual: de cada estado salen tantos como entran.",
+   "alias": [
+    "distribución estacionaria",
+    "reparto estacionario"
+   ],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: estacionaria",
+    "Julia/Librerias/Cadenas.jl: visitas"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "El reparto que no cambia",
+    "ancla": "la_teor%C3%ADa/el_reparto_que_no_cambia"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_markov",
+     "por_que": "es una propiedad de su matriz"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.cadena_regular",
+   "nombre": "Cadena regular",
+   "tipo": "definicion",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "La que permite ir de cualquier estado a cualquier otro en un mismo número de pasos.",
+   "alias": [
+    "cadena regular",
+    "cadenas regulares",
+    "irreducible",
+    "aperiódica"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Olvidar",
+    "ancla": "la_teor%C3%ADa/olvidar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "Romper una hipótesis: trampas y relojes",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_trampas_y_relojes",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_markov",
+     "por_que": "es una condición sobre las potencias de su matriz"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.convergencia_cadenas",
+   "nombre": "Las cadenas regulares olvidan",
+   "tipo": "teorema",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "Una cadena regular tiende a su única distribución estacionaria, empiece donde empiece.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: pasos_hasta_encontrarse"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Olvidar",
+    "ancla": "la_teor%C3%ADa/olvidar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "La idea",
+     "ancla": "la_idea",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "El método de Metropolis",
+     "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_de_metropolis",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_regular",
+     "por_que": "es la hipótesis del teorema"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.estacionaria",
+     "por_que": "es el límite"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.acoplamiento",
+     "por_que": "la demostración junta dos paseantes"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.acoplamiento",
+   "nombre": "Acoplamiento",
+   "tipo": "tecnica",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "Poner a andar dos cadenas a la vez hasta que coinciden, para comparar sus repartos.",
+   "alias": [
+    "acoplamiento"
+   ],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: pasos_hasta_encontrarse"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Olvidar",
+    "ancla": "la_teor%C3%ADa/olvidar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "De los átomos a los horarios",
+     "ancla": "m%C3%A1s_all%C3%A1_del_mensaje/de_los_%C3%A1tomos_los_horarios",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_markov",
+     "por_que": "los dos paseantes siguen la misma cadena"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.tiempo_vuelta",
+   "nombre": "Tiempo medio de vuelta",
+   "tipo": "proposicion",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "A un estado se vuelve, de media, en 1/π pasos, donde π es su peso estacionario.",
+   "alias": [
+    "tiempo medio de vuelta"
+   ],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: visitas"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Cuánto se tarda en volver",
+    "ancla": "la_teor%C3%ADa/cu%C3%A1nto_se_tarda_en_volver"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.estacionaria",
+     "por_que": "la vuelta es la inversa de su peso"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "por_que_funciona_simular.ley_debil",
+     "por_que": "la proporción de visitas se asienta"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.convergencia_cadenas",
+     "por_que": "la probabilidad de estar en el estado tiende a su peso"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.pagerank",
+   "nombre": "PageRank",
+   "tipo": "algoritmo",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "La importancia de una página: su peso estacionario para quien navega al azar y, a veces, salta a cualquier parte.",
+   "alias": [
+    "PageRank"
+   ],
+   "codigo": [
+    "Julia/Librerias/Cadenas.jl: matriz_de_enlaces",
+    "Julia/Librerias/Cadenas.jl: estacionaria"
+   ],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "Romper una hipótesis: trampas y relojes",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_trampas_y_relojes"
+   },
+   "aparece_en": [
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "El problema",
+     "ancla": "el_problema",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "olvidar_el_principio",
+     "seccion": "De vuelta a la web",
+     "ancla": "de_vuelta_la_web",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.estacionaria",
+     "por_que": "la importancia es el reparto estacionario"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_regular",
+     "por_que": "los saltos la hacen regular"
+    }
+   ]
+  },
+  {
+   "id": "olvidar_el_principio.barajar",
+   "nombre": "Cuánto hay que barajar",
+   "tipo": "ejemplo",
+   "unidad": "olvidar_el_principio",
+   "descripcion": "Barajar metiendo la carta de arriba en un sitio cualquiera deja la baraja al azar en unas 236 veces.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "olvidar_el_principio",
+    "seccion": "¿Cuánto hay que barajar?",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_web/cu%C3%A1nto_hay_que_barajar"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_markov",
+     "por_que": "cada ordenación es un estado"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.coleccionista",
+     "por_que": "la cuenta es la misma suma de esperas"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.esperanza_condicionada",
+   "nombre": "Esperanza condicionada",
+   "tipo": "definicion",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "La media de lo que viene entre todas las continuaciones posibles de lo que ya ha pasado.",
+   "alias": [
+    "esperanza condicionada"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Un juego justo",
+    "ancla": "la_teor%C3%ADa/un_juego_justo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Condicionar por lo que se sabe",
+     "ancla": "condicionar_por_lo_que_se_sabe",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "es una esperanza, sabido el pasado"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.condicionada",
+     "por_que": "se usan las probabilidades condicionadas al pasado"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.martingala",
+   "nombre": "Martingala",
+   "tipo": "definicion",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Una sucesión en la que, estés como estés, la media de lo que viene es lo que ya tienes: un juego justo.",
+   "alias": [
+    "martingala",
+    "martingalas"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Un juego justo",
+    "ancla": "la_teor%C3%ADa/un_juego_justo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "que_anade_la_medida",
+     "seccion": "Condicionar por lo que se sabe",
+     "ancla": "condicionar_por_lo_que_se_sabe",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.esperanza_condicionada",
+     "por_que": "se define con ella"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.sistema_juego",
+   "nombre": "Sistema de juego",
+   "tipo": "definicion",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Una regla que decide cada apuesta con lo que ha salido hasta ese momento.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Sistemas.jl: siempre_uno",
+    "Julia/Librerias/Sistemas.jl: una_decima",
+    "Julia/Librerias/Sistemas.jl: doblar",
+    "Julia/Librerias/Sistemas.jl: esperar_racha",
+    "Julia/Librerias/Sistemas.jl: una_noche"
+   ],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Un sistema no puede ver el futuro",
+    "ancla": "la_teor%C3%ADa/un_sistema_no_puede_ver_el_futuro"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "cada apuesta es una función de las tiradas anteriores"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.sistema_justo",
+   "nombre": "Ningún sistema gana en un juego justo",
+   "tipo": "teorema",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Con cualquier sistema, el dinero en un juego justo es una martingala, y su media no cambia.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Un sistema no puede ver el futuro",
+    "ancla": "la_teor%C3%ADa/un_sistema_no_puede_ver_el_futuro"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.martingala",
+     "por_que": "es lo que se demuestra que es el dinero"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.sistema_juego",
+     "por_que": "vale para todos los sistemas"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "la siguiente tirada no depende del pasado"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.impuesto_ruleta",
+   "nombre": "El impuesto de la ruleta",
+   "tipo": "proposicion",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Con cualquier sistema se pierde, de media, 1/37 de todo lo apostado.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Sistemas.jl: una_noche"
+   ],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Y en la ruleta",
+    "ancla": "la_teor%C3%ADa/y_en_la_ruleta"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.sistema_juego",
+     "por_que": "vale para todos los sistemas"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.esperanza_condicionada",
+     "por_que": "se promedia cada tirada, sabido el pasado"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.tiempo_parada",
+   "nombre": "Tiempo de parada",
+   "tipo": "definicion",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Una regla para irse que se decide solo con lo que ya ha salido.",
+   "alias": [
+    "tiempo de parada",
+    "tiempos de parada"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "¿Y si me voy a tiempo?",
+    "ancla": "la_teor%C3%ADa/y_si_me_voy_tiempo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Parar cuando conviene",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/parar_cuando_conviene",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "es un tiempo aleatorio"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.parada_opcional",
+   "nombre": "Teorema de la parada opcional",
+   "tipo": "teorema",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Irse de un juego justo cuando se quiera no cambia la media, si hay algún límite.",
+   "alias": [
+    "parada opcional"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "¿Y si me voy a tiempo?",
+    "ancla": "la_teor%C3%ADa/y_si_me_voy_tiempo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "La ruina, en dos líneas",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/la_ruina_en_dos_l%C3%ADneas",
+     "rol": "usa"
+    },
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Esperar una palabra",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/esperar_una_palabra",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.martingala",
+     "por_que": "se para una martingala"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.tiempo_parada",
+     "por_que": "dice cuándo se para"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.sistema_justo",
+     "por_que": "parar es un sistema, el de apostar cero desde entonces"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.doblar_apuesta",
+   "nombre": "Doblar la apuesta",
+   "tipo": "ejemplo",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "El sistema de doblar tras cada pérdida: gana casi siempre un euro, y de vez en cuando lo pierde todo.",
+   "alias": [
+    "doblar la apuesta"
+   ],
+   "codigo": [
+    "Julia/Librerias/Sistemas.jl: doblar"
+   ],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Lo que el teorema predice",
+    "ancla": "verificar/lo_que_el_teorema_predice"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "El problema",
+     "ancla": "el_problema",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "no_hay_sistema_que_gane",
+     "seccion": "Romper una hipótesis: crédito infinito",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_cr%C3%A9dito_infinito",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.sistema_justo",
+     "por_que": "explica que la media no sea positiva"
+    }
+   ]
+  },
+  {
+   "id": "no_hay_sistema_que_gane.esperar_patron",
+   "nombre": "Espera de un patrón",
+   "tipo": "ejemplo",
+   "unidad": "no_hay_sistema_que_gane",
+   "descripcion": "Cuántas tiradas hacen falta para ver una secuencia: más cuanto más se parece a sí misma.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Sistemas.jl: esperar_patron"
+   ],
+   "definido_en": {
+    "unidad": "no_hay_sistema_que_gane",
+    "seccion": "Esperar una palabra",
+    "ancla": "m%C3%A1s_all%C3%A1_del_casino/esperar_una_palabra"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_hay_sistema_que_gane.parada_opcional",
+     "por_que": "se para un casino imaginario y justo"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.pseudoaleatorios",
+   "nombre": "Números pseudoaleatorios",
+   "tipo": "definicion",
+   "unidad": "fabricar_azar",
+   "descripcion": "Números que salen de una cuenta exacta y que parecen elegidos al azar.",
+   "alias": [
+    "pseudoaleatorios",
+    "generador congruencial"
+   ],
+   "codigo": [
+    "Julia/Librerias/Fabrica.jl: congruencial"
+   ],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Experimentar",
+    "ancla": "experimentar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Cuando sí importa que no se adivine",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_f%C3%A1brica/cuando_s%C3%AD_importa_que_no_se_adivine",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "La semilla",
+     "ancla": "la_semilla",
+     "rol": "práctica"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "imitan una distribución uniforme"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.cuantil",
+   "nombre": "Función cuantil",
+   "tipo": "definicion",
+   "unidad": "fabricar_azar",
+   "descripcion": "El primer valor en el que la función de distribución alcanza una altura dada.",
+   "alias": [
+    "función cuantil"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Una distribución cabe en un número",
+    "ancla": "la_teor%C3%ADa/una_distribuci%C3%B3n_cabe_en_un_n%C3%BAmero"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "es la inversa de la función de distribución"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.transformada_inversa",
+   "nombre": "Transformada inversa",
+   "tipo": "teorema",
+   "unidad": "fabricar_azar",
+   "descripcion": "Aplicar la función cuantil a un número uniforme da un valor con la distribución que se quiera.",
+   "alias": [
+    "transformada inversa"
+   ],
+   "codigo": [
+    "Julia/Librerias/Fabrica.jl: por_inversa"
+   ],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Una distribución cabe en un número",
+    "ancla": "la_teor%C3%ADa/una_distribuci%C3%B3n_cabe_en_un_n%C3%BAmero"
+   },
+   "aparece_en": [
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Romper una hipótesis: una varianza infinita",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_una_varianza_infinita",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.cuantil",
+     "por_que": "es la función que se aplica"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "se parte de un número uniforme"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.rechazo",
+   "nombre": "Aceptación y rechazo",
+   "tipo": "teorema",
+   "unidad": "fabricar_azar",
+   "descripcion": "Lanzar puntos a un rectángulo y quedarse con los que caen bajo la curva, sin conocer el área.",
+   "alias": [
+    "aceptación y rechazo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Fabrica.jl: por_rechazo"
+   ],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Lanzar y descartar",
+    "ancla": "la_teor%C3%ADa/lanzar_y_descartar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Una moneda justa con una trucada",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_f%C3%A1brica/una_moneda_justa_con_una_trucada",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "se obtiene un valor con esa densidad"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "los puntos se reparten por igual en el rectángulo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.geometrica",
+     "por_que": "cuenta los lanzamientos hasta acertar"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.box_muller",
+   "nombre": "Método de Box y Muller",
+   "tipo": "proposicion",
+   "unidad": "fabricar_azar",
+   "descripcion": "Dos normales independientes a partir de un radio y un ángulo.",
+   "alias": [
+    "Box y Muller"
+   ],
+   "codigo": [
+    "Julia/Librerias/Fabrica.jl: dos_normales"
+   ],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "La campana, con un radio y un ángulo",
+    "ancla": "la_teor%C3%ADa/la_campana_con_un_radio_y_un_%C3%A1ngulo"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.normal",
+     "por_que": "es la distribución que se fabrica"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.transformada_inversa",
+     "por_que": "así se obtiene el radio"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.periodo_generador",
+   "nombre": "Período de un generador",
+   "tipo": "proposicion",
+   "unidad": "fabricar_azar",
+   "descripcion": "Un generador con m estados se repite, como muy tarde, tras m números.",
+   "alias": [
+    "período de un generador"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Lo que no puede hacer una máquina",
+    "ancla": "la_teor%C3%ADa/lo_que_no_puede_hacer_una_m%C3%A1quina"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Romper una hipótesis: números que no son independientes",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_n%C3%BAmeros_que_no_son_independientes",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.pseudoaleatorios",
+     "por_que": "es una limitación de todos ellos"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.randu",
+   "nombre": "RANDU",
+   "tipo": "ejemplo",
+   "unidad": "fabricar_azar",
+   "descripcion": "Un generador muy usado cuyos tríos de números caían todos en quince planos.",
+   "alias": [
+    "RANDU"
+   ],
+   "codigo": [
+    "Julia/Librerias/Fabrica.jl: congruencial"
+   ],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Romper una hipótesis: números que no son independientes",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_n%C3%BAmeros_que_no_son_independientes"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.pseudoaleatorios",
+     "por_que": "es un mal generador congruencial"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.fisher_yates",
+   "nombre": "Barajar con Fisher y Yates",
+   "tipo": "algoritmo",
+   "unidad": "fabricar_azar",
+   "descripcion": "Elegir cada carta entre las que quedan, para que todas las ordenaciones sean igual de probables.",
+   "alias": [
+    "Fisher y Yates"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Barajar bien",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_f%C3%A1brica/barajar_bien"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "cumpleanos_repetidos.regla_producto",
+     "por_que": "cada ordenación sale de una sola historia"
+    }
+   ]
+  },
+  {
+   "id": "fabricar_azar.moneda_justa",
+   "nombre": "Una moneda justa con una trucada",
+   "tipo": "ejemplo",
+   "unidad": "fabricar_azar",
+   "descripcion": "Tirar la moneda dos veces y decidir solo si salen distintas.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "fabricar_azar",
+    "seccion": "Una moneda justa con una trucada",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_f%C3%A1brica/una_moneda_justa_con_una_trucada"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.rechazo",
+     "por_que": "es descartar y repetir"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.independencia",
+     "por_que": "cara y cruz pesa lo mismo que cruz y cara"
+    }
+   ]
+  },
+  {
+   "id": "calcular_tirando_dados.montecarlo",
+   "nombre": "Método de Montecarlo",
+   "tipo": "teorema",
+   "unidad": "calcular_tirando_dados",
+   "descripcion": "Calcular una integral como la media de la función en puntos al azar, con su margen de error.",
+   "alias": [
+    "método de Montecarlo",
+    "Montecarlo"
+   ],
+   "codigo": [
+    "Julia/Librerias/MonteCarlo.jl: integral_azar",
+    "Julia/Librerias/MonteCarlo.jl: con_error",
+    "Julia/Librerias/MonteCarlo.jl: en_la_bola"
+   ],
+   "definido_en": {
+    "unidad": "calcular_tirando_dados",
+    "seccion": "Una integral es una media",
+    "ancla": "la_teor%C3%ADa/una_integral_es_una_media"
+   },
+   "aparece_en": [
+    {
+     "unidad": "por_que_funciona_simular",
+     "seccion": "Lo que se puede medir promediando",
+     "ancla": "m%C3%A1s_all%C3%A1_del_casino/lo_que_se_puede_medir_promediando",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Luz, dinero y datos",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_bola/luz_dinero_y_datos",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.uniforme",
+     "por_que": "los puntos se reparten por igual en la región"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.media_funcion",
+     "por_que": "la integral es la media de una función de esos puntos"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "por_que_funciona_simular.ley_debil",
+     "por_que": "garantiza que la media se acerca"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.tcl",
+     "por_que": "da el margen de error"
+    }
+   ]
+  },
+  {
+   "id": "calcular_tirando_dados.maldicion_dimension",
+   "nombre": "La maldición de la dimensión",
+   "tipo": "idea",
+   "unidad": "calcular_tirando_dados",
+   "descripcion": "En una cuadrícula, reducir el error a la mitad cuesta más puntos cuanto mayor es la dimensión.",
+   "alias": [
+    "maldición de la dimensión"
+   ],
+   "codigo": [
+    "Julia/Librerias/MonteCarlo.jl: integral_rejilla"
+   ],
+   "definido_en": {
+    "unidad": "calcular_tirando_dados",
+    "seccion": "Lo que le pasa a una cuadrícula",
+    "ancla": "la_teor%C3%ADa/lo_que_le_pasa_una_cuadr%C3%ADcula"
+   },
+   "aparece_en": [
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "calcular_tirando_dados.montecarlo",
+     "por_que": "se compara con su error, que no depende de la dimensión"
+    }
+   ]
+  },
+  {
+   "id": "calcular_tirando_dados.volumen_bola",
+   "nombre": "El volumen de la bola",
+   "tipo": "proposicion",
+   "unidad": "calcular_tirando_dados",
+   "descripcion": "El volumen de la bola de radio 1 en cada dimensión, que crece al principio y después tiende a cero.",
+   "alias": [
+    "volumen de la bola"
+   ],
+   "codigo": [
+    "Julia/Librerias/MonteCarlo.jl: volumen_bola"
+   ],
+   "definido_en": {
+    "unidad": "calcular_tirando_dados",
+    "seccion": "El volumen exacto",
+    "ancla": "la_teor%C3%ADa/el_volumen_exacto"
+   },
+   "aparece_en": [
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Tres que conviene tener a mano",
+     "ancla": "%C3%A1reas/tres_que_conviene_tener_mano",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_campana_aparece_sola.area_campana",
+     "por_que": "se calcula la integral de la campana de dos maneras"
+    }
+   ]
+  },
+  {
+   "id": "calcular_tirando_dados.importancia",
+   "nombre": "Muestreo por importancia",
+   "tipo": "teorema",
+   "unidad": "calcular_tirando_dados",
+   "descripcion": "Echar más puntos donde la función importa, y corregirlo dividiendo entre su densidad.",
+   "alias": [
+    "muestreo por importancia"
+   ],
+   "codigo": [
+    "Julia/Librerias/MonteCarlo.jl: con_error"
+   ],
+   "definido_en": {
+    "unidad": "calcular_tirando_dados",
+    "seccion": "Elegir mejor los puntos",
+    "ancla": "la_teor%C3%ADa/elegir_mejor_los_puntos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Lo que casi nunca pasa",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_bola/lo_que_casi_nunca_pasa",
+     "rol": "usa"
+    },
+    {
+     "unidad": "calcular_tirando_dados",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "calcular_tirando_dados.montecarlo",
+     "por_que": "reduce su error sin añadir puntos"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "elegir_una_cuerda_al_azar.densidad",
+     "por_que": "los puntos siguen una densidad elegida"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.constante_desconocida",
+   "nombre": "Una distribución salvo un factor",
+   "tipo": "problema",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "Conocer el peso de cada estado, pero no la suma de todos los pesos, que es inalcanzable.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Metropolis.jl: verosimilitud"
+   ],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "Lo que queremos, y lo que no podemos calcular",
+    "ancla": "la_teor%C3%ADa/lo_que_queremos_y_lo_que_no_podemos_calcular"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "Lanzar y descartar",
+     "ancla": "la_teor%C3%ADa/lanzar_y_descartar",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_positivo_que_casi_nunca_lo_es.bayes",
+     "por_que": "aparece como denominador de la fórmula de Bayes"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.equilibrio_detallado",
+   "nombre": "Equilibrio detallado",
+   "tipo": "definicion",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "Entre cada dos estados pasan tantos en un sentido como en el otro.",
+   "alias": [
+    "equilibrio detallado"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "El equilibrio, pareja a pareja",
+    "ancla": "la_teor%C3%ADa/el_equilibrio_pareja_pareja"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.cadena_markov",
+     "por_que": "es una condición sobre su matriz y un reparto"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.equilibrio_estacionaria",
+   "nombre": "El equilibrio detallado da la estacionaria",
+   "tipo": "proposicion",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "Un reparto en equilibrio detallado con una cadena es estacionario para ella.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "El equilibrio, pareja a pareja",
+    "ancla": "la_teor%C3%ADa/el_equilibrio_pareja_pareja"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "descifrar_un_mensaje_al_azar.equilibrio_detallado",
+     "por_que": "es la hipótesis"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.estacionaria",
+     "por_que": "es la conclusión"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.metropolis",
+   "nombre": "Algoritmo de Metropolis",
+   "tipo": "teorema",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "Un paseo que visita cada estado en proporción a su peso, comparando solo el peso del siguiente con el del actual.",
+   "alias": [
+    "algoritmo de Metropolis",
+    "método de Metropolis",
+    "Metropolis-Hastings"
+   ],
+   "codigo": [
+    "Julia/Librerias/Metropolis.jl: metropolis",
+    "Julia/Librerias/Metropolis.jl: cambiar_dos"
+   ],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "El método de Metropolis",
+    "ancla": "la_teor%C3%ADa/el_m%C3%A9todo_de_metropolis"
+   },
+   "aparece_en": [
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "La idea",
+     "ancla": "la_idea",
+     "rol": "se anticipa"
+    },
+    {
+     "unidad": "descifrar_un_mensaje_al_azar",
+     "seccion": "Aprender de los datos",
+     "ancla": "m%C3%A1s_all%C3%A1_del_mensaje/aprender_de_los_datos",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "descifrar_un_mensaje_al_azar.equilibrio_estacionaria",
+     "por_que": "garantiza que el reparto buscado es estacionario"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "olvidar_el_principio.convergencia_cadenas",
+     "por_que": "garantiza que se llega desde cualquier comienzo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "descifrar_un_mensaje_al_azar.constante_desconocida",
+     "por_que": "es el problema que resuelve"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.paseo_atascado",
+   "nombre": "Un paseo atascado",
+   "tipo": "idea",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "El teorema dice que se llega, pero no cuándo: entre dos colinas separadas, el paseo puede quedarse en una.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Metropolis.jl: clave_por_frecuencia"
+   ],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "Romper una hipótesis: el teorema no dice cuándo",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_el_teorema_no_dice_cu%C3%A1ndo"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "descifrar_un_mensaje_al_azar.metropolis",
+     "por_que": "es su punto débil en la práctica"
+    }
+   ]
+  },
+  {
+   "id": "descifrar_un_mensaje_al_azar.recocido",
+   "nombre": "Recocido simulado",
+   "tipo": "algoritmo",
+   "unidad": "descifrar_un_mensaje_al_azar",
+   "descripcion": "Bajar poco a poco la temperatura de un paseo de Metropolis para que se concentre en lo mejor.",
+   "alias": [
+    "recocido simulado"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "descifrar_un_mensaje_al_azar",
+    "seccion": "De los átomos a los horarios",
+    "ancla": "m%C3%A1s_all%C3%A1_del_mensaje/de_los_%C3%A1tomos_los_horarios"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "descifrar_un_mensaje_al_azar.metropolis",
+     "por_que": "es el mismo paseo, con un peso que cambia"
+    }
+   ]
+  },
+  {
+   "id": "simular_en_julia.experimento_funcion",
+   "nombre": "Un experimento es una función",
+   "tipo": "tecnica",
+   "unidad": "simular_en_julia",
+   "descripcion": "Escribir lo que ocurre una vez como una función sin argumentos, y repetirla muchas veces.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Simular.jl: repetir"
+   ],
+   "definido_en": {
+    "unidad": "simular_en_julia",
+    "seccion": "Un experimento es una función",
+    "ancla": "un_experimento_es_una_funci%C3%B3n"
+   },
+   "aparece_en": [
+    {
+     "unidad": "la_apuesta_de_mere",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "usa"
+    },
+    {
+     "unidad": "simular_en_julia",
+     "seccion": "Repetir y mirar",
+     "ancla": "repetir_y_mirar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "completar_el_album.variable_aleatoria",
+     "por_que": "la función devuelve un valor de una variable aleatoria"
+    }
+   ]
+  },
+  {
+   "id": "simular_en_julia.semilla",
+   "nombre": "Semilla del azar",
+   "tipo": "herramienta",
+   "unidad": "simular_en_julia",
+   "descripcion": "El número en que empieza el generador: con la misma semilla, todo se repite igual.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "simular_en_julia",
+    "seccion": "La semilla",
+    "ancla": "la_semilla"
+   },
+   "aparece_en": [
+    {
+     "unidad": "fabricar_azar",
+     "seccion": "De vuelta a la máquina",
+     "ancla": "de_vuelta_la_m%C3%A1quina",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "fabricar_azar.pseudoaleatorios",
+     "por_que": "es el estado inicial del generador"
+    }
+   ]
+  },
+  {
+   "id": "que_anade_la_medida.vitali",
+   "nombre": "Un conjunto sin longitud (Vitali)",
+   "tipo": "teorema",
+   "unidad": "que_anade_la_medida",
+   "descripcion": "No hay una probabilidad que mida todos los conjuntos de una circunferencia y no cambie al girarlos.",
+   "alias": [
+    "teorema de Vitali"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "que_anade_la_medida",
+    "seccion": "Un conjunto sin longitud",
+    "ancla": "por_qu%C3%A9_no_basta_con_lo_que_ten%C3%ADamos/un_conjunto_sin_longitud"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "se contradicen sus axiomas"
+    }
+   ]
+  },
+  {
+   "id": "que_anade_la_medida.sigma_algebra",
+   "nombre": "Espacio de probabilidad y σ-álgebra",
+   "tipo": "definicion",
+   "unidad": "que_anade_la_medida",
+   "descripcion": "La lista de los sucesos que tienen probabilidad, y que representa también la información disponible.",
+   "alias": [
+    "σ-álgebra",
+    "espacio de probabilidad"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "que_anade_la_medida",
+    "seccion": "Lo que se cambia",
+    "ancla": "lo_que_se_cambia"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "la_apuesta_de_mere.probabilidad",
+     "por_que": "precisa a qué conjuntos se asigna"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "que_anade_la_medida.vitali",
+     "por_que": "explica por qué no pueden ser todos"
+    }
+   ]
+  },
+  {
+   "id": "que_anade_la_medida.convergencia_monotona",
+   "nombre": "Convergencia monótona",
+   "tipo": "teorema",
+   "unidad": "que_anade_la_medida",
+   "descripcion": "Si unas variables no negativas crecen hacia otra, sus medias tienden a la media de esa otra.",
+   "alias": [
+    "convergencia monótona",
+    "convergencia dominada"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "que_anade_la_medida",
+    "seccion": "Pasar al límite",
+    "ancla": "una_sola_esperanza/pasar_al_l%C3%ADmite"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.esperanza",
+     "por_que": "permite pasar al límite dentro de la esperanza"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "que_anade_la_medida.sigma_algebra",
+     "por_que": "la probabilidad de sucesos que crecen tiende a la de su unión"
+    }
+   ]
+  },
+  {
+   "id": "que_anade_la_medida.borel_cantelli",
+   "nombre": "Lema de Borel y Cantelli",
+   "tipo": "teorema",
+   "unidad": "que_anade_la_medida",
+   "descripcion": "Si las probabilidades de unos sucesos suman una cantidad finita, solo ocurren unos cuantos.",
+   "alias": [
+    "Borel y Cantelli"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "que_anade_la_medida",
+    "seccion": "Con probabilidad uno",
+    "ancla": "con_probabilidad_uno"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "que_anade_la_medida.convergencia_monotona",
+     "por_que": "da la media del número de sucesos que ocurren"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "completar_el_album.indicadoras",
+     "por_que": "se cuentan sumando unos y ceros"
+    }
+   ]
+  }
+ ]
+}

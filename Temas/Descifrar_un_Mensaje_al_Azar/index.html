@@ -1,0 +1,352 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Descifrar un mensaje al azar
+
+Este último capítulo junta casi todo lo anterior: una probabilidad condicionada, una cadena que olvida, un factor que no se puede calcular. Con esas piezas vamos a hacer algo que parece imposible, que es leer un mensaje secreto **cambiando letras al azar**. La idea que hay detrás es una de las más usadas de toda la ciencia.
+
+## El problema
+
+!!!note: Un mensaje en clave
+   Alguien ha cambiado cada letra por otra, siempre la misma: todas las *a* por *q*, todas las *b* por *m*… También el espacio. Tienes el mensaje cifrado y no tienes la clave. Léelo.
+
+¿Cuántas claves hay? Con $27$ símbolos, contando el espacio y sin la ñ, son $27! \approx 1.1 \cdot 10^{28}$. Probando mil millones por segundo, harían falta más de trescientos mil millones de años.
+
+El problema llegó así, tal cual, al departamento de estadística de Stanford: un psicólogo de una prisión llevó unos mensajes en clave de los presos, y un estudiante los leyó con el método de este capítulo. Lo cuenta {@diaconis2009}.
+
+## La idea
+
+Primera idea: aunque no sepamos la clave, sabemos **reconocer** un texto en castellano. Tras una *q* viene una *u*; tras una *z* casi nunca una *t*. Con un libro cualquiera se puede contar cuántas veces sigue cada letra a cada otra, y puntuar un texto según lo normales que sean sus parejas.
+
+Segunda: no hay que mirar todas las claves. Partimos de una. Proponemos un cambio pequeño, intercambiar dos letras. Si el texto mejora, lo aceptamos. Si empeora, **a veces también**: menos cuanto más empeore.
+
+:::pieza descifrar
+
+Pulsa «Empezar a leer». Al principio son letras sin sentido. En unos segundos aparecen trozos de palabras, luego palabras, y al final se lee. **Nadie le ha dicho a la máquina qué palabras existen.**
+
+!!!observacion: La idea
+   Un paseo al azar entre claves, con las reglas justas para que visite cada una **en proporción a lo verosímil que es**. Las disparatadas son casi todas, y casi no las pisa. Las buenas son poquísimas, y se queda en ellas.
+
+## Experimentar
+
+Hacen falta las parejas de letras. Las tomamos de los primeros capítulos del *Quijote*, sin acentos ni signos.
+
+!!!code: Pruébalo: el mensaje cifrado
+   `M[a, b]` es el logaritmo de la probabilidad de que tras la letra `a` venga la `b`. La clave por frecuencia supone que la letra más repetida del mensaje es la más repetida del castellano, y así con todas.
+
+   ~~~~ Julia live
+   include("Metropolis.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(27)
+   M = log_transiciones(QUIJOTE)
+   mensaje = "el azar no es la falta de orden sino una clase de orden " *
+       "que no se ve de cerca cuando se mira una sola moneda no se " *
+       "puede decir nada pero cuando se miran muchas aparece una " *
+       "regla que nadie ha puesto y que sin embargo se cumple " *
+       "siempre este libro ha tratado de esa regla de como se " *
+       "descubre jugando y de como se demuestra pensando"
+   secreta = randperm(27)
+   cifrado = secreta[a_numeros(mensaje)]
+   inicio = clave_por_frecuencia(cifrado)
+   println("cifrado:         ", first(a_texto(cifrado), 50))
+   println("por frecuencia:  ", first(a_texto(inicio[cifrado]), 50))
+   ~~~~
+
+La frecuencia sola no basta. Desde ahí, el paseo.
+
+!!!code: Pruébalo: leer paseando
+   `metropolis` recibe el logaritmo del peso de cada clave, la manera de proponer un cambio, el comienzo y los pasos.
+
+   ~~~~ Julia live
+   Random.seed!(4)
+   cuenta = parejas(cifrado)
+   peso(clave) = verosimilitud(cuenta, clave, M)
+   paseo = metropolis(peso, cambiar_dos, inicio, 10_000)
+   for paso in (0, 250, 500, 1000, 2000, 4000, 10_000)
+       println(lpad(paso, 6), "  ",
+               first(a_texto(paseo[paso+1][cifrado]), 56))
+   end
+   plot(0:10:10_000, peso.(paseo[1:10:end]); legend = false,
+        xlabel = "paso", ylabel = "logaritmo del peso")
+   ~~~~
+
+Diez mil intentos, para $10^{28}$ claves. Quedan mal dos o tres letras raras, como la *z* y la *j*: salen tan poco que cambiarlas apenas se nota en el peso. Parece magia, y conviene desconfiar. ¿Por qué ese modo de aceptar, y no otro? ¿Llega siempre? ¿Qué significa que «se queda» en las buenas?
+
+## La teoría
+
+### Lo que queremos, y lo que no podemos calcular
+
+Antes de ver el mensaje, todas las claves son igual de probables. Por la fórmula de Bayes, la que usamos en [Un positivo que casi nunca lo es](../Un_Positivo_que_Casi_Nunca_lo_Es/index.html), después de verlo
+
+$$\pi(\text{clave}) = P(\text{clave} \mid \text{mensaje}) = \frac{f(\text{clave})}{Z}$$
+
+donde $f$ es la probabilidad del texto que da esa clave, el producto de las de sus parejas de letras, y $Z$ es la suma de $f$ **en todas las claves**. Calcular $f$ para una clave es inmediato. Calcular $Z$ son $10^{28}$ sumandos.
+
+Así que conocemos la distribución *salvo un factor*, y ese factor es inalcanzable. Lo que haremos es construir una cadena de Márkov cuya distribución estacionaria sea $\pi$, sin conocer $Z$.
+
+### El equilibrio, pareja a pareja
+
+!!!def:#balance Equilibrio detallado
+   Una distribución $\pi$ y una cadena de matriz $P$ están en **equilibrio detallado** si, para cada dos estados,
+
+   $$\pi(x)\,P(x, y) = \pi(y)\,P(y, x)$$
+
+Piensa en mucha gente moviéndose entre ciudades. Que la población no cambie exige que de cada ciudad salgan tantos como entran. El equilibrio detallado pide más: que entre **cada dos** ciudades viajen tantos en un sentido como en el otro.
+
+!!!proposicion:#balance-estacionaria Con equilibrio detallado, estacionaria
+   Si $\pi$ y $P$ están en equilibrio detallado, entonces $\pi P = \pi$.
+
+!!!demo: Demostración
+   $\sum_x \pi(x)\,P(x, y) = \sum_x \pi(y)\,P(y, x) = \pi(y) \sum_x P(y, x) = \pi(y)$.
+
+La ventaja es que la condición general es un sistema con una ecuación por estado, y esta se comprueba mirando dos.
+
+### El método de Metropolis
+
+!!!teorema:#metropolis Metropolis
+   Sea $f > 0$ en un conjunto finito. Desde $x$, se propone $y$ con probabilidad $q(x, y)$, con $q$ simétrica: $q(x, y) = q(y, x)$. Se va a $y$ con probabilidad
+
+   $$\min\left(1, \frac{f(y)}{f(x)}\right)$$
+
+   y si no, se queda en $x$. Entonces $\pi = \frac{f}{Z}$ es estacionaria. Si además las propuestas permiten llegar de cualquier estado a cualquier otro, y en alguno es posible quedarse, la cadena tiende a $\pi$ desde cualquier comienzo.
+
+!!!demo: Demostración
+   Para $x \ne y$,
+
+   $$f(x)\,P(x, y) = f(x)\,q(x, y)\,\min\left(1, \frac{f(y)}{f(x)}\right) = q(x, y)\,\min(f(x), f(y))$$
+
+   Lo de la derecha no cambia al intercambiar $x$ e $y$, luego $f(x) P(x, y) = f(y) P(y, x)$. Dividiendo por $Z$, hay equilibrio detallado.
+
+   Si $q$ conecta todos los estados, $P$ también, porque ninguna aceptación tiene probabilidad cero. Y poder quedarse en un estado quita los relojes: la cadena es regular. El teorema de [Olvidar el principio](../Olvidar_el_Principio/index.html) hace el resto.
+
+Fíjate en dónde está $Z$: **en ninguna parte**. El método solo usa el cociente $\frac{f(y)}{f(x)}$, y en un cociente el factor se va. Se puede pasear según una distribución sin conocerla del todo.
+
+En las claves se cumple todo: intercambiar dos letras es simétrico, con intercambios se llega a cualquier clave, y si las dos letras elegidas son la misma, no se mueve.
+
+¿Por qué aceptar cambios a peor? Porque sin ellos no habría vuelta: de $y$ a $x$ no viajaría nadie, y el equilibrio sería imposible. Y porque quien solo sube se queda en la primera colina que encuentra.
+
+## Verificar
+
+### Lo que el teorema predice
+
+Un caso pequeño, donde sí se puede calcular $Z$. Siete islas en círculo, con $1, 2, \ldots, 7$ miles de habitantes. Un viajero quiere pasar en cada una un tiempo proporcional a su población, y solo sabe comparar la suya con la vecina.
+
+!!!code: Pruébalo: el viajero de las siete islas
+   Las visitas del paseo, lo que predice el teorema y el resultado de avanzar la matriz.
+
+   ~~~~ Julia live
+   Random.seed!(7)
+   poblacion = 1:7
+   vecina(x) = mod1(x + rand((-1, 1)), 7)
+   viaje = metropolis(x -> log(poblacion[x]), vecina, 1, 200_000)
+
+   P = zeros(7, 7)
+   for x in 1:7
+       for y in (mod1(x - 1, 7), mod1(x + 1, 7))
+           P[x, y] = 1 / 2 * min(1, poblacion[y] / poblacion[x])
+       end
+       P[x, x] = 1 - sum(P[x, :])
+   end
+   println("isla   visitas   teorema   matriz^500")
+   for x in 1:7
+       @printf("%3d %9.4f %9.4f %10.4f\n", x, mean(viaje .== x),
+               poblacion[x] / sum(poblacion), (P^500)[1, x])
+   end
+   ~~~~
+
+!!!code: Pruébalo: ¿fue suerte?
+   Veinte claves secretas distintas, con el mismo mensaje. ¿Qué parte de las letras queda en su sitio?
+
+   ~~~~ Julia live
+   Random.seed!(20)
+   numeros = a_numeros(mensaje)
+   function leer(numeros; pasos = 10_000, inicio = clave_por_frecuencia)
+       cifrado = randperm(27)[numeros]
+       cuenta = parejas(cifrado)
+       clave = last(metropolis(k -> verosimilitud(cuenta, k, M),
+                               cambiar_dos, inicio(cifrado), pasos))
+       return mean(clave[cifrado] .== numeros)
+   end
+   println(sort(round.(repetir(() -> leer(numeros), 20); digits = 2)))
+   ~~~~
+
+### Romper una hipótesis: el teorema no dice cuándo
+
+El teorema promete llegar desde cualquier comienzo. Hagámosle caso: empecemos con una clave **al azar**, en lugar de la de las frecuencias.
+
+!!!code: Pruébalo: un mal comienzo
+   El mismo experimento, empezando en cualquier parte.
+
+   ~~~~ Julia live
+   Random.seed!(21)
+   al_azar(cifrado) = randperm(27)
+   println(sort(round.(repetir(() -> leer(numeros; inicio = al_azar), 20);
+                       digits = 2)))
+   ~~~~
+
+Bastantes paseos se atascan. No contradice al teorema: es un límite, y diez mil pasos no son infinitos. Lo que pasa se ve mejor con dos colinas separadas por un valle.
+
+!!!code: Pruébalo: dos colinas y un valle
+   Veinte lugares en fila, con dos colinas iguales. Se empieza en la izquierda. A la larga, habría que pasar en la derecha la mitad del tiempo.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   altura(x) = 1 <= x <= 20 ? log(exp(-(x - 5)^2 / 2) +
+                                  exp(-(x - 16)^2 / 2)) : -Inf
+   corto(x) = x + rand((-1, 1))
+   largo(x) = x + rand((-1, 1)) * rand(1:12)
+   for (nombre, proponer) in (("pasos cortos", corto),
+                              ("pasos largos", largo))
+       paseo = metropolis(altura, proponer, 5, 100_000)
+       println(nombre, ": en la derecha, ", mean(paseo .> 10))
+   end
+   ~~~~
+
+Con pasos cortos hay que cruzar un valle por el que casi nunca se pasa. Y lo más peligroso es que **no se nota**: el paseo parece asentado, y lo está, en la mitad del mundo. En la práctica se lanzan varios paseos desde lugares distintos, y se desconfía si no coinciden. Con los mensajes hay además una señal: un texto atascado tiene un peso mucho menor que el de uno leído.
+
+Hay otra forma de fallar, que no es del método. Si el mensaje es muy corto, hay muchas claves que dan textos verosímiles, y la buena no destaca.
+
+!!!code: Pruébalo: mensajes cortos
+   La proporción de letras acertadas, de media en veinte claves, según lo largo que sea el mensaje.
+
+   ~~~~ Julia live
+   Random.seed!(22)
+   for letras in (25, 50, 100, 200, length(numeros))
+       aciertos = mean(repetir(() -> leer(numeros[1:letras]), 20))
+       println(lpad(letras, 4), " letras: ", round(aciertos; digits = 2))
+   end
+   ~~~~
+
+## Resultados
+
+| Pieza | Qué dice | Qué exige |
+|---|---|---|
+| [[#balance-estacionaria]] | equilibrio detallado $\Rightarrow$ estacionaria | comprobar parejas |
+| [[#metropolis]] | un paseo que tiende a $\frac{f}{Z}$ | $f$ salvo un factor; propuestas simétricas que lo conecten todo |
+| Aceptar | $\min\left(1, \frac{f(y)}{f(x)}\right)$ | nunca $Z$ |
+| Propuestas no simétricas | $\min\left(1, \frac{f(y)\,q(y, x)}{f(x)\,q(x, y)}\right)$ | la versión de {@hastings1970} |
+| Cuándo ha llegado | **no lo dice** | varios paseos, y desconfiar |
+
+## De vuelta al mensaje
+
+El mensaje se lee porque se juntan dos cosas. Una es que el castellano es muy poco azaroso: un texto de unos cientos de letras, bien descifrado, es muchísimo más verosímil que con cualquier clave que no se le parezca. La distribución $\pi$ está concentrada en un puñado de claves, y muestrear de ella **es** descifrar.
+
+La otra es que el paisaje tiene cuestas. Una clave con diez letras bien es mejor que una con cinco, y el paseo encuentra el camino intercambio a intercambio. Si acertar solo valiera con la clave completa, como en una caja fuerte, no habría cuestas, y este método no serviría de nada. Por eso los cifrados modernos se diseñan para que una clave casi buena no dé **ninguna** pista.
+
+## Más allá del mensaje
+
+### Aprender de los datos
+
+Casi todo lo que hace la estadística bayesiana tiene esta forma: un $f$ fácil, un $Z$ imposible. Una moneda sale cara $7$ veces de $10$. ¿Qué sabemos de su probabilidad $p$, si antes todas nos parecían iguales? El peso de cada $p$ es $p^7 (1-p)^3$.
+
+!!!code: Pruébalo: lo que se sabe de una moneda
+   Aquí los estados son números, y no un conjunto finito. El método es el mismo.
+
+   ~~~~ Julia live
+   Random.seed!(10)
+   peso_p(p) = 0 < p < 1 ? 7log(p) + 3log(1 - p) : -Inf
+   valores = metropolis(peso_p, p -> p + 0.3randn(), 0.5, 200_000)
+   println("media: ", mean(valores), "   (exacta: ", 8 / 12, ")")
+   println("probabilidad de que p pase de 1/2: ", mean(valores .> 0.5))
+   histogram(valores; bins = 50, normalize = :pdf, legend = false,
+             linecolor = :white, xlabel = "p")
+   ~~~~
+
+Con un parámetro se podía hacer a mano. Con cien, no, y el código no cambiaría.
+
+### De los átomos a los horarios
+
+- **La física.** El método nació para calcular propiedades de un líquido, moviendo al azar unos cientos de partículas en uno de los primeros ordenadores [@metropolis1953]. Ahí $f = e^{-E/T}$, con $E$ la energía y $T$ la temperatura, y $Z$ es la función de partición, que nadie sabe calcular.
+- **La optimización.** Si se baja $T$ poco a poco, el paseo se concentra en los estados de menor energía. Es el **recocido simulado**: sirve para rutas, horarios y diseño de circuitos.
+- **¿Y si quisiera saber cuándo parar?** Existen métodos que dan una muestra exacta, sin error, para algunas cadenas. El más conocido, de {@propp1996}, se basa en paseantes que se encuentran, como la demostración de «Olvidar el principio».
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Todo el cálculo. Y también la prudencia: paseos que parecen asentados y no lo están.
+
+!!!note: Lo que dio la teoría
+   - **La regla exacta para aceptar.** No es una ocurrencia: es la que hace que las cuentas cuadren.
+   - **Librarse de $Z$**, que era lo imposible.
+   - **Generalidad.** Donde se pueda comparar dos estados, se puede muestrear.
+   - **Saber qué no está garantizado:** el tiempo.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **para visitar cada cosa según lo que pesa, basta con saber comparar dos**.
+
+Y si recuerdas una del libro entero, que sea el camino. Un problema; una idea que se puede contar sin fórmulas; un experimento que la pone a prueba; un teorema que dice cuándo es cierta y por qué; y otra vez el experimento, para ver dónde se rompe. La simulación enseña **qué** pasa. La demostración, **por qué no podía ser de otro modo**. Ninguna de las dos sobra.
+
+## Ejercicios
+
+!!!ejercicio:#ej-aceptar La regla
+   Escribe la probabilidad de aceptar un cambio, dados los **logaritmos** de los pesos del estado actual y del propuesto.
+
+   ~~~~ Julia live ejercicio
+   function prob_aceptar(log_actual, log_nuevo)
+       return 1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   prob_aceptar(-10, -5) == 1
+   prob_aceptar(log(4), log(1)) ≈ 0.25
+   prob_aceptar(-2000, -2001) ≈ exp(-1)        # sin logaritmos, sería 0/0
+   prob_aceptar(0, -Inf) == 0
+   ~~~~
+
+   ~~~~ Julia solucion
+   prob_aceptar(log_actual, log_nuevo) = min(1, exp(log_nuevo - log_actual))
+   ~~~~
+
+!!!ejercicio:#ej-balance Comprobar el equilibrio
+   Escribe una función que diga si una distribución y una matriz están en equilibrio detallado.
+
+   ~~~~ Julia live ejercicio
+   function en_equilibrio(reparto, P)
+       return false   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   en_equilibrio((1:7) ./ 28, P) == true                              # el viajero de las islas
+   en_equilibrio(fill(1 / 7, 7), P) == false
+   en_equilibrio(fill(1 / 3, 3), [0 1 0; 0 0 1; 1 0 0]) == false      # estacionaria, y sin equilibrio
+   ~~~~
+
+   ~~~~ Julia solucion
+   function en_equilibrio(reparto, P)
+       n = length(reparto)
+       return all(isapprox(reparto[x] * P[x, y], reparto[y] * P[y, x]; atol = 1e-12) for x in 1:n, y in 1:n)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-hastings Propuestas que no son simétricas
+   Escribe la probabilidad de aceptar de Hastings, con los pesos `fx` y `fy` y las probabilidades de proponer la ida, `ida`, y la vuelta, `vuelta`.
+
+   ~~~~ Julia live ejercicio
+   function aceptar_hastings(fx, fy, ida, vuelta)
+       return 1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   aceptar_hastings(4, 1, 0.5, 0.5) ≈ 0.25                 # simétrica: como Metropolis
+   aceptar_hastings(1, 1, 0.8, 0.2) ≈ 0.25                 # se propone demasiado ir a y
+   aceptar_hastings(2, 3, 0.1, 0.4) == 1
+   2 * 0.7 * aceptar_hastings(2, 5, 0.7, 0.1) ≈ 5 * 0.1 * aceptar_hastings(5, 2, 0.1, 0.7)
+   ~~~~
+
+   ~~~~ Julia solucion
+   aceptar_hastings(fx, fy, ida, vuelta) = min(1, fy * vuelta / (fx * ida))
+   ~~~~
+
+!!!ejercicio:#ej-otra-regla Otra regla posible
+   En lugar del mínimo, se acepta con probabilidad $\frac{f(y)}{f(x) + f(y)}$. Demuestra que también hay equilibrio detallado. ¿Cuál de las dos reglas se mueve más? Compruébalo con las islas.
+
+!!!ejercicio:#ej-mensaje Tu propio mensaje
+   Cifra un texto tuyo de trescientas letras y descífralo. Prueba con un texto en otro idioma, sin cambiar las parejas del *Quijote*. ¿Hasta dónde llega? ¿Por qué?
+
+!!!ejercicio:#ej-reinas Ocho reinas
+   Coloca ocho reinas en un tablero de ajedrez sin que se amenacen. El estado es una ordenación (la columna de la reina de cada fila), el cambio, intercambiar dos, y el peso, $e^{-A/T}$, con $A$ el número de amenazas. ¿Qué ocurre con $T$ muy grande? ¿Y muy pequeña?
+
+## Referencias
+
+<div class="referencias" data-lecturas="levin2017,blitzstein2019"></div>

@@ -1,0 +1,413 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Elegir una cuerda al azar
+
+Hasta ahora el azar elegía entre cosas que se pueden contar: cromos, caras y cruces. Ahora vamos a elegir entre una cantidad **continua** de posibilidades: puntos, ángulos, longitudes. Parece un cambio técnico, y sin embargo nos espera una sorpresa. Una pregunta clara, que tres personas sensatas contestan bien, y con **tres respuestas distintas**. De ella saldrá el concepto central del azar continuo, la **densidad**.
+
+## El problema
+
+!!!note: La pregunta de Bertrand
+   En una circunferencia se dibuja un triángulo equilátero que la toca con sus tres vértices. Después se elige una **cuerda al azar**. **¿Qué probabilidad hay de que sea más larga que el lado del triángulo?**
+
+La planteó Joseph Bertrand en 1889 [@bertrand1889], y no hay trampa en el enunciado. Una observación de geometría simplifica las cosas: una cuerda es tanto más larga cuanto más cerca pasa del centro. Si la circunferencia tiene radio $1$, el lado del triángulo mide $\sqrt{3}$ y está a distancia $\frac{1}{2}$ del centro. Así que
+
+$$\text{la cuerda es larga} \iff \text{pasa a menos de } \tfrac{1}{2} \text{ del centro}$$
+
+Solo queda elegirla al azar.
+
+## La idea
+
+¿Cómo elegirías tú una cuerda al azar? Piénsalo antes de seguir. Lo normal es que se te ocurra una de estas tres maneras:
+
+- **Dos puntos del borde.** Se eligen dos puntos cualesquiera de la circunferencia y se unen.
+- **Un punto de un radio.** Se elige un radio cualquiera, un punto cualquiera de ese radio, y se traza por él la perpendicular.
+- **Un punto medio.** Se elige un punto cualquiera del círculo, y se traza la cuerda que lo tiene justo en medio.
+
+Las tres pueden dar cualquier cuerda, y ninguna parece tener preferencias. Pruébalas, y fíjate sobre todo en el dibujo de la derecha.
+
+:::pieza cuerdas metodo=extremos
+
+Con las tres se dibujan cuerdas «al azar», y las proporciones no coinciden: rondan $\frac{1}{3}$, $\frac{1}{2}$ y $\frac{1}{4}$. Y no es falta de cuerdas: con más, las diferencias se ven mejor. A la derecha está la explicación. Los puntos medios se amontonan en el centro con el segundo método, se reparten por igual con el tercero, y con el primero se acumulan a la vez en el centro y junto al borde.
+
+!!!observacion: La idea
+   Con una cantidad finita de casos, «al azar» suele querer decir «todos igual de probables», y basta. Con una cantidad continua, **eso no significa nada hasta que se dice qué es lo que se reparte por igual**. Repartir por igual los ángulos no es repartir por igual las distancias, ni las áreas. Para describir un azar continuo hay que decir **dónde se amontona**.
+
+## Experimentar
+
+Contemos en serio, con cien mil cuerdas por cada método.
+
+!!!code: Pruébalo: tres respuestas a una pregunta
+   Cada función elige una cuerda a su manera; `es_larga` mira si supera el lado del triángulo.
+
+   ~~~~ Julia live
+   include("AzarGeometrico.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1889)
+   metodos = ("dos puntos del borde" => cuerda_por_extremos,
+              "un punto de un radio" => cuerda_por_radio,
+              "un punto medio"       => cuerda_por_centro)
+
+   for (nombre, elegir_cuerda) in metodos
+       largas = mean(es_larga.(repetir(elegir_cuerda, 100_000)))
+       @printf("%-22s %.3f\n", nombre, largas)
+   end
+   ~~~~
+
+Con cien mil repeticiones, y por lo que aprendimos en [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html#m%C3%A1s_all%C3%A1_de_la_apuesta/cu%C3%A1nto_fiarse_de_una_simulaci%C3%B3n), el error típico de estas proporciones es de unas milésimas. Las diferencias no son casualidad. Los tres números son de verdad distintos.
+
+Si todo depende de la distancia al centro, miremos cómo la reparte cada método.
+
+!!!code: Pruébalo: ¿a qué distancia del centro?
+   Un histograma de la distancia al centro por método. Las alturas están ajustadas para que las barras sumen área $1$. A la izquierda de la línea quedan las cuerdas largas.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   distancias = [distancia_al_centro.(repetir(elegir_cuerda, 100_000))
+                 for (_, elegir_cuerda) in metodos]
+
+   figuras = map(metodos, distancias) do (nombre, _), d
+       histogram(d; bins = 0:0.05:1, normalize = :pdf, legend = false,
+                 linecolor = :white, title = nombre, titlefontsize = 9,
+                 ylims = (0, 4), xlabel = "distancia")
+       vline!([0.5]; color = :firebrick, linewidth = 2)
+   end
+   plot(figuras...; layout = (1, 3), size = (720, 270))
+   ~~~~
+
+Tres siluetas: una que se dispara hacia el borde, una plana y una rampa. Si hiciéramos las barras cada vez más finas, con cada vez más cuerdas, los escalones desaparecerían y quedarían tres **curvas**. ¿Cuáles son? ¿Se pueden calcular sin simular nada?
+
+## La teoría
+
+### Cuando ningún valor tiene probabilidad
+
+Elige un número al azar entre $0$ y $1$. ¿Qué probabilidad hay de que salga exactamente $0.5$? No puede ser positiva: todos los números tendrían la misma, y con infinitos de ellos la suma se pasaría de $1$. Así que es cero. Y lo mismo ocurre con cualquier otro número, aunque alguno tendrá que salir.
+
+No es una contradicción, pero obliga a cambiar de pregunta. En el azar continuo no se pregunta por la probabilidad **de un valor**, sino por la **de un intervalo**. Es lo que pasa con la masa de una barra de hierro: un punto no pesa nada, un trozo sí, y lo que describe la barra es su **densidad**.
+
+!!!def:#densidad Densidad
+   Una variable aleatoria $X$ es **continua** si existe una función $f \ge 0$, su **densidad**, tal que para todo $a \le b$
+
+   $$P(a \le X \le b) = \int_a^b f(x)\, dx$$
+
+   En particular, $\int_{-\infty}^{\infty} f(x)\,dx = 1$. Su **función de distribución** es $F(x) = P(X \le x) = \int_{-\infty}^x f(t)\,dt$, y $f(x) = F'(x)$ donde $f$ es continua.
+
+La densidad es la curva hacia la que van los histogramas. **No es una probabilidad**: puede valer más que $1$, y de hecho en nuestros dibujos lo hace. Lo que es una probabilidad es el **área** que deja debajo. Para un intervalo muy corto, de anchura $h$ alrededor de $x$, esa área es casi un rectángulo, $f(x)\,h$; por eso $f(x)$ dice cuánto se amontona la probabilidad cerca de $x$.
+
+!!!def:#uniforme Distribución uniforme
+   $X$ es **uniforme** en el intervalo $(a, b)$ si su densidad es constante, $f(x) = \frac{1}{b - a}$ en $(a, b)$ y $0$ fuera. Entonces la probabilidad de un trozo es proporcional a su longitud.
+
+Todo lo que sabemos de medias y varianzas se conserva, cambiando sumas por integrales. La esperanza es $E[X] = \int x\,f(x)\,dx$, y siguen valiendo la linealidad, la ley de la raíz y las desigualdades de los capítulos anteriores.
+
+### Uniforme, sí, pero ¿en qué?
+
+La paradoja de Bertrand no necesita circunferencias. Se ve mejor en un caso más humilde.
+
+!!!ejemplo:#cuadrados Una fábrica de cuadrados
+   Una fábrica corta cuadrados de papel, con un lado de entre $0$ y $2$ decímetros. No sabemos nada más. ¿Qué probabilidad hay de que el lado mida menos de $1$?
+
+   Si suponemos que el **lado** es uniforme entre $0$ y $2$, la respuesta es $\frac{1}{2}$. Pero la información se puede dar igual de bien hablando del área, que está entre $0$ y $4$. Si suponemos que el **área** es uniforme, que el lado sea menor que $1$ es que el área lo sea, y la respuesta es $\frac{1}{4}$.
+
+«No sé nada, así que todo es igual de probable» no es una hipótesis: son muchas, y se contradicen. Un lado uniforme **no** produce un área uniforme. ¿Qué produce?
+
+!!!code: Pruébalo: del lado al área
+   Se cortan cien mil cuadrados de lado uniforme. A la izquierda, los lados; a la derecha, sus áreas.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   lados = repetir(() -> 2rand(), 100_000)
+   areas = lados .^ 2
+
+   izquierda = histogram(lados; bins = 0:0.1:2, normalize = :pdf,
+                         linecolor = :white, xlabel = "lado")
+   derecha = histogram(areas; bins = 0:0.2:4, normalize = :pdf,
+                       linecolor = :white, xlabel = "área")
+   plot(izquierda, derecha; legend = false, size = (700, 260))
+   ~~~~
+
+Las áreas pequeñas son mucho más frecuentes. La razón es que elevar al cuadrado **no estira igual en todas partes**. Los lados de $0$ a $0.1$ se aprietan en las áreas de $0$ a $0.01$; los de $1.9$ a $2$, que son los mismos en número, se reparten entre las áreas de $3.61$ a $4$. La misma cantidad de papel, en un trozo treinta y nueve veces más ancho, queda treinta y nueve veces más fina.
+
+!!!teorema:#cambio Cambio de variable
+   Sea $X$ una variable con densidad $f_X$, que toma sus valores en un intervalo, y sea $g$ una función derivable y estrictamente monótona **en ese intervalo**, con inversa $h = g^{-1}$ también derivable. Entonces $Y = g(X)$ tiene densidad
+
+   $$f_Y(y) = f_X(h(y))\,|h'(y)|$$
+
+   en los $y$ a los que llega $g$, y $0$ en los demás.
+
+El primer factor es la densidad que había en el punto del que venimos. El segundo dice cuánto se ha estirado o apretado el eje allí. La probabilidad no se crea ni se pierde: **donde se estira, adelgaza**.
+
+!!!demo: Demostración
+   Si $g$ es creciente, $Y \le y$ ocurre exactamente cuando $X \le h(y)$. Por tanto $F_Y(y) = F_X(h(y))$, y derivando con la regla de la cadena, donde $f_X$ es continua, $f_Y(y) = f_X(h(y))\,h'(y)$, donde $h' \ge 0$.
+
+   Si $g$ es decreciente, la desigualdad se da la vuelta: $F_Y(y) = P(X \ge h(y)) = 1 - F_X(h(y))$. Al derivar sale $-f_X(h(y))\,h'(y)$, y como ahora $h' \le 0$, eso es $f_X(h(y))\,|h'(y)|$.
+
+Para los cuadrados, $f_X = \frac{1}{2}$ y $h(y) = \sqrt{y}$, así que el área tiene densidad $\frac{1}{2} \cdot \frac{1}{2\sqrt{y}} = \frac{1}{4\sqrt{y}}$ entre $0$ y $4$: la curva del histograma.
+
+### Las tres densidades de Bertrand
+
+Ya podemos calcular las tres siluetas. Llamamos $D$ a la distancia de la cuerda al centro.
+
+!!!teorema:#bertrand Las tres respuestas
+   La densidad de $D$ en $(0, 1)$, y la probabilidad de que la cuerda sea larga, $P(D < \frac{1}{2})$, son
+
+   | Método | Lo que es uniforme | Densidad de $D$ | $P(\text{larga})$ |
+   |---|---|:---:|:---:|
+   | Dos puntos del borde | el ángulo | $\dfrac{2}{\pi\sqrt{1 - d^2}}$ | $\dfrac{1}{3}$ |
+   | Un punto de un radio | la distancia | $1$ | $\dfrac{1}{2}$ |
+   | Un punto medio | el área | $2d$ | $\dfrac{1}{4}$ |
+
+!!!demo: Demostración
+   **Un punto de un radio.** Es la definición: $D$ es uniforme en $(0, 1)$.
+
+   **Un punto medio.** Se elige un punto del círculo con probabilidad proporcional al área. Que $D \le d$ es que el punto caiga en el círculo de radio $d$, luego $F(d) = \frac{\pi d^2}{\pi} = d^2$, y derivando, $f(d) = 2d$. Además $F(\frac{1}{2}) = \frac{1}{4}$.
+
+   **Dos puntos del borde.** Girando la figura, podemos suponer fijo el primer punto. El arco más corto entre los dos es entonces uniforme en $(0, \pi)$, y su mitad, $\Phi$, uniforme en $(0, \frac{\pi}{2})$. En el triángulo rectángulo que forman el centro, un extremo y el punto medio de la cuerda se ve que $D = \cos \Phi$. Se aplica el [[#cambio]] con $h(d) = \arccos d$, cuya derivada es $-\frac{1}{\sqrt{1 - d^2}}$:
+
+   $$f(d) = \frac{2}{\pi} \cdot \frac{1}{\sqrt{1 - d^2}}$$
+
+   La cuerda es larga si $\cos\Phi < \frac{1}{2}$, es decir, si $\Phi > \frac{\pi}{3}$, y eso es el último tercio del intervalo: $\frac{1}{3}$.
+
+Las tres respuestas son **correctas**. Lo que ocurre es que contestan a tres preguntas distintas, que en español se escriben igual.
+
+### La media de una función
+
+Falta una herramienta para el resto del capítulo. ¿Cuál es la longitud media de una cuerda? La longitud es una función de la distancia, $2\sqrt{1 - D^2}$. Se podría calcular primero su densidad con el teorema anterior, pero no hace falta.
+
+!!!proposicion:#media-funcion Esperanza de una función de $X$
+   Si $X$ tiene densidad $f$ y la integral converge absolutamente, $E[g(X)] = \int g(x)\,f(x)\,dx$.
+
+!!!demo: Demostración, cuando $g$ cumple las hipótesis del cambio de variable
+   La media de $Y = g(X)$ es $\int y\,f_Y(y)\,dy = \int y\,f_X(h(y))\,|h'(y)|\,dy$. El cambio $x = h(y)$ en la integral, con $y = g(x)$, la convierte en $\int g(x)\,f_X(x)\,dx$. El caso general se demuestra igual por trozos, o con la teoría de la medida, que no usaremos.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: las curvas sobre los histogramas
+   Los mismos histogramas de antes, con las densidades calculadas encima.
+
+   ~~~~ Julia live
+   densidades = (d -> 2 / (π * sqrt(1 - d^2)), d -> 1.0, d -> 2d)
+
+   figuras = map(metodos, distancias, densidades) do (nombre, _), d, f
+       histogram(d; bins = 0:0.05:1, normalize = :pdf, legend = false,
+                 linecolor = :white, title = nombre, titlefontsize = 9,
+                 ylims = (0, 4), xlabel = "distancia")
+       plot!(f, 0, 0.995; color = :firebrick, linewidth = 3)
+   end
+   plot(figuras...; layout = (1, 3), size = (720, 270))
+   ~~~~
+
+Las longitudes medias son una segunda comprobación, independiente de la primera. Con la [[#media-funcion]] salen $\frac{4}{\pi}$, $\frac{\pi}{2}$ y $\frac{4}{3}$ (es uno de los ejercicios).
+
+!!!code: Pruébalo: la longitud media de una cuerda
+   La media de cien mil longitudes, junto al valor calculado.
+
+   ~~~~ Julia live
+   Random.seed!(8)
+   for ((nombre, elegir_cuerda), exacta) in zip(metodos, (4 / π, π / 2, 4 / 3))
+       simulada = mean(longitud.(repetir(elegir_cuerda, 100_000)))
+       @printf("%-22s simulada %.3f   calculada %.3f\n",
+               nombre, simulada, exacta)
+   end
+   ~~~~
+
+### Romper una hipótesis: una función que se dobla
+
+El teorema del cambio de variable pide que $g$ sea **monótona**. Tomemos una que no lo es: $X$ uniforme entre $-1$ y $1$, e $Y = X^2$. Si aplicamos la fórmula sin mirar, con $f_X = \frac{1}{2}$ y $h(y) = \sqrt{y}$, sale $\frac{1}{4\sqrt{y}}$.
+
+!!!code: Pruébalo: la fórmula, aplicada donde no se puede
+   El histograma de $X^2$ y la curva que da la fórmula sin comprobar la hipótesis.
+
+   ~~~~ Julia live
+   Random.seed!(13)
+   cuadrados = repetir(() -> (2rand() - 1)^2, 100_000)
+
+   histogram(cuadrados; bins = 0:0.02:1, normalize = :pdf, ylims = (0, 4),
+             linecolor = :white, label = "simulación", xlabel = "y")
+   plot!(y -> 1 / (4sqrt(y)), 0.003, 1; linewidth = 3, color = :firebrick,
+         label = "la fórmula, mal aplicada")
+   plot!(y -> 1 / (2sqrt(y)), 0.003, 1; linewidth = 3, color = :black,
+         linestyle = :dash, label = "el doble")
+   ~~~~
+
+La curva se queda justo **a la mitad**, y hay una forma de notarlo sin simular: el área que encierra es $\int_0^1 \frac{dy}{4\sqrt{y}} = \frac{1}{2}$, y toda densidad tiene que encerrar área $1$. ¿Dónde está la otra mitad? En la demostración dijimos «$Y \le y$ ocurre exactamente cuando $X \le h(y)$», y ya no es verdad: a cada $y$ llegan **dos** valores de $x$, $\sqrt{y}$ y $-\sqrt{y}$. Al doblar la hoja, las dos capas se suman. La fórmula correcta es sumar una contribución por cada punto que llega a $y$.
+
+## Resultados
+
+| | Dos puntos del borde | Un punto de un radio | Un punto medio |
+|---|:---:|:---:|:---:|
+| Se reparte por igual | el ángulo | la distancia | el área |
+| Densidad de la distancia | $\frac{2}{\pi\sqrt{1 - d^2}}$ | $1$ | $2d$ |
+| Probabilidad de cuerda larga | $\frac{1}{3}$ | $\frac{1}{2}$ | $\frac{1}{4}$ |
+| Longitud media | $\frac{4}{\pi} \approx 1.27$ | $\frac{\pi}{2} \approx 1.57$ | $\frac{4}{3} \approx 1.33$ |
+
+## De vuelta a la cuerda
+
+¿Qué probabilidad hay, entonces? La respuesta honrada es que **la pregunta está incompleta**. «Una cuerda al azar» no describe un experimento, igual que «un número al azar» no lo describe si no se dice de dónde. Cuando se dice cómo se elige, la respuesta es una y se puede calcular.
+
+Queda una objeción razonable: ¿no habrá una manera **más natural** que las otras? Depende de qué experimento físico tengamos en la cabeza. Imagina que tiras una paja muy larga a un suelo enorme, sin apuntar, y que en el suelo hay dibujada una circunferencia. De vez en cuando la paja la corta, y deja marcada una cuerda.
+
+!!!proposicion:#paja Las pajas en el suelo
+   Supongamos que, fijada la dirección de la paja, su posición es uniforme en un tramo que contiene a la circunferencia entera. Entonces, entre las pajas que cortan la circunferencia, la proporción de cuerdas largas es $\frac{1}{2}$.
+
+!!!demo: Demostración
+   Fijada la dirección, lo único que decide la cuerda es la posición de la paja medida en perpendicular, que es uniforme. Condicionada a cortar la circunferencia, es uniforme entre $-1$ y $1$, y su valor absoluto, que es la distancia $D$, es uniforme entre $0$ y $1$. Entonces $P(D < \frac{1}{2}) = \frac{1}{2}$, sea cual sea la dirección.
+
+!!!code: Pruébalo: tirar pajas
+   `cuerda_por_paja()` tira pajas a un suelo cincuenta veces más ancho que la circunferencia, hasta que una la corta.
+
+   ~~~~ Julia live
+   Random.seed!(21)
+   pajas = repetir(cuerda_por_paja, 20_000)
+   println("cuerdas largas: ", mean(es_larga.(pajas)))
+   ~~~~
+
+Sale el segundo método. Edwin Jaynes defendió por eso que $\frac{1}{2}$ es la buena respuesta: es la única que no cambia si la circunferencia se mueve de sitio o se dibuja de otro tamaño, y el enunciado no menciona ni sitio ni tamaño [@jaynes1973]. Es un argumento muy atractivo. Pero fíjate en lo que hace: **añade una condición** que el problema no decía. Para una ruleta con dos bolas en el borde, la respuesta seguiría siendo $\frac{1}{3}$.
+
+## Más allá de la cuerda
+
+### La aguja de Buffon
+
+Si sabemos describir el azar continuo, podemos plantear problemas en los que la geometría y el azar se mezclan. El más famoso es más antiguo que el de Bertrand, del siglo XVIII. En un suelo de tablas paralelas, de anchura $s$, se deja caer una aguja de longitud $\ell \le s$. ¿Qué probabilidad hay de que cruce una junta?
+
+Hay que decir qué es uniforme. Dejarla caer sin apuntar se traduce en dos variables **independientes**: la distancia $X$ del centro de la aguja a la junta más cercana, uniforme en $(0, \frac{s}{2})$, y el ángulo $\Phi$ que forma con las juntas, uniforme en $(0, \frac{\pi}{2})$. 
+
+Dos variables continuas son independientes si $P(X \in I,\ Y \in J) = P(X \in I)\,P(Y \in J)$ para cada par de intervalos. Entonces la probabilidad de que el punto $(X, Y)$ caiga en un rectángulo muy pequeño, de lados $h$ y $k$, es casi $f_X(x)\,h \cdot f_Y(y)\,k$: la densidad en el plano es el **producto** de las dos. Si las dos son uniformes, el producto es constante. Así, el punto $(\Phi, X)$ se reparte por igual en un rectángulo, y una probabilidad es **una fracción de su área**.
+
+La aguja cruza si $X \le \frac{\ell}{2} \sin\Phi$, porque $\frac{\ell}{2}\sin\Phi$ es lo que avanza hacia la junta la mitad de la aguja, y tiene que llegar hasta ella. En la figura, para tablas de anchura $1$, los puntos bajo la curva son las agujas que cruzan; el rectángulo llega hasta la altura $0.5$.
+
+:::pieza funcion f="0.5*L*sin(x)" L=0.1..1@1 x=0..pi/2 y=0..0.5
+
+!!!teorema:#buffon La aguja de Buffon
+   Si $\ell \le s$, la probabilidad de que la aguja cruce una junta es $\dfrac{2\ell}{\pi s}$.
+
+!!!demo: Demostración
+   El área bajo la curva es $\int_0^{\pi/2} \frac{\ell}{2}\sin\varphi\, d\varphi = \frac{\ell}{2}$, y la del rectángulo, $\frac{\pi}{2} \cdot \frac{s}{2} = \frac{\pi s}{4}$. Su cociente es $\frac{2\ell}{\pi s}$.
+
+En la respuesta aparece $\pi$, y eso permite **medirlo tirando agujas**: si con $\ell = s$ cruzan $c$ de $N$, entonces $\pi \approx \frac{2N}{c}$.
+
+!!!code: Pruébalo: medir π con agujas
+   Diez experimentos de diez mil agujas cada uno.
+
+   ~~~~ Julia live
+   Random.seed!(1777)
+   agujas = 10_000
+   pi_con_agujas() = 2agujas / count(repetir(cruza_aguja, agujas))
+
+   estimaciones = repetir(pi_con_agujas, 10)
+   println(join(round.(estimaciones; digits = 3), "  "))
+   ~~~~
+
+Funciona, y es un método pésimo. Las estimaciones varían en unas dos centésimas, y ya sabemos lo que cuesta mejorar eso: la ley de la raíz pide **cien veces más agujas por cada decimal**. Pero la idea de fondo es muy seria, y volveremos a ella al final del libro: un número difícil de calcular se puede obtener como la probabilidad de algo fácil de simular.
+
+### Y otra vez la linealidad
+
+Hay una segunda demostración, debida a Barbier, que no tiene integrales, y que recupera la herramienta de [Completar el álbum](../Completar_el_Album/index.html). En vez de una aguja, dejamos caer un **alambre** doblado de cualquier forma, y contamos cuántas veces cruza las juntas, de media.
+
+Un alambre se puede ver como muchos trocitos rectos soldados, y el número total de cruces es la suma de los de cada trocito. Los trocitos se influyen por completo, porque están soldados, y **no importa**: las medias se suman. Así que la media de cruces depende solo de la longitud total, y es proporcional a ella, $c \cdot \ell$, **sea cual sea la forma**.
+
+Falta la constante $c$, y basta con encontrar una forma para la que se sepa la respuesta. Hay una perfecta: una circunferencia de diámetro $s$. Caiga como caiga, corta las juntas **exactamente dos veces** ^[Salvo si queda justo tangente a dos juntas, que tiene probabilidad cero, y entonces también las toca en dos puntos.]. Su longitud es $\pi s$, de modo que $c \cdot \pi s = 2$ y $c = \frac{2}{\pi s}$. Para una aguja recta con $\ell \le s$, que cruza una vez o ninguna, la media de cruces es la probabilidad de cruzar: $\frac{2\ell}{\pi s}$.
+
+Ahora se entiende de dónde salía ese $\pi$. No estaba en la aguja: estaba en la circunferencia que se puede hacer con ella.
+
+### Lo que hay que preguntar siempre
+
+La lección de Bertrand reaparece cada vez que alguien dice «al azar» sin más:
+
+- **¿Cuántos amigos tiene una persona elegida al azar?** Si se elige una persona de una lista, sale una respuesta. Si se elige una amistad y se toma a uno de los dos, salen más a menudo las personas con muchos amigos, y la media sube.
+- **¿Cuánto dura una llamada elegida al azar?** Elegir una llamada del registro no es lo mismo que entrar en un momento cualquiera y mirar la que está en curso: las largas ocupan más tiempo. De este efecto trata el capítulo siguiente.
+- **¿Qué supone un modelo que «no supone nada»?** Decir que un parámetro desconocido es uniforme ya es suponer algo, y supone algo distinto si se habla del parámetro o de su cuadrado.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Descubrir que había un problema. Tres programas correctos daban tres números distintos, y para escribir cada uno hubo que decidir lo que el enunciado callaba. **Programar un experimento obliga a definirlo.** Y los histogramas, que enseñan dónde está la diferencia.
+
+!!!note: Lo que dio la teoría
+   - **Las palabras para decirlo.** Con la densidad, «al azar» deja de ser una expresión vaga: es una curva, y se puede escribir.
+   - **El porqué de las tres curvas.** Vienen de lo mismo, un reparto uniforme, visto desde tres variables que se estiran de manera distinta.
+   - **Un detector de errores.** Toda densidad encierra área $1$. Esa comprobación basta para destapar una fórmula mal usada, sin simular nada.
+   - **Atajos inesperados.** La aguja de Buffon se resuelve con un área, o sin ninguna cuenta, con la linealidad y una circunferencia.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **antes de calcular una probabilidad, pregunta cómo se ha elegido**. La densidad y el cambio de variable son la manera de escribir la respuesta, y de pasar de una descripción a otra sin perder nada por el camino.
+
+## Ejercicios
+
+!!!ejercicio:#ej-cuadrados La fábrica de cuadrados
+   El lado de un cuadrado es uniforme entre $0$ y $2$. Escribe una función que dé la probabilidad de que su **área** sea menor que `a`, para cualquier `a`, también fuera del intervalo de áreas posibles.
+
+   ~~~~ Julia live ejercicio
+   function probabilidad_area_menor(a)
+       return -1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   probabilidad_area_menor(1) ≈ 0.5          # el lado, menor que 1
+   probabilidad_area_menor(0.25) ≈ 0.25      # el lado, menor que 0.5
+   probabilidad_area_menor(9) == 1           # todas las áreas son menores que 9
+   probabilidad_area_menor(-1) == 0          # ninguna es negativa
+   ~~~~
+
+   ~~~~ Julia solucion
+   function probabilidad_area_menor(a)
+       a <= 0 && return 0.0
+       a >= 4 && return 1.0
+       return sqrt(a) / 2
+   end
+   ~~~~
+
+!!!ejercicio:#ej-pi De los cruces a π
+   Escribe una función que estime $\pi$ a partir del número de `cruces` observados al tirar `lanzadas` agujas de longitud `largo` en un suelo de tablas de anchura `separacion`.
+
+   ~~~~ Julia live ejercicio
+   function estimar_pi(cruces, lanzadas, largo, separacion)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   estimar_pi(2, 3, 1, 1) ≈ 3                 # 2 cruces de 3: π ≈ 3
+   estimar_pi(1, 3, 1, 2) ≈ 3                 # tablas el doble de anchas
+   estimar_pi(113, 355, 1, 2) ≈ 355 / 113     # sospechosamente bueno
+   ~~~~
+
+   ~~~~ Julia solucion
+   function estimar_pi(cruces, lanzadas, largo, separacion)
+       return 2 * largo * lanzadas / (separacion * cruces)
+   end
+   ~~~~
+
+   La última prueba da seis decimales correctos con solo $355$ agujas. ¿Qué pensarías de alguien que publicara ese experimento? ¿Cuánto debería haberse equivocado, según la ley de la raíz?
+
+!!!ejercicio:#ej-cuerda-propia Tu propia cuerda al azar
+   Escribe una cuarta manera de elegir una cuerda: se elige un punto cualquiera **del círculo** y, por él, una recta en una dirección cualquiera. Devuelve solo la distancia de la recta al centro. (Pista: si el punto está a distancia `r`, y el ángulo entre el radio y la perpendicular a la recta es `a`, esa distancia es `r * abs(cos(a))`. Y recuerda que la distancia `r` de un punto uniforme **en área** no es uniforme.)
+
+   ~~~~ Julia live ejercicio
+   function distancia_por_punto_y_direccion()
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   all(d -> 0 <= d <= 1, repetir(distancia_por_punto_y_direccion, 1000))   # entre 0 y 1
+   abs(mean(repetir(distancia_por_punto_y_direccion, 200_000)) - 4 / (3π)) < 0.005   # la media
+   abs(mean(repetir(distancia_por_punto_y_direccion, 200_000) .< 0.5) - 0.609) < 0.01   # ¡otra respuesta más!
+   ~~~~
+
+   ~~~~ Julia solucion
+   distancia_por_punto_y_direccion() = sqrt(rand()) * abs(cos(2π * rand()))
+   ~~~~
+
+!!!ejercicio:#ej-longitudes Tres longitudes medias
+   Calcula con la [[#media-funcion]] la longitud media de la cuerda en los tres métodos. En el primero es más cómodo integrar en el ángulo que en la distancia: ¿por qué se puede?
+
+!!!ejercicio:#ej-palo El palo roto
+   Un palo de longitud $1$ se rompe por dos puntos elegidos al azar, uniformes e independientes. ¿Con qué probabilidad se puede formar un triángulo con los tres trozos? Dibuja la región en el cuadrado de lado $1$, y después simúlalo. ¿Y si se rompe primero por un punto, y luego se elige **uno de los dos trozos** al azar y se rompe ese?
+
+!!!ejercicio:#ej-aguja-larga Agujas largas
+   Si $\ell > s$, la fórmula de Buffon puede dar una «probabilidad» mayor que $1$. ¿Qué paso de la primera demostración deja de valer? ¿Qué sigue siendo cierto en la segunda?
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

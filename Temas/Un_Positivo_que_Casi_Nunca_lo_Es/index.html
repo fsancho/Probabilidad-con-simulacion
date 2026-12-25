@@ -1,0 +1,336 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Un positivo que casi nunca lo es
+
+Casi todo lo que sabemos nos llega en forma de **pista**: un síntoma, un análisis, un testigo, un aviso del ordenador. Las pistas fallan a veces. Este capítulo trata de cómo debe cambiar una probabilidad cuando llega una, y contiene la idea que más se usa, y peor se usa, de todo el libro.
+
+## El problema
+
+!!!note: Una prueba muy buena
+   Una enfermedad la tiene **una de cada mil** personas. Hay una prueba para detectarla: da positivo en el $99\,\%$ de las personas enfermas, y se equivoca, dando positivo, solo en el $5\,\%$ de las sanas. En un control rutinario, sin ningún síntoma, tu prueba da **positivo**. **¿Qué probabilidad hay de que tengas la enfermedad?**
+
+Una pregunta casi igual a esta se hizo en 1978 a médicos y estudiantes de medicina de hospitales de Boston [@casscells1978]. La respuesta más repetida fue el $95\,\%$.
+
+La correcta es, más o menos, el $2\,\%$.
+
+## La idea
+
+Los porcentajes confunden. Pongamos personas. En la figura hay mil; las enfermas están en rojo, y las que dan positivo, recuadradas.
+
+:::pieza positivos
+
+De mil personas hay **una** enferma, y casi con seguridad dará positivo. Pero hay $999$ sanas, y el $5\,\%$ de ellas son **cincuenta**. Quien da positivo está en el grupo de abajo, el de unas $51$ personas, y solo una de ellas está enferma.
+
+La prueba no es mala. Es que las personas sanas son tantas que un error pequeño, aplicado a todas, produce más positivos que la propia enfermedad. Mueve los deslizadores: cuando la enfermedad es frecuente, el mismo positivo significa otra cosa.
+
+!!!observacion: La idea
+   Una pista no contesta a una pregunta: **cambia el grupo en el que hay que mirar**. Antes de la prueba, el grupo era toda la población. Después, es el de quienes dan positivo, y hay que preguntar de qué está hecho.
+
+## Experimentar
+
+En una simulación tenemos una ventaja sobre la vida real: sabemos quién está enfermo.
+
+!!!code: Pruébalo: un millón de personas
+   `persona_al_azar()` da una persona con su prueba hecha. Nos quedamos con las que han dado positivo, y miramos cuántas están enfermas.
+
+   ~~~~ Julia live
+   include("Diagnostico.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1978)
+   poblacion = repetir(persona_al_azar, 1_000_000)
+   positivos = filter(p -> p.positivo, poblacion)
+   enfermas = filter(p -> p.enferma, poblacion)
+
+   println("positivos:                       ", length(positivos))
+   println("de los positivos, enfermas:      ",
+           mean(p.enferma for p in positivos))
+   println("de las enfermas, dan positivo:   ",
+           mean(p.positivo for p in enfermas))
+   ~~~~
+
+Las dos últimas líneas hablan de lo mismo (enfermedad y positivo) y dan $0.02$ y $0.99$. La diferencia está en **entre quiénes** se cuenta. Dar la vuelta a la pregunta es confundir una con la otra. El $95\,\%$ de los médicos es un error de la misma familia: es la proporción de personas **sanas** a las que la prueba da negativo, y se preguntaba por quienes dan **positivo**.
+
+¿Y si se repite la prueba a quienes han dado positivo?
+
+!!!code: Pruébalo: insistir
+   En cada ronda solo siguen quienes han dado positivo en todas las anteriores.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   grupo = [p.enferma for p in poblacion]
+   for ronda in 1:4
+       global grupo = filter(prueba, grupo)
+       @printf("tras %d positivos quedan %6d; enfermas, %5.1f %%\n",
+               ronda, length(grupo), 100mean(grupo))
+   end
+   ~~~~
+
+Con un positivo, un $2\,\%$; con dos, casi un $30\,\%$; con tres, casi un $90\,\%$. La misma pista, repetida, cada vez convence más. ¿Con qué regla?
+
+## La teoría
+
+### Cambiar de grupo
+
+!!!def:#condicionada Probabilidad condicionada
+   Si $P(B) > 0$, la **probabilidad de $A$ condicionada a $B$** es
+
+   $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$$
+
+Es exactamente lo que hace el `filter` del programa: quedarse con los casos de $B$, y mirar qué proporción de **esos** está en $A$. El numerador cuenta los que cumplen las dos cosas; el denominador, el tamaño del grupo nuevo.
+
+Al fijar $B$, lo que queda es una probabilidad como las demás (cumple los tres axiomas), así que valen las reglas de siempre: $P(A^c \mid B) = 1 - P(A \mid B)$. Lo que **no** vale es dar la vuelta a la barra. $P(A \mid B)$ y $P(B \mid A)$ tienen el mismo numerador y denominadores distintos.
+
+Escrita como producto, la definición dice cómo calcular la probabilidad de que ocurran dos cosas, una detrás de otra:
+
+$$P(A \cap B) = P(B)\, P(A \mid B)$$
+
+### Independencia
+
+Ahora podemos decir con precisión algo que ya hemos usado.
+
+!!!def:#independencia Sucesos independientes
+   $A$ y $B$ son **independientes** si $P(A \cap B) = P(A)\,P(B)$. Si $P(B) > 0$, eso equivale a $P(A \mid B) = P(A)$: saber que ha ocurrido $B$ no cambia la probabilidad de $A$. Una familia de sucesos es independiente si la probabilidad de que ocurran a la vez los de **cualquier** parte finita suya es el producto de sus probabilidades.
+
+Independiente no es incompatible, y es casi lo contrario. Si dos sucesos no pueden ocurrir a la vez, saber que ha ocurrido uno lo dice **todo** del otro.
+
+### Partir y volver a juntar
+
+El grupo de abajo de la figura tiene dos clases de personas. Contarlas por separado es un teorema.
+
+!!!teorema:#total Probabilidad total
+   Si $H_1, \ldots, H_n$ son incompatibles dos a dos, tienen probabilidad positiva y entre todos cubren $\Omega$, entonces
+
+   $$P(B) = \sum_{i} P(H_i)\, P(B \mid H_i)$$
+
+!!!demo: Demostración
+   $B$ se parte en los trozos $B \cap H_i$, que no se solapan. Por el tercer axioma, $P(B) = \sum_i P(B \cap H_i)$, y cada sumando es $P(H_i)\,P(B \mid H_i)$.
+
+!!!teorema:#bayes Teorema de Bayes
+   Con las mismas condiciones, y si $P(B) > 0$,
+
+   $$P(H_k \mid B) = \frac{P(H_k)\, P(B \mid H_k)}{\sum_i P(H_i)\, P(B \mid H_i)}$$
+
+!!!demo: Demostración
+   Es la definición: el numerador es $P(H_k \cap B)$, y el denominador, $P(B)$, por la [[#total]].
+
+La demostración cabe en una línea, y el teorema está en la base de disciplinas enteras. Lo que tiene de profundo no es la cuenta, sino la lectura: **da la vuelta a la barra**. Sabemos cómo producen pistas las causas (cuántas personas enfermas dan positivo), y queremos lo contrario: qué causa hay detrás de la pista que vemos.
+
+Para la prueba,
+
+$$P(\text{enferma} \mid +) = \frac{0.001 \cdot 0.99}{0.001 \cdot 0.99 + 0.999 \cdot 0.05} = \frac{0.00099}{0.05094} \approx 0.019$$
+
+Compara con la figura. El numerador es la persona enferma que da positivo. El denominador, el grupo entero.
+
+### La forma de usarlo de cabeza
+
+Dividamos la fórmula para «enferma» entre la de «sana». El denominador, que es lo engorroso, desaparece.
+
+!!!proposicion:#ventajas Bayes con cocientes
+   Para una hipótesis $H$ con $0 < P(H) < 1$ y una pista $B$ con $P(B \mid H^c) > 0$,
+
+   $$\frac{P(H \mid B)}{P(H^c \mid B)} = \frac{P(H)}{P(H^c)} \cdot \frac{P(B \mid H)}{P(B \mid H^c)}$$
+
+   Es decir: ventaja después $=$ ventaja antes $\times$ **fuerza de la pista**.
+
+La **ventaja** de una hipótesis es cuántas veces es más probable que su contraria. La fuerza de la pista es cuántas veces más frecuente es esa pista cuando la hipótesis es cierta. En nuestra prueba, $\frac{0.99}{0.05} \approx 20$: un positivo multiplica por veinte la ventaja. Es una pista fuerte. Pero partíamos de $1$ contra $999$, y veinte veces eso es $20$ contra $999$, que sigue siendo poco.
+
+Un segundo positivo, si se equivoca por su cuenta, vuelve a multiplicar por veinte: $392$ contra $999$, el $28\,\%$. Un tercero, $7762$ contra $999$, el $89\,\%$. Es la tabla de la simulación.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la importancia del punto de partida
+   Para distintas frecuencias de la enfermedad, la probabilidad de estar enferma tras un positivo: la fórmula y la simulación.
+
+   ~~~~ Julia live
+   Random.seed!(12)
+   frecuencias = 10.0 .^ (-3:0.25:-0.25)
+   simuladas = map(frecuencias) do frecuencia
+       casos = repetir(() -> persona_al_azar(; frecuencia), 200_000)
+       mean(p.enferma for p in casos if p.positivo)
+   end
+
+   scatter(frecuencias, simuladas; xscale = :log10, ylims = (0, 1.05),
+           label = "simulación", legend = :topleft,
+           xlabel = "frecuencia de la enfermedad",
+           ylabel = "probabilidad tras un positivo")
+   plot!(f -> bayes(f, 0.99, 0.05), 0.001, 0.56; linewidth = 2,
+         color = :firebrick, label = "Bayes")
+   ~~~~
+
+La prueba es la misma en toda la gráfica. Lo que cambia es de quién es el positivo.
+
+### Romper una hipótesis: errores que se repiten
+
+Al insistir, hemos supuesto que cada repetición se equivoca **por su cuenta**. ¿Y si el error se debe a algo de la persona, por ejemplo, a un medicamento que toma?
+
+!!!code: Pruébalo: el mismo error, siempre
+   El $5\,\%$ de las personas sanas tiene una rareza que hace que la prueba dé positivo todas las veces.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   gente = repetir(1_000_000) do
+       enferma = rand() < 1 / 1000
+       (; enferma, rareza = !enferma && rand() < 0.05)
+   end
+   prueba_con_rarezas(p) = p.enferma ? rand() < 0.99 : p.rareza
+
+   for ronda in 1:4
+       global gente = filter(prueba_con_rarezas, gente)
+       @printf("tras %d positivos: enfermas, %.1f %%\n",
+               ronda, 100mean(p.enferma for p in gente))
+   end
+   ~~~~
+
+Repetir ya no sirve de nada. El teorema de Bayes no ha fallado: ha fallado el paso en que multiplicamos por veinte la segunda vez. Para multiplicar así, las pistas tienen que ser **independientes dentro de cada hipótesis**, la de estar enferma y la de estar sana. Aquí, el primer positivo ya dice cómo saldrá el segundo, y una pista que se puede predecir no informa. Por eso, para confirmar un resultado, se usa **otra prueba distinta**.
+
+## Resultados
+
+| | En general | En el problema |
+|---|:---:|:---:|
+| Fuerza de un positivo | $\frac{P(+ \mid \text{enferma})}{P(+ \mid \text{sana})}$ | $19.8$ |
+| Probabilidad tras un positivo | teorema de Bayes | $1.9\,\%$ |
+| Tras dos, con errores independientes | se multiplica otra vez | $28\,\%$ |
+| Tras tres, con errores independientes | y otra | $89\,\%$ |
+| Tras un negativo | $\frac{0.001 \cdot 0.01}{0.001 \cdot 0.01 + 0.999 \cdot 0.95}$ | $0.001\,\%$ |
+
+## De vuelta a la consulta
+
+Con un positivo en un control rutinario, la probabilidad de tener la enfermedad es del $2\,\%$. ¿Es inútil la prueba? Al contrario. Ha multiplicado la probabilidad por veinte, y ha encontrado, entre mil personas, las cincuenta a las que merece la pena mirar mejor. Y un negativo casi la descarta.
+
+Lo que cambia todo es el punto de partida. Si quien se hace la prueba tiene síntomas que, por sí solos, dan un $20\,\%$ de probabilidad, el mismo positivo la lleva al $83\,\%$. Una médica con experiencia no aplica una prueba a todo el mundo: la aplica **a quien ya sospecha**.
+
+También sabemos cómo contarlo para que se entienda. Con porcentajes, casi todo el mundo falla. Con «de mil personas, una está enferma y da positivo; de las otras, dan positivo cincuenta», se acierta mucho más [@gigerenzer1995]. Los números son los mismos, pero el grupo se ve.
+
+## Más allá de la consulta
+
+### Las tres puertas
+
+En un concurso hay tres puertas. Detrás de una hay un coche; detrás de las otras, cabras. Eliges una. Quien presenta, **que sabe dónde está el coche**, abre otra y enseña una cabra. ¿Te conviene cambiar a la que queda? El problema es de 1975 [@selvin1975], y sigue provocando discusiones.
+
+!!!code: Pruébalo: el concurso, de dos maneras
+   Con `sabe = false`, quien presenta abre al azar, y a veces aparece el coche. Esas partidas se anulan.
+
+   ~~~~ Julia live
+   Random.seed!(1975)
+   for sabe in (true, false), cambia in (false, true)
+       partidas = repetir(() -> concurso(cambia; sabe), 100_000)
+       validas = filter(!=(:anulado), partidas)
+       @printf("%-9s %-9s gana el coche: %.3f\n",
+               sabe ? "sabe," : "no sabe,",
+               cambia ? "cambias:" : "sigues:",
+               mean(validas .== :coche))
+   end
+   ~~~~
+
+Si quien presenta sabe, cambiar gana **dos de cada tres** veces. Si abrió al azar y tuvo suerte, da igual. ¡Y lo que tú ves es lo mismo en los dos casos, una cabra! La diferencia está en la fuerza de la pista. Digamos que elegiste la puerta $1$ y se ha abierto la $3$.
+
+- **Si sabe.** Con el coche en la $2$, tenía que abrir la $3$: probabilidad $1$. Con el coche en la tuya, podía abrir cualquiera de las otras, y suponemos que elige al azar: $\frac{1}{2}$. La pista es el doble de frecuente con el coche en la $2$, y duplica su ventaja.
+- **Si no sabe.** En los dos casos, abrir la $3$ y ver una cabra tiene probabilidad $\frac{1}{2}$. La pista no distingue, y no cambia nada.
+
+Una pista no es solo lo que se ve. Es lo que se ve **y cómo ha llegado hasta ti**.
+
+### La trampa del fiscal
+
+En un juicio se dice: «La probabilidad de que una persona inocente coincida con estas huellas es de una entre un millón; por tanto, la probabilidad de que sea inocente es de una entre un millón». Es dar la vuelta a la barra. En una ciudad con tres millones de habitantes hay unas **tres** personas inocentes que coinciden. Sin nada más en su contra, la persona acusada es una de cuatro. La coincidencia es una pista muy fuerte, y necesita otra que diga por qué se la buscó a ella.
+
+### Aprender
+
+El teorema se puede aplicar una y otra vez: la probabilidad **después** de una pista es la probabilidad **antes** de la siguiente. Es un modo de aprender de los datos, y sobre él se construyen los filtros de correo basura, muchos diagnósticos automáticos y una manera entera de hacer estadística, la **bayesiana**. No la desarrollamos en este libro, pero ya conoces su motor.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Ver el grupo. En el programa, condicionar es una orden, `filter`, y con ella no hay manera de confundir «de los positivos, enfermas» con «de las enfermas, positivos». También zanjó la discusión de las puertas, y enseñó que las dos versiones no son iguales.
+
+!!!note: Lo que dio la teoría
+   - **La vuelta a la barra.** Pasar de lo que sabemos, cómo producen pistas las causas, a lo que queremos.
+   - **Una cuenta de cabeza.** La ventaja se multiplica por la fuerza de la pista.
+   - **Lo que hay que preguntar.** De dónde se partía, y si las pistas son independientes.
+   - **Una definición de independencia** que se puede comprobar, y no solo sentir.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **una pista no dice cuál es la probabilidad, dice por cuánto hay que multiplicarla**. Si no sabes de dónde partes, no sabes adónde has llegado.
+
+## Ejercicios
+
+!!!ejercicio:#ej-negativo Un negativo
+   Escribe una función que dé la probabilidad de estar enferma tras dar **negativo**, sin usar `bayes`.
+
+   ~~~~ Julia live ejercicio
+   function enferma_tras_negativo(frecuencia, detecta, falsos)
+       return -1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   enferma_tras_negativo(0.001, 1.0, 0.05) == 0           # si lo detecta todo
+   enferma_tras_negativo(0.5, 0.9, 0.1) ≈ 0.1
+   enferma_tras_negativo(0.2, 0.5, 0.5) ≈ 0.2             # una prueba inútil no cambia nada
+   isapprox(enferma_tras_negativo(0.001, 0.99, 0.05), 1.0537e-5; rtol = 1e-3)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function enferma_tras_negativo(frecuencia, detecta, falsos)
+       enferma_y_negativo = frecuencia * (1 - detecta)
+       sana_y_negativo = (1 - frecuencia) * (1 - falsos)
+       return enferma_y_negativo / (enferma_y_negativo + sana_y_negativo)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-insistir ¿Cuántas veces hay que insistir?
+   Con errores independientes, escribe una función que diga cuántos positivos seguidos hacen falta para que la probabilidad de estar enferma llegue a `objetivo`.
+
+   ~~~~ Julia live ejercicio
+   function positivos_necesarios(frecuencia, detecta, falsos, objetivo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   positivos_necesarios(0.001, 0.99, 0.05, 0.5) == 3
+   positivos_necesarios(0.001, 0.99, 0.05, 0.99) == 4
+   positivos_necesarios(0.6, 0.99, 0.05, 0.5) == 0        # ya se partía de ahí
+   ~~~~
+
+   ~~~~ Julia solucion
+   function positivos_necesarios(frecuencia, detecta, falsos, objetivo)
+       probabilidad, positivos = frecuencia, 0
+       while probabilidad < objetivo
+           probabilidad = bayes(probabilidad, detecta, falsos)
+           positivos += 1
+       end
+       return positivos
+   end
+   ~~~~
+
+!!!ejercicio:#ej-puertas Cien puertas
+   Hay `n` puertas y un solo coche. Eliges una, y quien presenta, que sabe dónde está el coche, abre **todas las demás menos una**, y solo enseña cabras. Escribe un experimento que juegue cambiando de puerta y diga si ganas. (No hace falta simular todas las aperturas: piensa cuándo gana quien cambia.)
+
+   ~~~~ Julia live ejercicio
+   function gana_cambiando(n)
+       return false   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(repetir(() -> gana_cambiando(3), 100_000)) - 2 / 3) < 0.01
+   abs(mean(repetir(() -> gana_cambiando(100), 100_000)) - 0.99) < 0.005
+   ~~~~
+
+   ~~~~ Julia solucion
+   gana_cambiando(n) = rand(1:n) != rand(1:n)      # gana si la primera elección era mala
+   ~~~~
+
+!!!ejercicio:#ej-hermanos Dos hermanos
+   Una familia tiene dos hijos. Supón que cada uno es niña o niño con la misma probabilidad, y con independencia. ¿Qué probabilidad hay de que los dos sean niñas si sabes que **el mayor** lo es? ¿Y si sabes que **al menos uno** lo es? ¿Y si te encuentras a uno de los dos por la calle, al azar, y es una niña? Simula las tres: lo difícil es decidir qué se filtra.
+
+!!!ejercicio:#ej-parejas Independientes de dos en dos
+   Se tiran dos monedas **equilibradas**, sin que una influya en la otra. $A$: la primera es cara. $B$: la segunda es cara. $C$: las dos son iguales. Demuestra que cada pareja es independiente, y que los tres juntos no lo son. ¿Qué sabe $C$ de $A$ y $B$ a la vez que no sabe de cada uno?
+
+!!!ejercicio:#ej-simpson El mejor hospital
+   Inventa los datos de dos hospitales, con casos leves y graves, de modo que el primero tenga más éxito **tanto** en los leves **como** en los graves, y sin embargo el segundo tenga más éxito en total. Explica con la [[#total]] cómo es posible. ¿A cuál irías?
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

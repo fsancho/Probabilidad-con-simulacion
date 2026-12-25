@@ -1,0 +1,361 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# La campana aparece sola
+
+Sumas dados, repartes apuestas, mides muchas veces lo mismo. Son cosas que no tienen nada que ver, y sus histogramas acaban teniendo **la misma silueta**. Este capítulo explica por qué, con el teorema más célebre de la probabilidad. Lo demostraremos con una idea que se entiende sin fórmulas: si cambias un sumando por otro parecido, la suma ni se entera.
+
+## El problema
+
+!!!note: Demasiadas caras
+   En [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html) repartíamos $100$ € entre cien monedas. La probabilidad exacta de perder dinero era el $18.4\,\%$, y lo mejor que supo decirnos la teoría fue que era **menor que $1.21$**. **¿Se puede calcular bien, sin simular y sin sumar cien términos?**
+
+   Y otra, del mismo tipo: tiras cien veces una moneda y salen $60$ caras. **¿Es sospechosa?**
+
+Para contestar hay que saber no solo cuánto se aparta una suma de su media, sino **con qué forma** se reparte. Y parece que eso debería depender de lo que se suma.
+
+## La idea
+
+Empecemos con un dado muy raro, que casi siempre da un $1$. Las barras son la probabilidad de cada valor de la suma de $n$ de esos dados. Mueve $n$. Después cambia de dado.
+
+:::pieza campana
+
+Con $n = 1$, los tres dados no se parecen en nada. Con $n = 80$, la silueta es la misma en los tres (el que solo da $1$ o $6$ sigue saltando de cinco en cinco, y sus barras son más anchas). En algún momento por el camino, **la suma ha olvidado de qué estaba hecha**.
+
+¿Qué recuerda? El eje da la pista: el centro y la anchura se van adaptando a cada dado. La media y la desviación típica sobreviven. Todo lo demás de la silueta, como un pico a un lado o un hueco en medio, se pierde.
+
+!!!observacion: La idea
+   En una suma de muchos sumandos pequeños, cada uno importa poco. Si se cambia **uno** por otro distinto, con la misma media y la misma varianza, casi no se nota. Y si se puede cambiar uno sin que se note, se pueden cambiar **todos**, uno a uno. Al final, da igual con cuáles se empezó.
+
+## Experimentar
+
+Comparemos tres azares muy distintos: un dado, el dado raro y el tiempo de espera exponencial de [El autobús que siempre tarda](../El_Autobus_que_Siempre_Tarda/index.html). Para poder ponerlos juntos, **tipificamos**: medimos cada suma en desviaciones típicas desde su media.
+
+!!!code: Pruébalo: tres sumas en la misma escala
+   Arriba, cada azar por separado. Abajo, la suma de $50$, tipificada.
+
+   ~~~~ Julia live
+   include("Campana.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1733)
+   azares = ("un dado"       => (() -> rand(1:6), 3.5, sqrt(35 / 12)),
+             "el dado raro"  => (dado_raro, 1.9, sqrt(2.69)),
+             "una espera"    => (() -> -log(1 - rand()), 1.0, 1.0))
+
+   n = 50
+   arriba, abajo, sumas = [], [], []
+   for (nombre, (azar, media, desviacion)) in azares
+       uno = repetir(azar, 50_000)
+       push!(arriba, histogram(uno; title = nombre, bins = 24,
+                               normalize = :pdf))
+       s = repetir(() -> sum(azar() for _ in 1:n), 50_000)
+       z = tipificar(s, n * media, desviacion * sqrt(n))
+       push!(sumas, z)
+       # cada barra recoge tres valores enteros de la suma
+       cortes = (-52.5:3:52.5) ./ (desviacion * sqrt(n))
+       push!(abajo, histogram(z; bins = cortes, normalize = :pdf,
+                              xlims = (-4, 4), title = "suma de $n"))
+   end
+   plot(arriba..., abajo...; layout = (2, 3), size = (740, 400),
+        legend = false, linecolor = :white, titlefontsize = 9,
+        xtickfontsize = 7)
+   ~~~~
+
+Abajo hay tres veces la misma figura. Midamos si el parecido es solo a la vista: ¿qué proporción de las sumas está a menos de una, dos y tres desviaciones típicas de la media?
+
+!!!code: Pruébalo: las tres proporciones
+   ~~~~ Julia live
+   println("                 menos de 1   menos de 2   menos de 3")
+   for ((nombre, _), z) in zip(azares, sumas)
+       @printf("%-14s %11.3f %12.3f %12.3f\n", nombre,
+               mean(abs.(z) .< 1), mean(abs.(z) .< 2),
+               mean(abs.(z) .< 3))
+   end
+   ~~~~
+
+Alrededor de $0.68$, $0.95$ y $0.997$, vengan de donde vengan. Chebyshev solo garantizaba $0$, $0.75$ y $0.89$. ¿De dónde salen esos números?
+
+## La teoría
+
+### La campana
+
+Si todas las sumas acaban en la misma curva, esa curva tiene que cumplir algo muy especial. Al sumar **dos** sumas grandes sale otra suma grande, que debe tener también la misma forma. La curva buscada es, pues, una que **no cambia al sumar**.
+
+!!!def:#normal Distribución normal
+   La **normal estándar** es la de densidad
+
+   $$\varphi(x) = \frac{1}{\sqrt{2\pi}}\, e^{-x^2/2}$$
+
+   Si $Z$ es normal estándar, $\mu + \sigma Z$ es **normal** de media $\mu$ y desviación típica $\sigma$, y se escribe $N(\mu, \sigma^2)$.
+
+El factor $\frac{1}{\sqrt{2\pi}}$ hace que el área sea $1$. Ver de dónde sale ese $\pi$ es, a la vez, entender la curva. Tomamos **dos** normales independientes, $X$ e $Y$, y miramos el punto $(X, Y)$. La densidad de que caiga cerca de $(x, y)$ es el producto, por ser independientes,
+
+$$\varphi(x)\,\varphi(y) = \frac{1}{2\pi}\, e^{-(x^2 + y^2)/2}$$
+
+y solo depende de $x^2 + y^2$, es decir, de la **distancia al centro**. La nube de puntos es redonda. No tiene direcciones preferidas.
+
+!!!proposicion:#area El área y la varianza
+   $\int_{-\infty}^{\infty} \varphi(x)\,dx = 1$, y una normal estándar tiene media $0$ y varianza $1$.
+
+!!!demo: Demostración
+   Sea $I = \int e^{-x^2/2}\,dx$. Entonces $I^2 = \iint e^{-(x^2 + y^2)/2}\,dx\,dy$, y en coordenadas polares eso es $\int_0^{2\pi} \int_0^\infty e^{-r^2/2}\, r\,dr\,d\theta = 2\pi \cdot 1$. Luego $I = \sqrt{2\pi}$. El $\pi$ viene de la circunferencia, como en la aguja de Buffon.
+
+   La media es $0$ por simetría. La varianza es $\int x^2 \varphi(x)\,dx$; como $\varphi'(x) = -x\,\varphi(x)$, integrando por partes queda $\int \varphi(x)\,dx = 1$.
+
+!!!teorema:#estable Sumar normales da una normal
+   Si $X$ es $N(\mu_1, \sigma_1^2)$, $Y$ es $N(\mu_2, \sigma_2^2)$ y son independientes, $X + Y$ es $N(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)$.
+
+!!!demo: Demostración
+   Quitando las medias, basta estudiar $\sigma_1 X + \sigma_2 Y$, con $X$ e $Y$ normales estándar. Sea $\sigma = \sqrt{\sigma_1^2 + \sigma_2^2}$. Existe un ángulo $\theta$ con $\sigma_1 = \sigma\cos\theta$ y $\sigma_2 = \sigma\,\mathrm{sen}\,\theta$, así que la suma es $\sigma\,(X\cos\theta + Y\mathrm{sen}\,\theta)$.
+
+   El paréntesis es la **primera coordenada del punto $(X, Y)$ tras girarlo** un ángulo $-\theta$. Como la nube es redonda, girarla no la cambia, y esa coordenada tiene la misma distribución que $X$: normal estándar.
+
+Otra vez Pitágoras. La campana no cambia al sumar porque **es la curva cuyas nubes son redondas**.
+
+### El teorema central del límite
+
+!!!teorema:#tcl Teorema central del límite
+   Sean $X_1, X_2, \ldots$ independientes y con la misma distribución, de media $\mu$ y desviación típica $\sigma > 0$ finita. Entonces, para todo $a < b$,
+
+   $$P\left(a \le \frac{X_1 + \cdots + X_n - n\mu}{\sigma\sqrt{n}} \le b\right) \to \int_a^b \varphi(x)\,dx$$
+
+La fracción es la suma tipificada. El teorema no pide nada sobre la **forma** de las $X_i$, y ahí está su fuerza.
+
+La demostración, debida a {@lindeberg1922}, es la idea del principio, puesta en limpio. Ponemos en fila los $n$ sumandos, ya tipificados. Al lado, otros $n$ que son **normales**, con la misma media y la misma varianza. Vamos cambiando los primeros por los segundos, de uno en uno. Al acabar, por el [[#estable]], tenemos exactamente una normal. Falta ver cuánto se nota cada cambio.
+
+!!!demo: Demostración, cuando $E[|X_i|^3]$ es finita
+   **Los sumandos.** Sean $Y_i = \frac{X_i - \mu}{\sigma\sqrt{n}}$, de media $0$, varianza $\frac{1}{n}$ y $E[|Y_i|^3] = \frac{\rho}{n^{3/2}}$, con $\rho$ fijo. Sean $Z_i$ normales de media $0$ y varianza $\frac{1}{n}$, independientes de todo. También $E[|Z_i|^3] = \frac{\gamma}{n^{3/2}}$, con $\gamma$ fijo.
+
+   **Un cambio.** Sea $f$ una función con tres derivadas continuas y acotadas, y sea $M$ el máximo de $|f'''|$. Llamamos $U$ a la suma de todos los sumandos menos el que se cambia. Por la fórmula de Taylor,
+
+   $$f(U + h) = f(U) + f'(U)\,h + \tfrac{1}{2} f''(U)\,h^2 + R, \qquad |R| \le \tfrac{M}{6}|h|^3$$
+
+   Ponemos $h = Y_i$, luego $h = Z_i$, tomamos medias y restamos. $U$ es independiente de los dos, así que los términos de $h$ dan $0$ en ambos, y los de $h^2$ dan **lo mismo**, porque la varianza es la misma. Solo quedan los restos:
+
+   $$\left|E[f(U + Y_i)] - E[f(U + Z_i)]\right| \le \frac{M(\rho + \gamma)}{6\,n^{3/2}}$$
+
+   **Todos los cambios.** Son $n$, y la diferencia total es, como mucho,
+
+   $$n \cdot \frac{M(\rho + \gamma)}{6\,n^{3/2}} = \frac{M(\rho + \gamma)}{6\sqrt{n}} \to 0$$
+
+   **De $f$ a la probabilidad.** La probabilidad de estar entre $a$ y $b$ es la media de la función que vale $1$ en $[a, b]$ y $0$ fuera, que da saltos. La encajamos entre dos funciones suaves, una por debajo y otra por encima, que solo difieren a menos de $\delta$ de los extremos. Para las dos vale lo anterior, y sus medias con la normal difieren en menos de $4\delta$. Como $\delta$ es tan pequeño como se quiera, se obtiene el límite.
+
+Merece la pena ver dónde está el truco. Se hacen $n$ cambios, y cada uno se nota como $\frac{1}{n\sqrt{n}}$: **menos que $\frac{1}{n}$**. Si solo coincidieran las medias, cada cambio se notaría como $\frac{1}{n}$, y el total no tendería a cero. Por eso la suma recuerda la media y la varianza, y olvida todo lo demás.
+
+## Verificar
+
+### Lo que el teorema predice
+
+Vuelve la apuesta de las cien monedas. Se pierde dinero con $45$ caras o menos. La media es $50$ y la desviación típica, $5$. Las caras van de una en una, así que la barra del $45$ llega hasta $45.5$, y $\frac{45.5 - 50}{5} = -0.9$.
+
+!!!code: Pruébalo: la deuda, saldada
+   `prob_normal(a, b)` es el área bajo la campana. La exacta se obtiene sumando $46$ números combinatorios.
+
+   ~~~~ Julia live
+   exacta = sum(binomial(big(100), k) for k in 0:45) / big(2)^100
+   @printf("probabilidad de perder, exacta:     %.4f\n", exacta)
+   @printf("con la campana:                     %.4f\n",
+           prob_normal(-Inf, -0.9))
+
+   sesenta = sum(binomial(big(100), k) for k in 60:100) / big(2)^100
+   @printf("60 caras o más, exacta:             %.4f\n", sesenta)
+   @printf("con la campana:                     %.4f\n",
+           prob_normal((59.5 - 50) / 5, Inf))
+   ~~~~
+
+Donde Chebyshev decía «menos de $1.21$», la campana da $0.1841$, y la verdad es $0.1841$. ¿Cuánto hay que sumar para que funcione así de bien?
+
+!!!code: Pruébalo: cuánto se tarda en olvidar
+   La mayor diferencia entre la proporción de sumas por debajo de cada valor y lo que dice la campana, para el dado raro. En la última columna, multiplicada por $\sqrt{n}$.
+
+   ~~~~ Julia live
+   # la distribución exacta de la suma, añadiendo un dado cada vez
+   function suma_exacta(dado, n)
+       p = [1.0]
+       for _ in 1:n
+           p = [sum(dado[j] * get(p, i - j + 1, 0.0)
+                    for j in eachindex(dado))
+                for i in 1:length(p)+length(dado)-1]
+       end
+       return p                               # valores n, n+1, …, 6n
+   end
+
+   raro = [0.7, 0.1, 0, 0.1, 0, 0.1]
+   println("     n   mayor diferencia   · √n")
+   for n in (4, 16, 64, 256)
+       acumulada = cumsum(suma_exacta(raro, n))
+       z = tipificar((n:6n) .+ 0.5, 1.9n, sqrt(2.69n))
+       d = maximum(abs(F - prob_normal(-Inf, x))
+                   for (F, x) in zip(acumulada, z))
+       @printf("%6d %14.4f %9.2f\n", n, d, d * sqrt(n))
+   end
+   ~~~~
+
+El error baja como $\frac{1}{\sqrt{n}}$, el mismo ritmo que apareció en la demostración ^[Es un teorema, el de Berry y Esseen: la diferencia no pasa de $\frac{\rho}{2\sqrt{n}}$, donde $\rho = E[|X - \mu|^3]/\sigma^3$. No lo demostramos aquí.]. Cuanto más desequilibrado es lo que se suma, más se tarda.
+
+### Romper una hipótesis: unos pocos que mandan
+
+El número de compras para [Completar el álbum](../Completar_el_Album/index.html) también es una suma de cincuenta esperas independientes. ¿Tiene forma de campana?
+
+!!!code: Pruébalo: el álbum no es una campana
+   Cien mil álbumes, tipificados, y la campana.
+
+   ~~~~ Julia live
+   include("Album.jl")
+   Random.seed!(50)
+   compras = repetir(() -> compras_album(50), 100_000)
+   z = tipificar(compras, 224.96, 61.95)
+
+   histogram(z; bins = -4:0.2:6, normalize = :pdf, legend = false,
+             linecolor = :white, xlabel = "desviaciones típicas")
+   plot!(campana, -4, 6; linewidth = 3, color = :firebrick)
+   println("a más de 3 por la derecha: ", mean(z .> 3),
+           "   según la campana: ", round(prob_normal(3, Inf); digits = 5))
+   current()
+   ~~~~
+
+No, ni con cincuenta sumandos ni con cinco mil. La cola de la derecha es mucho más larga: los álbumes desastrosos son varias veces más frecuentes de lo que diría la campana. La demostración indica el fallo. Cada cambio debía notarse muy poco, y aquí las esperas no son iguales: la última tiene, ella sola, cerca de **dos tercios** de toda la varianza. Cambiarla se nota, y mucho. **La campana aparece cuando ningún sumando manda.** Con el faro de Cauchy del capítulo anterior ocurre lo mismo por otra razón: siempre hay uno enorme.
+
+## Resultados
+
+| Una normal está… | Probabilidad | Chebyshev garantiza |
+|---|:---:|:---:|
+| a menos de $1$ desviación típica de su media | $0.683$ | $0$ |
+| a menos de $1.96$ | $0.95$ | $0.74$ |
+| a menos de $2$ | $0.954$ | $0.75$ |
+| a menos de $3$ | $0.997$ | $0.89$ |
+
+| | Suma de $n$ | Media de $n$ |
+|---|:---:|:---:|
+| Aproximadamente | $N(n\mu,\ n\sigma^2)$ | $N\left(\mu,\ \frac{\sigma^2}{n}\right)$ |
+| Con probabilidad $0.95$, entre | $n\mu \pm 1.96\,\sigma\sqrt{n}$ | $\mu \pm 1.96\,\frac{\sigma}{\sqrt{n}}$ |
+
+## De vuelta a las monedas
+
+La probabilidad de perder repartiendo cien euros se calcula de cabeza, o casi. Perder es quedar $0.9$ desviaciones típicas por debajo de la media, y la campana dice que eso ocurre el $18.4\,\%$ de las veces.
+
+¿Y las $60$ caras? Están a **dos** desviaciones típicas de lo esperado. Con una moneda equilibrada, algo tan alto o más pasa el $2.8\,\%$ de las veces. Es raro, y no extraordinario. Si de verdad has tirado una sola moneda, una vez, hay motivos para mirarla mejor. Si cien personas han tirado la suya, lo esperable es que unas tres vean sesenta caras o más. Recuerda [La apuesta del caballero de Méré](../La_Apuesta_de_Mere/index.html): lo raro, repetido, ocurre.
+
+Con $600$ caras de $1000$ la proporción es la misma, y la conclusión no. La desviación típica es ahora $15.8$, y $600$ está a más de **seis**. Con una moneda equilibrada, eso ocurre menos de una vez de cada mil millones.
+
+## Más allá de las monedas
+
+### Por qué está en todas partes
+
+La estatura de una persona depende de muchísimos factores, genéticos y ambientales, y ninguno decide solo. El error de una medida es la suma de muchos descuidos pequeños. Cuando algo es la suma de **muchos efectos pequeños e independientes**, tiene forma de campana, y no hace falta conocer los efectos.
+
+La frase tiene dos condiciones, y saltárselas sale caro. En las finanzas o en los seguros, los efectos no son independientes ni todos pequeños, y la campana dice que son imposibles cosas que pasan cada pocos años.
+
+### Cuando los efectos se multiplican
+
+Los ingresos, el tamaño de las ciudades o el de los ficheros de un disco no tienen forma de campana: muchos pequeños y unos pocos inmensos. Una explicación frecuente es que ahí los efectos no se suman, sino que **se multiplican**. Un negocio crece un $5\,\%$ o encoge un $3\,\%$, y no en una cantidad fija.
+
+!!!code: Pruébalo: veinte mil negocios que crecen o encogen
+   Cada año, el tamaño se multiplica por un factor al azar. A la izquierda, el tamaño tras $100$ años (sin dibujar los que pasan de $30$, casi uno de cada once); a la derecha, su logaritmo.
+
+   ~~~~ Julia live
+   Random.seed!(100)
+   negocio() = prod(0.8 + 0.45rand() for _ in 1:100)
+   tamanos = repetir(negocio, 20_000)
+
+   izquierda = histogram(filter(<(30), tamanos); bins = 0:0.5:30,
+                         normalize = :pdf, title = "tamaño")
+   derecha = histogram(log.(tamanos); bins = 40, normalize = :pdf,
+                       title = "logaritmo")
+   plot(izquierda, derecha; legend = false, linecolor = :white,
+        size = (720, 270))
+   ~~~~
+
+El logaritmo de un producto es una suma, y la campana vuelve a aparecer. Se dice que el tamaño es **lognormal**. La media y el caso típico se separan mucho: unos pocos negocios enormes tiran de la media.
+
+### El casino, por última vez
+
+Tras mil apuestas de un euro, el casino lleva ganados de media $27$, con desviación típica $31.6$. Perder es quedar $0.85$ desviaciones típicas por debajo: el $19.6\,\%$. En la simulación del capítulo anterior salió el $20.4\,\%$. Con diez mil, son $2.7$ desviaciones: el $0.3\,\%$.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   La sospecha. Tres azares que no se parecen, y tres histogramas iguales. Y un contraejemplo, el álbum, que impide creer que toda suma es una campana.
+
+!!!note: Lo que dio la teoría
+   - **Números en lugar de topes.** Con la media y la varianza se calculan probabilidades, y no solo cotas.
+   - **La razón del olvido.** Cambiar un sumando se nota menos que $\frac{1}{n}$, y por eso se pueden cambiar todos.
+   - **La razón de la forma.** Es la única silueta cuyas nubes son redondas, y por eso no cambia al sumar ^[Que es la única se puede demostrar: si dos variables independientes forman una nube redonda, son normales. Es un teorema de Herschel y Maxwell.].
+   - **El aviso.** Ningún sumando debe mandar. Si uno manda, o si van juntos, no hay campana.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **sumar es olvidar**. De muchos efectos pequeños e independientes solo quedan dos números, la media y la varianza, y con ellos basta.
+
+## Ejercicios
+
+!!!ejercicio:#ej-caras Entre tantas y tantas caras
+   Escribe una función que use la campana para aproximar la probabilidad de que en `n` tiradas de una moneda salgan entre `a` y `b` caras, los dos incluidos. No olvides el medio que se añade a cada lado.
+
+   ~~~~ Julia live ejercicio
+   function entre_caras(n, a, b)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(entre_caras(100, 0, 45) - 0.1841) < 0.001
+   abs(entre_caras(100, 50, 50) - 0.0796) < 0.001        # exactamente 50
+   abs(entre_caras(10_000, 4900, 5100) - 0.9556) < 0.001
+   ~~~~
+
+   ~~~~ Julia solucion
+   function entre_caras(n, a, b)
+       media, desviacion = n / 2, sqrt(n) / 2
+       return prob_normal((a - 0.5 - media) / desviacion,
+                          (b + 0.5 - media) / desviacion)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-doce Una normal con doce dados continuos
+   Hace años, para fabricar valores normales se sumaban doce números uniformes entre $0$ y $1$, y se restaba una cantidad. Escribe el experimento. ¿Por qué precisamente doce?
+
+   ~~~~ Julia live ejercicio
+   function casi_normal()
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(repetir(casi_normal, 200_000))) < 0.02
+   abs(std(repetir(casi_normal, 200_000)) - 1) < 0.02
+   abs(mean(abs.(repetir(casi_normal, 200_000)) .< 1) - 0.683) < 0.01
+   ~~~~
+
+   ~~~~ Julia solucion
+   casi_normal() = sum(rand(12)) - 6
+   ~~~~
+
+!!!ejercicio:#ej-casino ¿Cuándo está tranquilo el casino?
+   Escribe una función que dé, con la campana, la probabilidad de que el casino haya perdido dinero tras `n` apuestas de un euro al rojo. Toma como desviación típica de una apuesta $1$, y no uses aquí la corrección del medio.
+
+   ~~~~ Julia live ejercicio
+   function casino_pierde(n)
+       return 1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(casino_pierde(1000) - 0.196) < 0.002
+   abs(casino_pierde(10_000) - 0.0034) < 0.0003
+   casino_pierde(100_000) < 1e-10
+   ~~~~
+
+   ~~~~ Julia solucion
+   casino_pierde(n) = prob_normal(-Inf, -(n / 37) / sqrt(n))
+   ~~~~
+
+!!!ejercicio:#ej-stirling Justo la mitad
+   Usa la campana para aproximar la probabilidad de que en $2n$ tiradas salgan **exactamente** $n$ caras. Deduce que $\binom{2n}{n} \approx \frac{4^n}{\sqrt{\pi n}}$. ¿De dónde ha salido ese $\pi$?
+
+!!!ejercicio:#ej-segunda ¿Hace falta la varianza?
+   Repite la demostración de Lindeberg cambiando los sumandos por otros con la misma media, pero con **otra** varianza. ¿En qué línea deja de funcionar? ¿Cuánto se nota ahora cada cambio?
+
+!!!ejercicio:#ej-poisson ¿Campana o Poisson?
+   En [El autobús que siempre tarda](../El_Autobus_que_Siempre_Tarda/index.html), una suma de muchos sumandos independientes tendía a la distribución de Poisson, y no a la normal. ¿Qué diferencia hay entre las dos situaciones? ¿Qué pasa con la de Poisson cuando su media es muy grande? Dibújalo.
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

@@ -1,0 +1,338 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Por qué funciona simular
+
+Desde la primera página hemos hecho lo mismo: repetir un experimento muchas veces, calcular la media y confiar en ella. Cada vez hemos dicho que «se asienta». Ha llegado el momento de pagar esa deuda. Vamos a demostrar que las medias se asientan, a decir **qué significa** exactamente, y a encontrar un caso en el que no ocurre.
+
+## El problema
+
+!!!note: El casino que no se arruina
+   En la ruleta europea, quien apuesta un euro al rojo gana otro con probabilidad $\frac{18}{37}$, y lo pierde con probabilidad $\frac{19}{37}$. Cada noche hay personas que salen con dinero. Cada noche, en cada mesa, **decide el azar**. Y sin embargo, el casino gana todos los meses, sin excepción, y puede hacer su presupuesto con un año de antelación. **¿Cómo puede vivir del azar algo tan seguro?**
+
+La pregunta de este libro es la misma. Un ordenador tira dados, y nosotros nos fiamos del resultado. ¿Con qué derecho?
+
+## La idea
+
+En la figura hay doce series de repeticiones, y de cada una se dibuja la media según avanza. La banda clara está a una distancia de $0.1$ del centro. Empieza con la moneda, y dale diez veces más repeticiones, y otras diez. Después cambia de azar.
+
+:::pieza medias
+
+Con la moneda y con el dado, las doce acaban dentro de la banda. Con el tercero, no hay manera; volveremos a él.
+
+¿Por qué se meten en la banda? La explicación que se le ocurre a casi todo el mundo es la **compensación**: si han salido muchas caras, «ya toca» que salgan cruces. Es falsa. La moneda no recuerda lo que ha salido. Si las primeras diez tiradas son caras, de las siguientes mil saldrán, de media, quinientas cruces, y no quinientas diez.
+
+Lo que ocurre es más sencillo. Esas diez caras de ventaja **siguen ahí**, pero repartidas entre mil tiradas son un $1\,\%$, y entre un millón no son nada.
+
+!!!observacion: La idea
+   El azar no se compensa: **se diluye**. La diferencia acumulada no tiene por qué desaparecer; lo normal es que incluso crezca. Pero crece más despacio que el número de repeticiones, y al dividir se hace tan pequeña como se quiera.
+
+## Experimentar
+
+Comprobemos primero que la compensación no existe.
+
+!!!code: Pruébalo: la ventaja crece, la proporción se asienta
+   Diez series de tiradas de una moneda. A la izquierda, caras menos cruces; a la derecha, esa diferencia dividida entre las tiradas.
+
+   ~~~~ Julia live
+   include("Medias.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1713)
+   moneda() = rand((1, -1))
+   medias = caminos(moneda, 10_000, 10)
+   tiradas = 1:10_000
+
+   izquierda = plot(tiradas, medias .* tiradas; alpha = 0.7,
+                    title = "diferencia", xlabel = "tiradas")
+   derecha = plot(tiradas, medias; alpha = 0.7, ylims = (-0.3, 0.3),
+                  title = "diferencia / tiradas", xlabel = "tiradas")
+   plot(izquierda, derecha; legend = false, size = (720, 280),
+        xticks = [0, 5000, 10_000])
+   ~~~~
+
+A la izquierda, el abanico de las series se abre cada vez más, aunque alguna vuelva a pasar por el cero. A la derecha, las mismas series se aplastan contra él. Es la ley de la raíz de [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html): la diferencia crece como $\sqrt{n}$, y $\frac{\sqrt{n}}{n}$ tiende a cero.
+
+Ahora, el casino. ¿Qué probabilidad tiene de haber **perdido** dinero tras muchas apuestas?
+
+!!!code: Pruébalo: las noches malas del casino
+   Para cada número de apuestas de un euro, la ganancia por apuesta en el peor y en el mejor caso de mil simulaciones, y la proporción de veces que el casino pierde.
+
+   ~~~~ Julia live
+   Random.seed!(37)
+   println("apuestas  por apuesta, de… a…   pierde el casino")
+   for n in (10, 100, 1000, 10_000, 100_000)
+       ganancias = repetir(() -> ganancia_casino(n), 1000)
+       a, b = extrema(ganancias) ./ n
+       @printf("%8d %9.3f %8.3f %14.1f %%\n",
+               n, a, b, 100mean(ganancias .< 0))
+   end
+   println("media exacta por apuesta: ", round(1 / 37; digits = 3))
+   ~~~~
+
+Con cien apuestas, el casino pierde a menudo. Con cien mil, ni una vez de mil. Y no ha cambiado nada en la ruleta. El intervalo de lo que puede ganar por apuesta se va cerrando alrededor de $\frac{1}{37}$, unos $2.7$ céntimos.
+
+## La teoría
+
+### La ley débil
+
+¿Qué queremos demostrar, exactamente? No que la media de $n$ repeticiones **sea** la esperanza, que casi nunca lo es. Ni que esté cerca **seguro**: diez millones de caras seguidas son posibles. Lo que podemos esperar es que estar lejos sea cada vez más improbable.
+
+!!!teorema:#debil Ley débil de los grandes números
+   Sean $X_1, X_2, \ldots$ independientes, con la misma media $\mu$ y la misma desviación típica $\sigma$, finita. Sea $\overline{X}_n = \frac{X_1 + \cdots + X_n}{n}$. Para todo margen $\varepsilon > 0$,
+
+   $$P\left(|\overline{X}_n - \mu| \ge \varepsilon\right) \le \frac{\sigma^2}{n\,\varepsilon^2} \to 0$$
+
+!!!demo: Demostración
+   La media $\overline{X}_n$ tiene esperanza $\mu$ y varianza $\frac{\sigma^2}{n}$: es la ley de la raíz. La desigualdad de Chebyshev, aplicada a ella, dice que la probabilidad de apartarse al menos $\varepsilon$ es, como mucho, su varianza dividida entre $\varepsilon^2$.
+
+Dos líneas. Todo el trabajo estaba hecho: que las medias se suman, que las varianzas de cosas independientes también, y que quien tiene poca varianza no puede alejarse mucho. Este es el tipo de recompensa que da la teoría cuando se construye con paciencia.
+
+Se dice que $\overline{X}_n$ **converge en probabilidad** a $\mu$. Tú eliges el margen, y el riesgo que aceptas; el teorema dice cuántas repeticiones bastan.
+
+!!!proposicion:#frecuencias Las frecuencias se acercan a las probabilidades
+   Si se repite un experimento $n$ veces de forma independiente, la proporción de veces que ocurre un suceso $A$ converge en probabilidad a $P(A)$.
+
+!!!demo: Demostración
+   Sea $X_i$ la variable que vale $1$ si $A$ ocurre en la repetición $i$, y $0$ si no. La proporción es $\overline{X}_n$, y $E[X_i] = P(A)$. La varianza es $P(A)(1 - P(A))$, finita.
+
+Hemos cerrado un círculo. Al empezar el libro definimos la probabilidad con unos axiomas que se parecían a las propiedades de las proporciones. Ahora los axiomas nos **devuelven** que las proporciones se acercan a las probabilidades. No lo hemos supuesto en ningún sitio.
+
+### La ley fuerte {avanzado}
+
+La ley débil habla de **un** momento: si miro tras $n$ repeticiones, es muy probable que la media esté cerca. Pero en la figura vemos otra cosa: cada línea, **ella sola**, entra en la banda y se queda. Es una afirmación sobre todo el futuro de una serie, y es más fuerte. Podría ocurrir que en cada momento casi todas las series estuvieran dentro, y que cada una, de vez en cuando, hiciera una excursión fuera, para siempre.
+
+!!!teorema:#fuerte Ley fuerte de los grandes números
+   Si $X_1, X_2, \ldots$ son independientes, tienen la misma distribución, y esta tiene esperanza finita $\mu$, entonces, con probabilidad $1$,
+
+   $$\overline{X}_n \to \mu$$
+
+La idea de la demostración es sumar **todo lo que se aparta** la serie a lo largo de su vida. Si esa suma infinita es finita, los sumandos tienen que tender a cero, y ya no puede haber más excursiones. Con los cuadrados no sale, porque $\sum \frac{1}{n}$ es infinita. Con las cuartas potencias, sí.
+
+!!!demo: Demostración, cuando $E[X_i^4]$ es finita
+   Restando la media, podemos suponer $\mu = 0$. Sean $\kappa = E[X_i^4]$ y $S_n = X_1 + \cdots + X_n$. Al desarrollar $S_n^4$ aparecen productos de cuatro factores. Si algún $X_i$ aparece una sola vez, la media del producto es $0$, porque ese factor es independiente de los demás y tiene media $0$. Solo sobreviven los $n$ términos $X_i^4$ y los $3n(n-1)$ de la forma $X_i^2 X_j^2$, cuya media es $E[X_i^2]^2 \le \kappa$. Así que
+
+   $$E[S_n^4] \le n\kappa + 3n(n-1)\kappa \le 3n^2\kappa \qquad\text{y}\qquad E\left[\overline{X}_n^{\,4}\right] \le \frac{3\kappa}{n^2}$$
+
+   La serie $\sum \frac{1}{n^2}$ converge, luego $E\left[\sum_n \overline{X}_n^{\,4}\right] = \sum_n E\left[\overline{X}_n^{\,4}\right]$ es finita ^[Cambiar de orden la esperanza y una suma infinita de términos no negativos está permitido. La razón está en el apéndice [Qué añade la teoría de la medida](../Que_Anade_la_Medida/index.html).]. Una variable positiva con media finita es finita con probabilidad $1$. Y si una serie de números converge, sus términos tienden a $0$: con probabilidad $1$, $\overline{X}_n \to 0$.
+
+Que baste con que exista la media es más difícil. {@etemadi1981} dio una demostración corta y elemental, recortando los valores muy grandes.
+
+### Cuando no hay media
+
+Los dos teoremas piden que la esperanza sea finita. ¿Hay variables que no la tengan?
+
+Un faro está a un kilómetro de una costa recta, y gira. Se enciende un instante, apuntando en un ángulo cualquiera hacia la costa, y se anota el punto iluminado. Si el ángulo $\Theta$ con la perpendicular es uniforme entre $-\frac{\pi}{2}$ y $\frac{\pi}{2}$, el punto es $X = \tan\Theta$. Con el teorema del cambio de variable de [Elegir una cuerda al azar](../Elegir_una_Cuerda_al_Azar/index.html) se obtiene su densidad.
+
+!!!def:#cauchy Distribución de Cauchy
+   Es la de densidad $f(x) = \dfrac{1}{\pi(1 + x^2)}$.
+
+:::pieza funcion f="1/(pi*(1 + x^2))" g="exp(-x^2/2)/sqrt(2*pi)" x=-6..6 y=0..0.42
+
+En azul, la de Cauchy; en rojo, una campana, que conoceremos en el capítulo siguiente. Se parecen. La diferencia está en los lados: la campana se hunde enseguida, y la de Cauchy baja tan despacio que $\int_0^{\infty} \frac{x}{\pi(1 + x^2)}\,dx = \infty$. Es simétrica, y aun así **no tiene esperanza**: el centro existe, y la media no.
+
+!!!proposicion:#un-solo-valor Un solo valor lo estropea todo
+   Sean $X_1, \ldots, X_n$ independientes con distribución de Cauchy. La probabilidad de que alguno de ellos, **él solo**, mueva la media de los $n$ en una unidad o más tiende a $1 - e^{-2/\pi} \approx 0.47$.
+
+!!!demo: Demostración
+   El valor $X_i$ aporta $\frac{X_i}{n}$ a la media, así que buscamos la probabilidad de que algún $|X_i|$ sea al menos $n$. Como $|\tan\Theta| \ge n$ ocurre cuando $|\Theta|$ está a menos de $\arctan\frac{1}{n}$ de $\frac{\pi}{2}$, su probabilidad es $q_n = \frac{2}{\pi}\arctan\frac{1}{n}$, y $n\,q_n \to \frac{2}{\pi}$. Contando lo contrario, la probabilidad de que alguno lo haga es $1 - (1 - q_n)^n \to 1 - e^{-2/\pi}$.
+
+Esa probabilidad **no baja** al aumentar $n$. Cuantas más repeticiones, mayor es el valor más extremo, y justo en la medida necesaria para compensar la división. La dilución no funciona, porque de vez en cuando llega un valor del tamaño de todos los demás juntos. Se puede demostrar algo aún más llamativo: la media de $n$ valores de Cauchy tiene **la misma distribución** que uno solo ^[La demostración natural usa las funciones características, que no aparecen en este libro.].
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la probabilidad de estar lejos
+   Con un dado: la proporción de medias de $n$ tiradas que se apartan de $3.5$ al menos $0.25$, junto a la cota.
+
+   ~~~~ Julia live
+   Random.seed!(6)
+   varianza_del_dado = 35 / 12
+   println("tiradas   simulada     cota")
+   for n in (10, 50, 100, 200, 500, 1000)
+       medias_n = repetir(() -> mean(rand(1:6, n)), 20_000)
+       lejos = mean(abs.(medias_n .- 3.5) .>= 0.25)
+       @printf("%7d %10.4f %8.4f\n",
+               n, lejos, min(1, varianza_del_dado / (n * 0.25^2)))
+   end
+   ~~~~
+
+La cota es cierta y muy generosa: la verdad baja muchísimo más deprisa. Para demostrar que las medias se asientan bastaba con ella. Para saber **cuántas repeticiones** hacen falta de verdad convendrá afinar, y es lo que haremos en los dos capítulos siguientes.
+
+### Romper una hipótesis: el faro
+
+!!!code: Pruébalo: una media que no se asienta nunca
+   Las medias acumuladas de seis series de un dado y de seis series del faro.
+
+   ~~~~ Julia live
+   Random.seed!(8)
+   cada = 20:20:20_000                       # para no dibujar todo
+   dados = caminos(() -> rand(1:6) - 3.5, 20_000, 6)[cada, :]
+   faros = caminos(cauchy, 20_000, 6)[cada, :]
+
+   izquierda = plot(cada, dados; title = "el dado (menos 3.5)")
+   derecha = plot(cada, faros; title = "el faro")
+   plot(izquierda, derecha; legend = false, size = (720, 280),
+        ylims = (-4, 4), xticks = [0, 10_000, 20_000],
+        xlabel = "repeticiones")
+   ~~~~
+
+Las series del faro parecen calmarse, y entonces dan un salto. Es peligroso, porque una sola serie, mirada en un rato tranquilo, engaña. No hay ningún error en el programa. Falla la primera línea de la demostración, la que usaba la varianza: aquí no existe, ni tampoco $\mu$.
+
+Hay otra hipótesis que ya vimos romperse. Si las repeticiones **no son independientes**, sino que se copian, la varianza de la media tampoco tiende a cero. Mil encuestas a la misma persona son una encuesta.
+
+## Resultados
+
+En todas las filas, las repeticiones son independientes y con la misma distribución.
+
+| | Se cumple si… | Qué dice |
+|---|---|---|
+| Ley débil | hay varianza finita (basta la media) | con $n$ grande, estar lejos es improbable |
+| Ley fuerte | hay media finita | cada serie, con probabilidad $1$, acaba en $\mu$ |
+| Cota del error | hay varianza finita | $P(\text{error} \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2}$ |
+| Frecuencias | siempre | la proporción tiende a la probabilidad |
+| Cauchy | no hay media | la media de $n$ no mejora la de uno |
+
+## De vuelta al casino
+
+El casino gana, de media, $\frac{1}{37}$ de euro por cada euro apostado, y la desviación típica de una apuesta es, prácticamente, un euro. Tras $n$ apuestas ha ganado unos $\frac{n}{37}$ euros, más o menos $\sqrt{n}$. Con $100$ son $2.7 \pm 10$: manda el azar. Con un millón, $27\,000 \pm 1000$: el azar es un detalle.
+
+No hay contradicción entre las noches de suerte y el presupuesto anual. **Son la misma ruleta vista con distinto $n$.** Quien juega diez veces ve azar; el casino, que juega todas las partidas, ve una ley. Por eso no necesita hacer trampas, y por eso limita la apuesta máxima: una sola apuesta enorme sería como el faro, un valor capaz de mover la media él solo.
+
+Y nosotros ya sabemos por qué nos fiamos de una simulación. Las condiciones son tres: que las repeticiones sean independientes, que lo que se promedia tenga media, y que haya bastantes. Lo que no sabemos es cuántas son bastantes. La cota de Chebyshev es demasiado prudente. Los histogramas llevan varios capítulos enseñándonos una forma que se repite, y es la que falta por explicar: [La campana aparece sola](../La_Campana_Aparece_Sola/index.html).
+
+## Más allá del casino
+
+### Dibujar cualquier curva tirando monedas
+
+La ley de los grandes números tiene una aplicación inesperada, en un problema que no habla de azar. ¿Se puede aproximar cualquier función continua por un **polinomio**, tanto como se quiera?
+
+Sea $f$ continua en $[0, 1]$. Para un $x$ fijo, tiramos $n$ veces una moneda que sale cara con probabilidad $x$. La proporción de caras, $\frac{K}{n}$, estará cerca de $x$, y como $f$ es continua, $f\left(\frac{K}{n}\right)$ estará cerca de $f(x)$. Tomamos la media:
+
+$$B_n(x) = E\left[f\left(\tfrac{K}{n}\right)\right] = \sum_{k=0}^{n} f\left(\tfrac{k}{n}\right) \binom{n}{k} x^k (1 - x)^{n-k}$$
+
+Y eso, como función de $x$, **es un polinomio**. El mismo $n$ sirve para todos los $x$ a la vez, porque la varianza de $\frac{K}{n}$, que es $\frac{x(1-x)}{n}$, nunca pasa de $\frac{1}{4n}$, y porque una función continua en $[0, 1]$ lo es uniformemente. Serguéi Bernstein convirtió así, en 1912, la ley de los grandes números en una demostración del teorema de Weierstrass.
+
+!!!code: Pruébalo: los polinomios de Bernstein
+   Una función con picos, y sus aproximaciones de grados cada vez mayores.
+
+   ~~~~ Julia live
+   picos(x) = x < 0.3 ? x : (x < 0.6 ? 0.6 - x : 1.5 * (x - 0.6))
+
+   function bernstein(f, n, x)
+       total = big(0.0)
+       for k in 0:n
+           total += f(k / n) * binomial(big(n), k) *
+                    big(x)^k * (1 - big(x))^(n - k)
+       end
+       return Float64(total)
+   end
+
+   figura = plot(picos, 0, 1; linewidth = 3, color = :black,
+                 label = "la función", legend = :topleft)
+   for n in (5, 30, 300)
+       plot!(figura, 0:0.01:1, x -> bernstein(picos, n, x);
+             label = "grado $n")
+   end
+   figura
+   ~~~~
+
+### Lo que se puede medir promediando
+
+- **Termómetros y sondeos.** Repetir una medida y hacer la media es usar la ley débil. Solo reduce el error que **varía** de una medida a otra; un termómetro que siempre marca un grado de más seguirá marcándolo.
+- **Áreas e integrales.** La proporción de puntos al azar que caen en una figura tiende a la fracción de área que ocupa. Es la aguja de Buffon, y será el capítulo [Calcular tirando dados](../Calcular_Tirando_Dados/index.html).
+- **Riesgos extremos.** Las pérdidas por catástrofes o los tamaños de las ciudades se parecen más al faro que al dado: unos pocos casos pesan como todos los demás. Ahí la media de lo observado hasta hoy dice muy poco de mañana.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Descartar la compensación, que es una de las ideas falsas más resistentes sobre el azar. Y encontrar un azar en el que la receta de todo el libro no funciona.
+
+!!!note: Lo que dio la teoría
+   - **Permiso para simular.** Lo que hacíamos por confianza es ahora un teorema.
+   - **El significado de «se asienta».** Hay dos, y no dicen lo mismo: uno habla de un momento, y el otro, de todo el futuro.
+   - **Las condiciones.** Independencia y media. Sin ellas, repetir no ayuda.
+   - **Un puente.** Una ley sobre monedas demuestra un teorema sobre polinomios.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **el azar no se compensa, se diluye**. La moneda <span class="sin-glosario">no tiene memoria</span>, y no le hace falta.
+
+## Ejercicios
+
+!!!ejercicio:#ej-cuantas ¿Cuántas repeticiones?
+   Escribe una función que dé el número de repeticiones con el que la ley débil **garantiza** que la media se aparta de $\mu$ al menos `margen` con probabilidad no mayor que `riesgo`.
+
+   ~~~~ Julia live ejercicio
+   function repeticiones(desviacion, margen, riesgo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   repeticiones(1, 0.5, 0.25) == 16
+   repeticiones(1, 0.25, 0.25) == 64            # la mitad de margen, cuatro veces más
+   repeticiones(3, 0.5, 0.25) == 144
+   ~~~~
+
+   ~~~~ Julia solucion
+   repeticiones(desviacion, margen, riesgo) =
+       ceil(Int, desviacion^2 / (margen^2 * riesgo))
+   ~~~~
+
+!!!ejercicio:#ej-mediana Lo que sí se asienta en el faro
+   La media del faro no sirve. Prueba con la **mediana**, el valor que deja la mitad de los datos a cada lado. Escribe una función que haga `n` observaciones de un faro situado frente al punto `sitio` de la costa, y estime el sitio.
+
+   ~~~~ Julia live ejercicio
+   function localizar_faro(sitio, n)
+       observaciones = sitio .+ repetir(cauchy, n)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(localizar_faro(5, 100_000) - 5) < 0.05
+   abs(localizar_faro(-20, 100_000) + 20) < 0.05
+   std(repetir(() -> localizar_faro(0, 1001), 500)) < 0.1     # se asienta
+   ~~~~
+
+   ~~~~ Julia solucion
+   function localizar_faro(sitio, n)
+       observaciones = sitio .+ repetir(cauchy, n)
+       return median(observaciones)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-racha Ya toca
+   Escribe un experimento que tire una moneda hasta que salgan `racha` caras **seguidas**, y devuelva si la tirada siguiente es cruz.
+
+   ~~~~ Julia live ejercicio
+   function cruz_tras_racha(racha)
+       return true   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(repetir(() -> cruz_tras_racha(1), 50_000)) - 0.5) < 0.02
+   abs(mean(repetir(() -> cruz_tras_racha(5), 50_000)) - 0.5) < 0.02     # tampoco toca
+   ~~~~
+
+   ~~~~ Julia solucion
+   function cruz_tras_racha(racha)
+       seguidas = 0
+       while seguidas < racha
+           seguidas = rand(Bool) ? seguidas + 1 : 0
+       end
+       return rand(Bool)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-petersburgo La apuesta de San Petersburgo
+   Se tira una moneda hasta que sale cara. Si sale en la tirada $k$, ganas $2^k$ euros. Calcula la esperanza de lo que ganas. ¿Cuánto pagarías por jugar? Simula la ganancia media de muchas partidas, y describe cómo se comporta: ¿se parece más al dado o al faro?
+
+!!!ejercicio:#ej-debil-fuerte Débil, pero no fuerte
+   Sea $X_n$ independiente de las demás, con valor $1$ con probabilidad $\frac{1}{n}$ y $0$ si no. Comprueba que $X_n$ converge en probabilidad a $0$. Demuestra después que, con probabilidad $1$, vale $1$ **infinitas veces**. (Pista: calcula la probabilidad de que no haya ningún $1$ entre los lugares $m$ y $M$. Es un producto que se simplifica solo.)
+
+!!!ejercicio:#ej-histograma Los histogramas también
+   Explica con la [[#frecuencias]] por qué un histograma con muchas repeticiones se parece a la densidad. ¿Qué hay que hacer con la anchura de las barras para que el parecido sea cada vez mejor? ¿Y si se hacen demasiado finas demasiado pronto?
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997,williams1991"></div>

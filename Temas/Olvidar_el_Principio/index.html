@@ -1,0 +1,371 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Olvidar el principio
+
+En [La ruina del jugador](../La_Ruina_del_Jugador/index.html) el futuro dependía solo del presente, y la partida terminaba. Ahora no termina: se va de un sitio a otro, sin fin y sin recordar. ¿Qué se puede decir de algo así dentro de mucho tiempo? Algo sorprendente: que **da igual dónde empezó**. Con esa idea se ordenó la web, se sabe cuánto hay que barajar una baraja, y se resolverá el último problema de este libro.
+
+## El problema
+
+!!!note: ¿Qué página es la más importante?
+   Una web tiene seis páginas, con enlaces de unas a otras. Quieres ordenarlas **por importancia**, sin leerlas, mirando solo los enlaces. ¿Cuál va primero?
+
+La primera idea es contar cuántos enlaces **recibe** cada una. Pero no es lo mismo que te enlace una página que todo el mundo visita que una que no conoce nadie. La importancia de una página depende de la importancia de las que la enlazan, que a su vez depende de la de otras… Es una definición circular.
+
+En 1998, dos estudiantes de doctorado propusieron una salida [@brin1998]. Su buscador se llamó Google.
+
+## La idea
+
+Imagina a alguien que navega sin criterio: en cada página pulsa **un enlace al azar**, y luego otro, y otro. Las páginas importantes serán aquellas **por las que pasa más a menudo**.
+
+En la figura, cada página tiene el tamaño de la probabilidad de estar en ella. Las barras comparan a dos personas, que empezaron en páginas distintas. Mueve los pasos.
+
+:::pieza olvido
+
+Al principio, las dos están en sitios distintos, y se nota. Tras diez pasos, los repartos se parecen. Tras veinticinco, son casi iguales. **El comienzo se ha olvidado.** Y lo que queda es una propiedad de la web, y no de quien la recorre: la importancia que buscábamos.
+
+!!!observacion: La idea
+   Imagina a las dos personas navegando a la vez. Tarde o temprano **coincidirán** en una página. Desde ese momento, ninguna de las dos se distingue de la otra: quien mire a partir de ahí no puede saber quién venía de dónde. Si coincidir es seguro, olvidar también.
+
+## Experimentar
+
+Primero, contemos visitas. Dos paseos larguísimos, con comienzos distintos.
+
+!!!code: Pruébalo: cien mil clics
+   `P[x, y]` es la probabilidad de pasar de la página `x` a la `y`. La función `visitas` da los pasos y cuenta.
+
+   ~~~~ Julia live
+   include("Cadenas.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1998)
+   P = matriz_de_enlaces(ENLACES)
+   desde_portada = visitas(P, 1, 100_000) ./ 100_000
+   desde_fotos = visitas(P, 5, 100_000) ./ 100_000
+
+   println("página      desde Portada   desde Fotos   recibe")
+   for (i, nombre) in enumerate(PAGINAS)
+       @printf("%-10s %10.3f %14.3f %9d\n", nombre, desde_portada[i],
+               desde_fotos[i], count(i in e for e in ENLACES))
+   end
+   ~~~~
+
+Las dos columnas coinciden. Fíjate en el Blog y la Ayuda, que reciben los mismos enlaces, dos, y no tienen la misma importancia. Y en las Fotos, la Tienda y el Contacto, que reciben uno solo cada una: el Contacto vale menos que las otras dos. Las Fotos empatan con la Tienda, aunque a esta la enlaza la Portada y a aquellas el Blog, que es menos visitado pero tiene menos puertas de salida.
+
+Ahora, la idea de los encuentros. Dos personas salen de páginas distintas, y cada una va por su lado.
+
+!!!code: Pruébalo: ¿cuánto tardan en coincidir?
+   Los pasos hasta el encuentro de quien sale de la Portada y quien sale de las Fotos.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   encuentros = repetir(() -> pasos_hasta_encontrarse(P, 1, 5), 50_000)
+   println("media: ", mean(encuentros), "   máximo: ", maximum(encuentros))
+
+   histogram(encuentros; bins = -0.5:1:40.5, normalize = :probability,
+             legend = false, linecolor = :white,
+             xlabel = "pasos hasta coincidir")
+   ~~~~
+
+No hay ni una pareja que no se encuentre, y las esperas largas son cada vez más raras. ¿Ocurrirá en cualquier web? ¿Y cómo se calcula el reparto final, sin pasear?
+
+## La teoría
+
+### Cadenas de Márkov
+
+!!!def:#cadena Cadena de Márkov
+   Una sucesión de variables $X_0, X_1, X_2, \ldots$ con valores en un conjunto finito de **estados** es una **cadena de Márkov** de matriz $P$ si, para todos los estados,
+
+   $$P(X_{n+1} = y \mid X_n = x, \ X_{n-1} = x_{n-1}, \ldots, X_0 = x_0) = P(x, y)$$
+
+   Las filas de $P$ no tienen números negativos, y suman $1$.
+
+El lado izquierdo conoce toda la historia. El derecho solo usa $x$, el presente. Un sistema con memoria se puede convertir en uno sin ella **ampliando el estado**, como hicimos con la moneda de las rachas.
+
+Si las probabilidades de estar en cada estado son ahora $\pi_n(x)$, un paso después son
+
+$$\pi_{n+1}(y) = \sum_x \pi_n(x)\, P(x, y)$$
+
+por la fórmula de la probabilidad total. Es el producto de un vector fila por la matriz: $\pi_{n+1} = \pi_n P$. Y tras $n$ pasos, $\pi_n = \pi_0 P^n$. **Las potencias de la matriz contienen todo el futuro.**
+
+### El reparto que no cambia
+
+Si el reparto se asienta, será en uno que ya no se mueva.
+
+!!!def:#estacionaria Distribución estacionaria
+   Un reparto $\pi$ es **estacionario** si $\pi P = \pi$, es decir, si para todo estado $y$
+
+   $$\pi(y) = \sum_x \pi(x)\, P(x, y)$$
+
+Léelo con la web en la cabeza: la importancia de una página es la suma de las importancias de las que la enlazan, **cada una dividida entre sus enlaces**. Es la definición circular del principio. Ya no es un círculo vicioso, sino un sistema de ecuaciones.
+
+Piensa en mil personas navegando a la vez. Estacionario no quiere decir que nadie se mueva. Quiere decir que de cada página **salen tantas como entran**.
+
+### Olvidar
+
+!!!def:#regular Cadena regular
+   Una cadena es **regular** si existe un número de pasos $m$ con el que se puede ir de cualquier estado a cualquier otro: $P^m(x, y) > 0$ para todo $x$ e $y$.
+
+Es un poco más que poder llegar de todas partes a todas partes: hay que poder hacerlo **en los mismos pasos** ^[Equivale a pedir dos cosas: que se pueda ir de cada estado a cualquier otro (*irreducible*) y que las longitudes de los caminos de ida y vuelta no tengan un divisor común mayor que $1$ (*aperiódica*).].
+
+!!!teorema:#convergencia Las cadenas regulares olvidan
+   Si una cadena de matriz $P$ es regular, tiene **una única** distribución estacionaria $\pi$, y para cualquier comienzo $x$ y todo estado $y$
+
+   $$P^n(x, y) \to \pi(y)$$
+
+   La diferencia baja exponencialmente con $n$.
+
+La demostración se llama **por acoplamiento**, y es la idea del principio sin quitarle ni ponerle nada: poner a pasear a dos a la vez, y hacer que sigan juntos en cuanto coincidan.
+
+!!!demo: Demostración
+   **Dos paseantes.** Salen de $x$ y de $x'$, y van por su cuenta hasta coincidir. Desde entonces, dan los mismos pasos. Cada uno, mirado por separado, sigue siendo una cadena de matriz $P$: al otro le da igual con qué azar se mueve.
+
+   **Coinciden.** Sea $\delta > 0$ el menor número de $P^m$. Estén donde estén, tras $m$ pasos hay una probabilidad, al menos $\delta^2$ para cada estado, de que los dos estén en él. Así que en cada tanda de $m$ pasos coinciden con probabilidad al menos $\delta^2$, y la de no haberlo hecho tras $k$ tandas es, como mucho, $(1 - \delta^2)^k$.
+
+   **Olvidan.** Si ya han coincidido, están en el mismo estado. Por tanto,
+
+   $$|P^n(x, y) - P^n(x', y)| \le P(\text{no han coincidido tras } n \text{ pasos}) \to 0$$
+
+   **El límite existe.** Tras un primer paso desde $x$, quedan $n$ desde algún $z$: $P^{n+k}(x, y) = \sum_z P^k(x, z)\,P^n(z, y)$ es una media de números que difieren muy poco de $P^n(x, y)$. La sucesión $P^n(x, y)$ es, pues, de Cauchy, y tiene un límite $\pi(y)$, el mismo para todo $x$. Pasando al límite en $P^{n+1} = P^n P$ se obtiene $\pi = \pi P$. Y si $\rho$ es otro reparto estacionario, $\rho(y) = \sum_x \rho(x) P^n(x, y) \to \pi(y)$: es el mismo.
+
+### Cuánto se tarda en volver
+
+La importancia tiene otra lectura, más cotidiana.
+
+!!!proposicion:#vuelta Tiempo medio de vuelta
+   En una cadena regular, el número medio de pasos que se tarda en volver a un estado $x$ es $\dfrac{1}{\pi(x)}$, y la proporción de tiempo que se pasa en él tiende a $\pi(x)$.
+
+!!!demo: Demostración
+   Cada vez que se pisa $x$, todo vuelve a empezar: los tiempos entre visitas son independientes y tienen la misma distribución. Sea $\tau$ su media, que es finita porque la probabilidad de no haber vuelto baja exponencialmente. Por la ley de los grandes números, $k$ visitas ocupan unos $k\tau$ pasos, así que la proporción de tiempo en $x$ tiende a $\frac{1}{\tau}$. Y la media de esa proporción es la media de $P^1(x, x), P^2(x, x), \ldots$, que tiende a $\pi(x)$. Luego $\frac{1}{\tau} = \pi(x)$.
+
+!!!observacion: También con relojes
+   Para la vuelta basta con que se pueda ir de cualquier estado a cualquier otro, aunque la cadena no sea regular. Imagina que antes de cada paso se tira una moneda, y con cruz no se mueve nadie. La cadena perezosa sí es regular, y tiene el mismo reparto estacionario. Y el tiempo medio de vuelta no cambia: si el primer paso no se da, ya se ha vuelto; si se da, los $\tau - 1$ que faltan cuestan el doble, y $\frac{1}{2} \cdot 1 + \frac{1}{2}\,\left(1 + 2(\tau - 1)\right) = \tau$.
+
+Es la ley de los grandes números para un azar con memoria. Las visitas no son independientes, y sin embargo las proporciones se asientan, porque la cadena **olvida**.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: cuatro caminos al mismo número
+   La importancia de cada página: contando visitas, elevando la matriz, resolviendo las ecuaciones y midiendo cuánto se tarda en volver.
+
+   ~~~~ Julia live
+   using LinearAlgebra
+   Random.seed!(4)
+
+   # π·P = π, con la condición de que sumen 1
+   ecuaciones = [(P' - I)[1:5, :]; ones(1, 6)]
+   resuelta = ecuaciones \ [zeros(5); 1]
+
+   function vuelta(P, x)
+       lugar, pasos = un_paso(P, x), 1
+       while lugar != x
+           lugar, pasos = un_paso(P, lugar), pasos + 1
+       end
+       return pasos
+   end
+   tiempos = [mean(repetir(() -> vuelta(P, x), 20_000)) for x in 1:6]
+
+   println("página      visitas    P^40   ecuaciones   1/vuelta")
+   for (i, nombre) in enumerate(PAGINAS)
+       @printf("%-10s %7.3f %8.3f %10.3f %11.3f\n", nombre,
+               desde_portada[i], (P^40)[1, i], resuelta[i],
+               1 / tiempos[i])
+   end
+   ~~~~
+
+!!!code: Pruébalo: la velocidad del olvido
+   La distancia entre los repartos de quien salió de la Portada y quien salió de las Fotos, y la probabilidad de que no hayan coincidido, que según la demostración está siempre por encima.
+
+   ~~~~ Julia live
+   pasos = 0:30
+   distancia = [sum(abs, (P^n)[1, :] - (P^n)[5, :]) / 2 for n in pasos]
+   separados = [mean(encuentros .> n) for n in pasos]
+
+   plot(pasos, distancia; yscale = :log10, marker = :circle,
+        label = "distancia entre los repartos", ylims = (1e-5, 2),
+        xlabel = "pasos", legend = :bottomleft)
+   plot!(pasos, max.(separados, 1e-5); marker = :diamond,
+         label = "aún no han coincidido")
+   ~~~~
+
+En una escala logarítmica, las dos bajan en línea recta: exponencialmente.
+
+### Romper una hipótesis: trampas y relojes
+
+El teorema pide que la cadena sea regular. Hay dos maneras de que no lo sea.
+
+!!!code: Pruébalo: dos webs que no olvidan
+   En la primera, las Fotos y el Blog solo se enlazan entre sí. En la segunda, de cuatro páginas, se va siempre de las pares a las impares, y al revés.
+
+   ~~~~ Julia live
+   con_trampa = matriz_de_enlaces([[2, 3, 4], [5], [1, 4],
+                                   [1, 6], [2], [1]])
+   reloj = matriz_de_enlaces([[2, 4], [1, 3], [2, 4], [1, 3]])
+
+   println("con trampa, tras 200 pasos desde la Portada:")
+   println(round.((con_trampa^200)[1, :]; digits = 3))
+   println("el reloj, tras 200 y tras 201 pasos desde la 1:")
+   println(round.((reloj^200)[1, :]; digits = 3))
+   println(round.((reloj^201)[1, :]; digits = 3))
+   ~~~~
+
+En la primera, quien entra en el grupo no sale, y todas las visitas acaban allí. Desde el Blog no se puede ir a la Portada: no hay ningún $m$ que valga. En la segunda se puede ir de cualquier página a cualquier otra, y tampoco se olvida: tras un número par de pasos, siempre se está en la mitad de la que se salió. Dos personas que salgan de mitades distintas **no coincidirán jamás**, y ese es exactamente el paso de la demostración que se cae.
+
+La web de verdad está llena de trampas: páginas sin enlaces, grupos cerrados. El arreglo de Brin y Page es de una sencillez admirable. En cada paso, con probabilidad $0.15$, quien navega **se aburre** y salta a una página cualquiera (si la página no tiene enlaces, salta siempre). Con eso se puede ir de todas partes a todas partes en un paso, y la cadena es regular, siempre.
+
+!!!code: Pruébalo: aburrirse a tiempo
+   La web con trampa, con y sin saltos. Se empieza en una página cualquiera y se dan $2000$ pasos. Sin saltos, el resultado no es un equilibrio: el Blog y las Fotos se intercambian los valores en cada paso, y dependen del comienzo.
+
+   ~~~~ Julia live
+   con_saltos = 0.85 * con_trampa .+ 0.15 / 6
+   sin_saltos = estacionaria(con_trampa)
+   println("página      sin saltos   con saltos")
+   for (nombre, a, b) in zip(PAGINAS, sin_saltos,
+                             estacionaria(con_saltos))
+       @printf("%-10s %8.3f %12.3f\n", nombre, a, b)
+   end
+   ~~~~
+
+El reparto con saltos es el **PageRank**.
+
+## Resultados
+
+| | En general | En la web del ejemplo |
+|---|---|---|
+| Reparto tras $n$ pasos | $\pi_0 P^n$ | tras $20$, la diferencia es de un $1\,\%$ |
+| Reparto a la larga | $\pi = \pi P$, único si la cadena es regular | Portada, $0.324$; Blog, $0.216$; Ayuda, $0.162$ |
+| Proporción de tiempo en $x$ | $\pi(x)$ | |
+| Tiempo medio de vuelta | $\frac{1}{\pi(x)}$ | a la Portada, $3.1$ pasos |
+| Si no es regular | puede depender del comienzo, o no asentarse | se arregla con saltos |
+
+## De vuelta a la web
+
+La página más importante es la Portada, y no porque la enlacen más, sino porque es **donde se acaba pasando más tiempo**. Las seis ecuaciones de la definición circular tienen una solución, y solo una. Para encontrarla no hace falta ni resolverlas: basta con soltar a alguien a navegar y contar, o con multiplicar por $P$ unas cuantas veces, empezando por cualquier parte.
+
+Eso último es lo que lo hace posible con miles de millones de páginas. Resolver directamente un sistema de ese tamaño no es viable, pero sí multiplicar, unas decenas de veces, por una matriz que casi toda es ceros. El teorema garantiza que se llega, y dice que deprisa.
+
+Buscar en la web de hoy usa muchas otras señales. La idea que lo empezó todo fue definir la importancia como **un equilibrio**, y no como un recuento.
+
+## Más allá de la web
+
+### ¿Cuánto hay que barajar?
+
+Una baraja es una cadena de Márkov. Cada estado es una ordenación, y hay $52! \approx 8 \cdot 10^{67}$. Barajar es dar pasos hasta **olvidar** el orden inicial. ¿Cuántos?
+
+Tomemos la forma más torpe de barajar: coger la carta de arriba y meterla en un lugar cualquiera. Fijémonos en la carta que estaba **abajo del todo**. Va subiendo, muy despacio, cada vez que otra se mete por debajo. Y las que hay por debajo de ella están en un orden completamente al azar, porque cada una se metió en un sitio cualquiera. Cuando esa carta llega arriba y se mete ella también, **toda la baraja** está al azar.
+
+¿Cuánto tarda? Para que la primera carta se meta debajo hay una posición de $52$; para la segunda, dos; luego tres… Es una suma de esperas, $\frac{52}{1} + \frac{52}{2} + \cdots + \frac{52}{51} + 1$. **¡Es el álbum de cromos!** Salen unas $236$ veces.
+
+!!!code: Pruébalo: la última carta llega arriba
+   Los pasos hasta que la carta de abajo llega arriba y se vuelve a meter.
+
+   ~~~~ Julia live
+   Random.seed!(52)
+   function pasos_barajando(cartas)
+       lugar, pasos = cartas, 0              # el lugar de la de abajo
+       while lugar > 1
+           metida_en = rand(1:cartas)
+           metida_en >= lugar && (lugar -= 1)
+           pasos += 1
+       end
+       return pasos + 1
+   end
+   println("simulado:  ", mean(repetir(() -> pasos_barajando(52), 20_000)))
+   println("calculado: ", 52 * sum(1 / k for k in 1:51) + 1)
+   ~~~~
+
+La forma habitual, partir en dos mazos e intercalarlos, es muchísimo mejor: Dave Bayer y Persi Diaconis demostraron que bastan unas **siete** veces [@bayer1992].
+
+### El tiempo, el lenguaje y las cadenas a medida
+
+- **El tiempo.** Si tras un día de sol llueve con probabilidad $a$, y tras uno de lluvia sale el sol con probabilidad $b$, a la larga llueve una proporción $\frac{a}{a + b}$ de los días, empiece como empiece el año.
+- **El lenguaje.** Tras una «q» viene casi siempre una «u». Mirar cada letra según la anterior es una cadena de Márkov. El propio Márkov lo hizo con el texto de *Eugenio Oneguin*, distinguiendo solo vocales y consonantes. Lo usaremos en [Descifrar un mensaje al azar](../Descifrar_un_Mensaje_al_Azar/index.html).
+- **Diseñar cadenas.** Hasta aquí, nos han dado la cadena y hemos buscado su reparto. ¿Y si se hace al revés? Si queremos valores con un reparto complicado, se puede **inventar** una cadena que lo tenga como estacionario, y dejarla correr hasta que olvide. Es una de las ideas más fértiles del siglo pasado, y cierra este libro.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Que el comienzo da igual, visto antes que demostrado. Y la clave de la demostración, porque mirar a dos paseantes que se encuentran **es** la demostración.
+
+!!!note: Lo que dio la teoría
+   - **Sentido para una definición circular.** Un equilibrio existe y es único.
+   - **Un argumento sin cálculos.** El acoplamiento demuestra algo sobre matrices sin tocar una matriz.
+   - **Las condiciones.** Ni trampas ni relojes. Y cómo arreglar una cadena que las tenga.
+   - **Una velocidad.** El olvido es exponencial, y se puede medir.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si dos historias distintas acaban siempre coincidiendo, el pasado deja de importar**. Lo que queda, a la larga, es una propiedad del sistema.
+
+## Ejercicios
+
+!!!ejercicio:#ej-tiempo Sol y lluvia
+   Tras un día de sol llueve con probabilidad `a`; tras uno de lluvia sale el sol con probabilidad `b`. Escribe una función que dé la proporción de días de lluvia a la larga.
+
+   ~~~~ Julia live ejercicio
+   function dias_de_lluvia(a, b)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   dias_de_lluvia(0.5, 0.5) ≈ 0.5
+   dias_de_lluvia(0.1, 0.4) ≈ 0.2
+   dias_de_lluvia(0.3, 0.6) ≈ estacionaria([0.7 0.3; 0.6 0.4])[2]
+   ~~~~
+
+   ~~~~ Julia solucion
+   dias_de_lluvia(a, b) = a / (a + b)
+   ~~~~
+
+!!!ejercicio:#ej-caballo El caballo aburrido
+   En una red en la que las conexiones van **en los dos sentidos**, en la que se puede llegar de cualquier sitio a cualquier otro, y en la que se elige al azar un vecino, el reparto estacionario es proporcional al número de vecinos (compruébalo). Escribe una función que, dada la lista de cuántos vecinos tiene cada estado, dé el tiempo medio de vuelta al estado `i`.
+
+   ~~~~ Julia live ejercicio
+   function vuelta_media(vecinos, i)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   vuelta_media([2, 2, 2], 1) ≈ 3                 # un triángulo
+   vuelta_media([1, 2, 1], 2) ≈ 2                 # una calle de tres casas
+   vuelta_media([fill(2, 4); fill(3, 8); fill(4, 20); fill(6, 16); fill(8, 16)], 1) ≈ 168
+   ~~~~
+
+   ~~~~ Julia solucion
+   vuelta_media(vecinos, i) = sum(vecinos) / vecinos[i]
+   ~~~~
+
+   La última prueba es un caballo de ajedrez que sale de una esquina y mueve al azar: tarda en volver, de media, $168$ jugadas.
+
+!!!ejercicio:#ej-pagerank Los saltos
+   Escribe una función que tome la matriz de una cadena y la probabilidad de aburrirse, y devuelva la matriz con saltos a un estado cualquiera.
+
+   ~~~~ Julia live ejercicio
+   function con_aburrimiento(P, aburrirse)
+       return P   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   con_aburrimiento([0.0 1.0; 1.0 0.0], 0.2) ≈ [0.1 0.9; 0.9 0.1]
+   con_aburrimiento(P, 0.0) ≈ P
+   all(sum(con_aburrimiento(P, 0.15); dims = 2) .≈ 1)          # las filas siguen sumando 1
+   con_aburrimiento(P, 1.0) ≈ fill(1 / 6, 6, 6)
+   ~~~~
+
+   ~~~~ Julia solucion
+   con_aburrimiento(P, aburrirse) = (1 - aburrirse) * P .+ aburrirse / size(P, 1)
+   ~~~~
+
+!!!ejercicio:#ej-columnas Cuando también suman las columnas
+   Si las columnas de $P$ también suman $1$, ¿cuál es la distribución estacionaria? Aplícalo a barajar metiendo la carta de arriba en cualquier sitio: ¿a qué reparto tiende la baraja?
+
+!!!ejercicio:#ej-ehrenfest Las pulgas de Ehrenfest
+   Dos perros comparten $N$ pulgas. En cada momento, una pulga cualquiera salta al otro perro. Simúlalo empezando con todas en el mismo. Encuentra el reparto estacionario y calcula cuánto tarda, de media, en volver a la situación inicial con $N = 100$. ¿Por qué parece que el tiempo solo va en un sentido?
+
+!!!ejercicio:#ej-patron Esperar una palabra
+   Se tira una moneda hasta que aparece CCC, o hasta que aparece CCX. ¿Tardan lo mismo, de media? Dibuja las dos cadenas, con estados que recuerden cuánto se lleva acertado, y calcula las dos esperas con el método del primer paso.
+
+## Referencias
+
+<div class="referencias" data-lecturas="levin2017,blitzstein2019,grinstead1997"></div>

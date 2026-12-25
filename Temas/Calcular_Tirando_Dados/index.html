@@ -1,0 +1,314 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Calcular tirando dados
+
+Hasta ahora el azar era el problema, y las cuentas lo resolvían. Vamos a darle la vuelta. Hay cantidades en las que no hay azar ninguno, como un volumen, y sin embargo la mejor manera de calcularlas es **tirar dados**. El método tiene nombre de casino, Montecarlo, y su secreto está en un teorema de este libro que ya conoces.
+
+## El problema
+
+!!!note: Una bola en dimensión diez
+   Un cuadrado de lado $2$ contiene un círculo de radio $1$, que ocupa el $78.5\,\%$. Un cubo de lado $2$ contiene una bola de radio $1$, que ocupa el $52.4\,\%$. ¿Qué parte ocupa la bola en **dimensión diez**?
+
+Un punto de dimensión diez es solo una lista de diez números. Está en la bola si la suma de sus cuadrados no pasa de $1$. No hay que imaginar nada raro: diez números pueden ser las diez medidas de un paciente, o el precio de una acción en diez días.
+
+La manera escolar de medir es poner una cuadrícula y contar. En un cuadrado, con $100$ marcas por lado, son $10\,000$ puntos. En dimensión diez son $100^{10} = 10^{20}$. Un ordenador que mirase mil millones por segundo tardaría más de tres mil años.
+
+## La idea
+
+En lugar de recorrerlos todos, **echemos unos cuantos al azar**. La proporción que caiga en la bola será, más o menos, la proporción que ocupa.
+
+:::pieza montecarlo
+
+Sube la dimensión. Los puntos de la bola van desapareciendo: en dimensión diez, casi todo el cubo son **esquinas**. A la derecha se ve por qué: con muchas coordenadas, la distancia al centro es casi siempre parecida, y mayor que $1$.
+
+!!!observacion: La idea
+   Un volumen es una **probabilidad**, y una integral es una **media**. Y para estimar una media no hay que preguntar a todos: ya vimos en [Preguntar a mil](../Preguntar_a_Mil/index.html) que lo que cuenta es el tamaño de la muestra, y no el del país. Un cubo de dimensión diez es un país enorme. Nada más.
+
+## Experimentar
+
+!!!code: Pruébalo: cuadrícula contra azar
+   Un millón de puntos, más o menos, en cada dimensión: repartidos en una cuadrícula, o echados al azar.
+
+   ~~~~ Julia live
+   include("MonteCarlo.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(10)
+   println(" d   puntos/eje   cuadrícula     azar     exacto")
+   for (d, k) in ((2, 1000), (3, 100), (5, 16), (6, 10), (10, 4))
+       rejilla = integral_rejilla(en_la_bola, d, k)
+       azar = integral_azar(en_la_bola, d, 1_000_000).valor
+       @printf("%2d %9d %14.4f %10.4f %9.4f\n",
+               d, k, rejilla, azar, volumen_bola(d))
+   end
+   ~~~~
+
+En dimensión $2$ gana la cuadrícula, con mucho. En dimensión $10$ da un disparate: con un millón de puntos, solo hay **cuatro por eje**. El azar se equivoca en un $5\,\%$: lo nota, pero sigue sirviendo.
+
+¿Cómo saber cuánto se equivoca, si no conociéramos la respuesta? Repitiendo.
+
+!!!code: Pruébalo: ¿cuánto se equivoca?
+   Se estima el volumen en dimensión diez muchas veces, con mil, diez mil y cien mil puntos.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   volumen = volumen_bola(10)
+   for n in (1000, 10_000, 100_000)
+       estimaciones = [integral_azar(en_la_bola, 10, n).valor for _ in 1:200]
+       @printf("%7d puntos:  media %.3f   desviación típica %.3f\n",
+               n, mean(estimaciones), std(estimaciones))
+   end
+   println("exacto: ", volumen)
+   ~~~~
+
+Con cien veces más puntos, diez veces menos error. Ya hemos visto antes esa raíz.
+
+## La teoría
+
+### Una integral es una media
+
+!!!teorema:#montecarlo El método de Montecarlo
+   Sea $f$ una función en una región $R$ de volumen finito $|R|$, con $\int |f|$ finita, y $X_1, \ldots, X_n$ puntos independientes y uniformes en ella. Sea
+
+   $$\hat I_n = \frac{|R|}{n} \sum_{k=1}^n f(X_k)$$
+
+   Entonces $E[\hat I_n] = \int f$. Si además $\sigma^2 = V(|R|\,f(X))$ es finita y no es $0$, el error típico es $\dfrac{\sigma}{\sqrt n}$, y $\dfrac{\hat I_n - \int f}{\sigma/\sqrt n}$ tiende a la campana.
+
+!!!demo: Demostración
+   La densidad de $X$ es $\frac{1}{|R|}$ en la región, así que $E[\,|R|\,f(X)] = \int |R|\,f(x)\, \frac{1}{|R|}\,dx = \int f$. Lo demás se dice de cualquier media de variables independientes: la varianza de la media es $\frac{\sigma^2}{n}$, y el teorema central del límite da la forma.
+
+Todo el método cabe en tres líneas, porque el trabajo estaba hecho: la ley de los grandes números de [Por qué funciona simular](../Por_que_Funciona_Simular/index.html) dice que llega, y [La campana aparece sola](../La_Campana_Aparece_Sola/index.html), a qué distancia está. Y $\sigma$ se estima con los mismos puntos. **El cálculo trae su propio margen de error.**
+
+Busca la dimensión en el teorema. **No está.** Es lo que hace útil al método.
+
+### Lo que le pasa a una cuadrícula
+
+Con $n$ puntos en dimensión $d$ hay $k = n^{1/d}$ por eje, y la separación entre ellos es $\frac{2}{n^{1/d}}$. Para reducirla a la mitad hacen falta $2^d$ veces más puntos: $4$ en el plano, $1024$ en dimensión diez. Se conoce como la **maldición de la dimensión**.
+
+Para una función suave, una cuadrícula comete un error del orden del cuadrado de la separación, $n^{-2/d}$. El azar, $n^{-1/2}$. Comparando los exponentes: en dimensión menor que $4$ gana la cuadrícula; en mayor, el azar. Hay reglas mejores que la cuadrícula simple y mueven la frontera, pero no la quitan.
+
+### El volumen exacto {avanzado}
+
+En este caso se puede saber la respuesta, y el camino es bonito: pasa por la campana.
+
+!!!proposicion:#volumen-bola El volumen de la bola
+   Si $V_d$ es el volumen de la bola de radio $1$ en dimensión $d$, entonces $V_1 = 2$, $V_2 = \pi$ y, para $d \ge 3$,
+
+   $$V_d = \frac{2\pi}{d}\, V_{d-2}$$
+
+!!!demo: Demostración
+   Calculemos $\int e^{-|x|^2} dx$ en todo el espacio, de dos maneras. Por coordenadas, es un producto de $d$ integrales iguales, y cada una vale $\sqrt\pi$: en total, $\pi^{d/2}$.
+
+   Por capas: la bola de radio $r$ tiene volumen $V_d\, r^d$, y la capa entre $r$ y $r + dr$, $d\,V_d\, r^{d-1} dr$. Así que $\pi^{d/2} = V_d \cdot G_d$, con $G_d = \int_0^\infty d\, r^{d-1} e^{-r^2} dr$. Integrando por partes, $G_d = \int_0^\infty 2\, r^{d+1} e^{-r^2} dr$, que es $\frac{2}{d+2} G_{d+2}$. Es decir, $G_{d} = \frac{d}{2}\, G_{d-2}$. Dividiendo, $V_d = \frac{\pi^{d/2}}{G_d} = \pi \cdot \frac{2}{d} \cdot \frac{\pi^{(d-2)/2}}{G_{d-2}} = \frac{2\pi}{d} V_{d-2}$.
+
+Cuando $d$ pasa de $2\pi$, el factor es menor que $1$ y el volumen **disminuye**. En dimensión diez es $\frac{\pi^5}{120} \approx 2.55$, en un cubo de $2^{10} = 1024$: el $0.249\,\%$.
+
+### Elegir mejor los puntos
+
+El error es $\frac{\sigma}{\sqrt n}$. Subir $n$ sale caro. Bajar $\sigma$ puede salir gratis. En la bola, casi todos los puntos se desperdician en las esquinas. ¿Y si se echan **más cerca del centro**, y se corrige después?
+
+!!!teorema:#importancia Muestreo por importancia
+   Sea $g$ una densidad, positiva donde $f$ no es cero, y sea $X$ con densidad $g$. Entonces
+
+   $$E\!\left[\frac{f(X)}{g(X)}\right] = \int f$$
+
+   Si $f \ge 0$ y $g$ es proporcional a $f$, el error es cero.
+
+!!!demo: Demostración
+   $\int \frac{f(x)}{g(x)}\, g(x)\, dx = \int f(x)\, dx$. Y si $g = \frac{f}{A}$, con $A = \int f$, el cociente vale siempre $A$: no varía.
+
+Cada punto lleva un **peso**, $\frac{1}{g}$. Donde se echan más puntos de la cuenta, cada uno vale menos. Lo segundo es un ideal: para tomar $g = \frac fA$ habría que conocer $A$, que es lo que se busca. Pero señala el camino: $g$ debe **parecerse** a $f$.
+
+## Verificar
+
+### Lo que el teorema predice
+
+En dimensión diez, usemos una campana en cada coordenada, con desviación típica $\frac{1}{\sqrt{10}}$. La distancia al centro queda entonces alrededor de $1$, justo donde está el borde.
+
+!!!code: Pruébalo: los mismos puntos, mucho menos error
+   Cien mil puntos uniformes, y cien mil con la campana y sus pesos.
+
+   ~~~~ Julia live
+   Random.seed!(1949)
+   s = 1 / sqrt(10)
+   densidad(x) = exp(-sum(abs2, x) / (2s^2)) / (2π * s^2)^5
+   function con_peso()
+       x = s * randn(10)
+       return en_la_bola(x) / densidad(x)
+   end
+   uniforme = integral_azar(en_la_bola, 10, 100_000)
+   importancia = con_error(repetir(con_peso, 100_000))
+   @printf("uniformes:    %.3f ± %.3f\n", uniforme.valor, uniforme.error)
+   @printf("importancia:  %.4f ± %.4f\n", importancia.valor,
+           importancia.error)
+   @printf("exacto:       %.4f\n", volumen)
+   println("puntos que se ahorran: por ",
+           round(Int, (uniforme.error / importancia.error)^2))
+   ~~~~
+
+Ese último número es el cuadrado del cociente de los errores: por cuánto habría que multiplicar los puntos uniformes para igualar a los otros. Pensar un poco vale por cientos de ordenadores.
+
+!!!code: Pruébalo: ¿dice la verdad el margen?
+   El margen de error de $1.96$ errores típicos debería acertar el $95\,\%$ de las veces. Se comprueba con dos mil cálculos, de mil puntos cada uno.
+
+   ~~~~ Julia live
+   Random.seed!(95)
+   function acierta(calculo, exacto)
+       (valor, error) = calculo()
+       return abs(valor - exacto) <= 1.96 * error
+   end
+   con_pesos() = con_error(repetir(con_peso, 1000))
+   println("aciertan: ", mean(repetir(() -> acierta(con_pesos, volumen), 2000)))
+   ~~~~
+
+### Romper una hipótesis: una varianza infinita
+
+El teorema da el error **si $\sigma$ es finita**. Calculemos algo que sabemos: $\int_0^1 x^{-0.9}\,dx = 10$. La función se dispara cerca de $0$. La integral existe. La del cuadrado, $\int_0^1 x^{-1.8} dx$, es infinita.
+
+!!!code: Pruébalo: un margen que miente
+   Mil cálculos con diez mil puntos cada uno, y cuántas veces acierta su margen de error.
+
+   ~~~~ Julia live
+   Random.seed!(9)
+   disparada() = con_error(repetir(() -> rand()^(-0.9), 10_000))
+   calculos = repetir(disparada, 1000)
+   println("aciertan: ", mean(abs(c.valor - 10) <= 1.96c.error
+                              for c in calculos))
+   println("la estimación central: ", median(c.valor for c in calculos))
+   histogram([c.valor for c in calculos]; bins = 0:0.5:40, legend = false,
+             linecolor = :white, xlabel = "estimación (lo exacto es 10)")
+   vline!([10]; linewidth = 3)
+   ~~~~
+
+Casi todos los cálculos se quedan cortos, y además **dicen que están seguros**. La razón es la de siempre: lo que falta está en puntos rarísimos, y enormes. Si no ha salido ninguno, no hay nada en los datos que lo delate. Solo avisa la teoría.
+
+Con el muestreo por importancia pasa lo mismo si $g$ es demasiado pequeña donde $f$ no lo es: los pesos se disparan. Una mala $g$ es mucho peor que ninguna.
+
+El remedio es cambiar los puntos. Con $x = u^{10}$, que es la transformada inversa de una densidad proporcional a $x^{-0.9}$, el cociente es constante, y sale $10$ con un solo punto.
+
+## Resultados
+
+| Método | Error con $n$ puntos | En dimensión $10$ |
+|---|---|---|
+| Cuadrícula (función suave) | del orden de $n^{-2/d}$ | para la mitad de error, $32$ veces más puntos |
+| Montecarlo | $\frac{\sigma}{\sqrt n}$ | $4$ veces más, como en cualquiera |
+| Por importancia | $\frac{\sigma_g}{\sqrt n}$, con $\sigma_g$ menor si $g$ se parece a $f$ | $4$ veces más, desde un error mucho menor |
+| Cualquiera, con $\sigma$ infinita | no hay margen que valga | |
+
+## De vuelta a la bola
+
+En dimensión diez, la bola ocupa **un cuarto del uno por ciento** del cubo. Con un millón de puntos al azar se ve en un momento, y con un error de milésimas, si se eligen con cabeza. Una cuadrícula con los mismos puntos falla por más de la mitad.
+
+Nicholas Metropolis y Stanislaw Ulam publicaron en 1949 el primer artículo con el nombre del método [@metropolis1949]. Venían de Los Álamos, donde los primeros ordenadores servían para seguir neutrones: cada uno choca, se desvía o desaparece al azar, y la pregunta es cuántos salen. Cada choque son varias coordenadas más. La dimensión de esa integral no es diez. Son centenares.
+
+## Más allá de la bola
+
+### Lo que casi nunca pasa
+
+¿Cuál es la probabilidad de que una normal pase de $5$? Es $2.87 \cdot 10^{-7}$: simulando a ciegas, harían falta decenas de millones de valores para ver unos pocos. Con importancia se simula **un mundo donde sí pasa**, una normal centrada en $5$, y se corrige con el peso.
+
+!!!code: Pruébalo: un suceso entre tres millones
+   Con solo diez mil valores. El peso es el cociente entre las densidades de las normales centradas en $0$ y en $5$.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   function mundo_raro()
+       x = 5 + randn()
+       return x > 5 ? exp(-5x + 12.5) : 0.0
+   end
+   raro = con_error(repetir(mundo_raro, 10_000))
+   @printf("%.3g ± %.1g     (exacto: 2.87e-07)\n", raro.valor, raro.error)
+   println("a ciegas, en diez mil: ", count(randn(10_000) .> 5))
+   ~~~~
+
+Así se estima la probabilidad de que falle un puente, de que quiebre un banco o de que se pierda un paquete en una red.
+
+### Luz, dinero y datos
+
+- **El cine.** El color de un punto de una película de animación es una integral sobre todos los caminos que puede seguir la luz hasta él, con todos sus rebotes. Se calcula echando caminos al azar. El granulado de una imagen a medio hacer es el error $\frac{\sigma}{\sqrt n}$, visto a simple vista.
+- **Las finanzas.** El precio de muchos contratos es una media sobre todas las historias posibles de un mercado, día a día.
+- **La estadística.** Lo que se sabe de algo después de ver los datos es una media, en tantas dimensiones como cosas se desconozcan. Con frecuencia, **no se sabe echar puntos** con la densidad que hace falta. Ese es el problema del capítulo siguiente, [Descifrar un mensaje al azar](../Descifrar_un_Mensaje_al_Azar/index.html).
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Aquí, **la respuesta**. No era un paso previo a la teoría, sino el método de cálculo.
+
+!!!note: Lo que dio la teoría
+   - **Un error que no depende de la dimensión.**
+   - **Un margen** para cada cálculo, sin conocer la solución.
+   - **Una forma de mejorar.** El muestreo por importancia divide el trabajo por cientos.
+   - **Un aviso** que los datos no dan: si la varianza es infinita, el margen miente.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **una integral es una media, y a una media le da igual el número de dimensiones**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-cuantos Cuántos puntos hacen falta
+   Se estima una proporción `p` contando aciertos. El error típico **relativo** es $\sqrt{\frac{1-p}{p\,n}}$. ¿Cuántos puntos hacen falta para que sea `r`? (Un número entero, redondeado hacia arriba.)
+
+   ~~~~ Julia live ejercicio
+   function puntos_necesarios(p, r)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   puntos_necesarios(0.5, 0.125) == 64
+   puntos_necesarios(volumen_bola(2) / 4, 0.01) == 2733
+   puntos_necesarios(volumen_bola(10) / 1024, 0.01) in 4_005_000:4_006_000
+   ~~~~
+
+   ~~~~ Julia solucion
+   puntos_necesarios(p, r) = ceil(Int, (1 - p) / (p * r^2))
+   ~~~~
+
+!!!ejercicio:#ej-integral Tu propio Montecarlo
+   Escribe una función que estime la integral de `f` entre `a` y `b` con `n` puntos al azar.
+
+   ~~~~ Julia live ejercicio
+   function integral(f, a, b, n)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   integral(x -> 3, 2, 6, 10) ≈ 12                          # una constante, sin error
+   abs(integral(sin, 0, π, 200_000) - 2) < 0.03
+   abs(integral(x -> x^2, -1, 2, 200_000) - 3) < 0.05
+   ~~~~
+
+   ~~~~ Julia solucion
+   integral(f, a, b, n) = (b - a) * sum(f(a + (b - a) * rand()) for _ in 1:n) / n
+   ~~~~
+
+!!!ejercicio:#ej-cascara Todo está en la cáscara
+   ¿Qué parte del volumen de una bola de radio $1$ y dimensión `d` está a distancia menor que `grosor` de la superficie? (La bola de radio $r$ tiene volumen $V_d\,r^d$.)
+
+   ~~~~ Julia live ejercicio
+   function en_la_cascara(d, grosor)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   en_la_cascara(1, 0.1) ≈ 0.1
+   en_la_cascara(2, 0.5) ≈ 0.75
+   en_la_cascara(100, 0.05) > 0.99
+   ~~~~
+
+   ~~~~ Julia solucion
+   en_la_cascara(d, grosor) = 1 - (1 - grosor)^d
+   ~~~~
+
+!!!ejercicio:#ej-antiteticas Puntos por parejas
+   Para integrar una función creciente entre $0$ y $1$, usa cada punto $u$ junto con $1 - u$. ¿Por qué baja la varianza? Compruébalo con $e^x$. ¿Y si la función es simétrica respecto a $\frac12$?
+
+!!!ejercicio:#ej-estratos Un punto en cada casilla
+   Divide $[0, 1]$ en $n$ trozos iguales y echa un punto al azar en cada uno. Compara el error con el de $n$ puntos sueltos, para varios $n$. ¿Con qué potencia de $n$ baja? ¿Qué pasaría en dimensión diez?
+
+!!!ejercicio:#ej-pi El peor método para calcular π
+   Estima $\pi$ con puntos en un cuadrado. ¿Cuántos hacen falta para acertar cinco decimales? ¿Y con una cuadrícula? ¿Cuándo **no** hay que usar Montecarlo?
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,devroye1986"></div>

@@ -1,0 +1,174 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Qué añade la teoría de la medida
+
+En este libro se han demostrado muchas cosas, y se han dado por buenas unas pocas. Este apéndice dice **cuáles**, por qué hacía falta algo más para justificarlas, y qué se gana al dar ese paso. No sustituye a un curso: explica para qué sirve hacerlo.
+
+## Lo que hemos dado por bueno
+
+| Qué | Dónde |
+|---|---|
+| Que cualquier conjunto de resultados es un suceso | en la definición de probabilidad |
+| Que se puede tirar una moneda **infinitas** veces | en las esperas, en la ley fuerte |
+| Que hay dos esperanzas, una con sumas y otra con integrales, y se comportan igual | desde [Elegir una cuerda al azar](../Elegir_una_Cuerda_al_Azar/index.html) |
+| Que la esperanza de una suma infinita es la suma de las esperanzas | en [Por qué funciona simular](../Por_que_Funciona_Simular/index.html) |
+| Que «con probabilidad $1$» no es «siempre» | en la ley fuerte |
+
+Las cinco se arreglan con una sola idea: tratar la probabilidad como una **medida**, igual que la longitud o el área.
+
+## Por qué no basta con lo que teníamos
+
+### Una suma de ceros
+
+Elige un punto al azar entre $0$ y $1$. La probabilidad de cada punto es $0$. La de todos juntos, $1$. ¿Cómo puede una suma de ceros valer $1$?
+
+No es una suma. Los axiomas permiten sumar una cantidad finita de sucesos, o una **sucesión** de ellos, $A_1, A_2, \ldots$ Los puntos de un intervalo no caben en una sucesión: son demasiados. De ahí que, con valores continuos, no se pueda empezar por la probabilidad de cada punto. Hay que empezar por la de los **intervalos**, y construir lo demás desde ellos.
+
+### Un conjunto sin longitud {avanzado}
+
+¿Se puede dar una probabilidad a **todos** los conjuntos de puntos, de modo que la de un intervalo sea su longitud, y que no cambie al mover el conjunto de sitio? Parece que sí. No se puede.
+
+!!!teorema:#vitali Vitali
+   No hay ninguna probabilidad, definida en todos los subconjuntos de una circunferencia, que no cambie al girarlos.
+
+!!!demo: Demostración
+   Pongamos en la misma familia dos puntos si se va de uno a otro con un giro de una fracción racional de vuelta. Elijamos **un punto de cada familia**, y sea $A$ el conjunto de los elegidos. Para cada racional $q$ con $0 \le q < 1$, sea $A_q$ el conjunto $A$ girado $q$ vueltas.
+
+   Todo punto está en un $A_q$, y solo en uno. Los racionales forman una sucesión, así que, por los axiomas, $1 = \sum_q P(A_q)$. Y como los giros no cambian la probabilidad, todos los sumandos son iguales. Si son $0$, la suma es $0$. Si no, es infinita. Nunca es $1$.
+
+Ese conjunto $A$ no se puede dibujar ni programar: solo se sabe que existe. Pero basta para que la definición «un suceso es cualquier subconjunto» sea insostenible cuando hay una cantidad continua de resultados.
+
+## Lo que se cambia
+
+!!!def:#espacio-medible Espacio de probabilidad
+   Es una terna $(\Omega, \mathcal{F}, P)$, donde
+
+   - $\mathcal{F}$ es una familia de subconjuntos de $\Omega$, los **sucesos**, que contiene a $\Omega$, al contrario de cada uno de sus miembros y a la unión de cada sucesión de ellos (se dice que es una **$\sigma$-álgebra**);
+   - $P$ asigna a cada suceso un número no negativo, con $P(\Omega) = 1$, y es aditiva en sucesiones de sucesos incompatibles.
+
+La novedad es $\mathcal{F}$: la lista de las preguntas que **tienen respuesta**. En un dado son todas. En un intervalo se toma la familia más pequeña que contiene a los intervalos, y ahí está todo lo que se puede describir de manera razonable.
+
+$\mathcal{F}$ tiene además otra lectura, muy fértil: es una **información**. Saber las $n$ primeras tiradas es saber responder a ciertas preguntas, las de una $\mathcal{F}_n$. Cuando en [No hay sistema que gane](../No_Hay_Sistema_que_Gane/index.html) decíamos que la apuesta $A_{n+1}$ se calcula con las tiradas $X_1, \ldots, X_n$, la forma precisa es que depende solo de $\mathcal{F}_n$.
+
+!!!def:#variable-medible Variable aleatoria
+   Es una función $X : \Omega \to \mathbb{R}$ para la que $\{X \le x\}$ es un suceso, sea cual sea $x$.
+
+Es la definición que ya teníamos, con una garantía: que tiene sentido preguntar por $P(X \le x)$.
+
+### Infinitas tiradas caben en un número
+
+¿Existe un $\Omega$ para tirar una moneda sin fin? Sí, y lo conocemos: el intervalo $[0, 1]$. Elige un punto uniforme y escríbelo en base dos. Sus cifras son ceros y unos, independientes, y con probabilidad $\frac12$ cada uno.
+
+!!!code: Pruébalo: monedas dentro de un número
+   Las veinte primeras cifras binarias de un número al azar. Y la comprobación: en cien mil números, la proporción de unos en cada lugar, y la de dos unos seguidos.
+
+   ~~~~ Julia live
+   include("Simular.jl")
+   using Random, Statistics
+   Random.seed!(2)
+   cifra(u, k) = floor(Int, u * 2.0^k) % 2      # la cifra binaria k
+   u = rand()
+   println(u, " = 0.", join(cifra(u, k) for k in 1:20), "… en base dos")
+
+   numeros = repetir(rand, 100_000)
+   for k in (1, 2, 10)
+       unos = mean(cifra.(numeros, k) .== 1)
+       dos = mean((cifra.(numeros, k) .== 1) .&
+                  (cifra.(numeros, k + 1) .== 1))
+       println("lugar ", k, ":  P(1) ≈ ", unos, "   P(1 y 1) ≈ ", dos)
+   end
+   ~~~~
+
+**Un solo número al azar contiene infinitas tiradas.** Todo lo que se ha dicho en este libro sobre sucesiones infinitas es, en el fondo, una afirmación sobre la longitud de ciertos conjuntos de $[0, 1]$. La ley fuerte, por ejemplo, dice que los números con la mitad de unos en su escritura binaria tienen, juntos, longitud $1$.
+
+## Una sola esperanza
+
+Para calcular el valor de un montón de monedas se puede ir moneda a moneda, o **separarlas por su valor** y contar cuántas hay de cada uno. Lo primero es la integral de siempre. Lo segundo es la de Lebesgue.
+
+!!!def:#esperanza-general Esperanza
+   Si $X$ toma un número finito de valores $x_1, \ldots, x_m$, todos no negativos, $E[X] = \sum_i x_i\,P(X = x_i)$. Si $X \ge 0$ es cualquiera, $E[X]$ es el menor número que no es superado por la esperanza de ninguna variable de las anteriores que cumpla $S \le X$ (o infinito, si no lo hay). Y en general, $E[X] = E[X^+] - E[X^-]$, la parte positiva menos la negativa, si las dos son finitas.
+
+No distingue entre valores sueltos y continuos: si $X$ tiene valores aislados, da la suma; si tiene densidad, la integral; y si es una mezcla, también da algo, donde antes no teníamos definición. ¿Un ejemplo de mezcla? La espera en una parada donde a veces el autobús ya está: es $0$ con cierta probabilidad, y si no, continua. **Cada propiedad se demuestra una vez, y vale para todas.**
+
+### Pasar al límite
+
+!!!teorema:#monotona Convergencia monótona
+   Si $0 \le X_1 \le X_2 \le \cdots$ y $X_n \to X$, entonces $E[X_n] \to E[X]$.
+
+!!!demo: Demostración
+   Las $E[X_n]$ crecen y no pasan de $E[X]$. Falta ver que se acercan todo lo que se quiera. Sea $S \le X$ con un número finito de valores, y $0 < c < 1$. Sea $A_n$ el suceso $X_n \ge cS$. Los $A_n$ crecen, y su unión es todo, porque $X_n \to X \ge S$ y $c < 1$. Entonces
+
+   $$E[X_n] \ge E[c\,S\,\mathbf{1}_{A_n}] = c \sum_i s_i\,P(S = s_i, A_n)$$
+
+   y lo de la derecha tiende a
+
+   $$c \sum_i s_i\,P(S = s_i) = c\,E[S]$$
+
+   porque la probabilidad de unos sucesos que crecen tiende a la de su unión. Como $c$ y $S$ son cualesquiera, el límite no es menor que $E[X]$.
+
+Si las $Y_k$ no son negativas, sus sumas parciales crecen, y al aplicarles el teorema se obtiene
+
+$$E\left[\sum_{k=1}^\infty Y_k\right] = \sum_{k=1}^\infty E[Y_k]$$
+
+Es el paso que faltaba en la demostración de la ley fuerte.
+
+¿Hace falta que crezcan? Veámoslo. Sea $U$ uniforme entre $0$ y $1$, y $X_n = n$ si $U < \frac1n$, y $0$ si no.
+
+!!!code: Pruébalo: un límite que no se puede cambiar de sitio
+   La media de $X_n$ y la probabilidad de que no sea $0$.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   for n in (1, 10, 100, 1000)
+       valores = repetir(() -> rand() < 1 / n ? n : 0, 1_000_000)
+       println("n = ", lpad(n, 4), ":   media ",
+               round(mean(valores); digits = 2),
+               "   P(no es 0) ≈ ", mean(valores .> 0))
+   end
+   ~~~~
+
+$X_n \to 0$ con probabilidad $1$, y todas tienen media $1$. El límite de las medias no es la media del límite: hay un euro que se escapa hacia el infinito, en premios cada vez más grandes y más raros. Es doblar la apuesta sin límite, otra vez. El otro gran teorema, el de **convergencia dominada**, dice que eso no ocurre si todas las $|X_n|$ están por debajo de una misma variable con media finita.
+
+## Con probabilidad uno
+
+Un suceso puede tener probabilidad $1$ sin ser seguro: que un punto al azar no sea exactamente $\frac12$, que en infinitas tiradas salga alguna cara. Se dice que ocurre **casi seguramente**. La herramienta para demostrarlo es siempre la misma.
+
+!!!teorema:#borel-cantelli Borel y Cantelli
+   Si $\sum_n P(A_n)$ es finita, con probabilidad $1$ solo ocurre un número finito de los $A_n$.
+
+!!!demo: Demostración
+   Sea $N = \sum_n \mathbf{1}_{A_n}$ cuántos ocurren. Por la fórmula de antes, $E[N] = \sum_n P(A_n)$, que es finita. Y una variable no negativa con media finita es finita con probabilidad $1$.
+
+No pide que sean independientes. Es la demostración de la ley fuerte, reducida a su esqueleto: las desviaciones grandes tienen probabilidades que suman poco, luego se acaban.
+
+## Condicionar por lo que se sabe
+
+La última ganancia es la más profunda. Nosotros hemos condicionado siempre por sucesos con probabilidad positiva. ¿Qué es la media de $Y$ sabiendo que $X = 0.3$, si $P(X = 0.3) = 0$? Dividir entre $0$ no se puede.
+
+La respuesta de Kolmogórov es cambiar la pregunta. En lugar de una media para cada caso, se busca **una variable**, $E[Y \mid \mathcal{F}]$, que dependa solo de la información $\mathcal{F}$ y tenga la misma media que $Y$ en cada suceso de $\mathcal{F}$. Si $Y$ tiene media finita, siempre existe, y es, en esencia, única. Con eso se definen las martingalas en general, y también las cadenas con estados continuos, como la de la moneda de [Descifrar un mensaje al azar](../Descifrar_un_Mensaje_al_Azar/index.html).
+
+## Qué se gana, y qué no
+
+!!!note: Lo que se gana
+   - **Una sola teoría**, en lugar de una con sumas y otra con integrales.
+   - **Permiso para pasar al límite**, y un aviso exacto de cuándo no se puede.
+   - **Objetos nuevos:** sucesiones infinitas, procesos en tiempo continuo, la información como parte del modelo.
+
+!!!note: Lo que no cambia
+   Ninguna de las respuestas de este libro. El álbum sigue costando $225$ cromos, y bastan $23$ personas. La teoría de la medida no corrige las ideas: les pone cimientos. Por eso conviene llegar a ella **con las ideas puestas**.
+
+Para seguir, *Probability with Martingales*, de {@williams1991}, es breve, exigente y muy divertido.
+
+## Ejercicios
+
+!!!ejercicio:#ej-numerable Los racionales no pesan
+   Demuestra, con los axiomas, que un punto uniforme en $[0, 1]$ es racional con probabilidad $0$. ¿Por qué no lo puede comprobar una simulación?
+
+!!!ejercicio:#ej-colas La media, por las colas
+   Sea $N$ una variable con valores $0, 1, 2, \ldots$ Escribe $N$ como suma infinita de indicadores y deduce que $E[N] = \sum_{k \ge 1} P(N \ge k)$. Úsalo para calcular la espera del primer acierto.
+
+!!!ejercicio:#ej-records Rachas cada vez más largas
+   En una sucesión infinita de tiradas de una moneda, sea $A_n$ el suceso de que tras la tirada $n$ vengan al menos $2 \log_2 n$ caras seguidas. ¿Ocurren infinitos? ¿Y con $\frac12 \log_2 n$? (Para lo segundo hay que ayudarse de la independencia.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="williams1991,grinstead1997"></div>

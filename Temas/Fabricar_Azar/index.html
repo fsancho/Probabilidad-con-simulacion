@@ -1,0 +1,349 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Fabricar azar
+
+Llevamos todo el libro escribiendo `rand()` y mirando para otro lado. Ha llegado el momento de mirar. Un ordenador hace siempre lo mismo con los mismos datos: es la máquina menos azarosa que existe. ¿De dónde salen, entonces, los números? Y una segunda pregunta: `rand()` da números entre $0$ y $1$, todos igual de probables. ¿Cómo se convierten en esperas, en campanas, en lo que haga falta?
+
+## El problema
+
+!!!note: Una máquina sin suerte
+   Tienes una máquina que solo sabe hacer cuentas. Haz que produzca **tiempos de espera**: valores al azar, con densidad $e^{-x}$, como los que separan los autobuses de [El autobús que siempre tarda](../El_Autobus_que_Siempre_Tarda/index.html).
+
+Hay dos problemas en uno. El primero, producir algo que **parezca** azar. El segundo, darle la **forma** que queremos. Los dos tienen soluciones cortas.
+
+## La idea
+
+Empecemos por la forma. Suponemos que ya tenemos un número $u$ al azar entre $0$ y $1$. Dibujamos la curva $F(x)$, la probabilidad de que la espera sea menor o igual que $x$, que sube de $0$ a $1$. Ponemos $u$ en el eje **vertical**, vamos en horizontal hasta la curva, y bajamos.
+
+:::pieza fabrica
+
+El punto rojo de la izquierda cae, cada vez, en un lugar cualquiera del eje. Los valores de abajo, que se acumulan en las barras, se amontonan **donde la curva es más empinada**, porque un trozo empinado ocupa mucho en vertical y poco en horizontal. Y la pendiente de $F$ es la densidad.
+
+!!!observacion: La idea
+   Imagina toda la probabilidad como un metro de largo. La curva $F$ lo reparte entre los valores posibles. Señalar un lugar cualquiera del metro y ver **de quién es** ese trozo es elegir un valor con su probabilidad. Toda distribución está escondida en un número entre $0$ y $1$.
+
+Y para el primer problema, conseguir $u$, la idea es la de quien amasa: estirar mucho, y doblar.
+
+## Experimentar
+
+Toma un número de hasta diez cifras. Multiplícalo por $16\,807$: dos números muy parecidos quedan muy separados. Quédate con el resto al dividir entre $2\,147\,483\,647$: vuelve a tener hasta diez cifras. Repite.
+
+!!!code: Pruébalo: un generador en una línea
+   `congruencial(semilla)` devuelve una función que hace esa cuenta cada vez que se la llama.
+
+   ~~~~ Julia live
+   include("Fabrica.jl")
+   using Random, Statistics, Plots, Printf
+
+   azar, casi_igual = congruencial(2026), congruencial(2027)
+   for paso in 1:6
+       @printf("%d   semilla 2026: %.4f   semilla 2027: %.4f\n",
+               paso, azar(), casi_igual())
+   end
+   numeros = repetir(azar, 100_000)
+   println("media: ", mean(numeros), "   varianza: ", var(numeros))
+   histogram(numeros; bins = 40, legend = false, linecolor = :white)
+   ~~~~
+
+Las dos semillas son vecinas, y a la segunda vuelta ya no se parecen en nada. No hay azar ninguno: si se vuelve a empezar con $2026$, sale lo mismo. Y sin embargo la media y la varianza son las que deben, $\frac12$ y $\frac{1}{12} \approx 0.0833$, y el histograma es plano. A estos números se les llama **pseudoaleatorios**.
+
+Ahora, la forma. Para una espera, $F(x) = 1 - e^{-x}$. Bajar desde la curva es despejar: si $u = 1 - e^{-x}$, entonces $x = -\ln(1 - u)$.
+
+!!!code: Pruébalo: esperas hechas en casa
+   Cien mil esperas, fabricadas con nuestro generador y sin usar `rand`.
+
+   ~~~~ Julia live
+   azar = congruencial(1)
+   esperas = repetir(() -> por_inversa(u -> -log(1 - u), azar), 100_000)
+   histogram(esperas; bins = 0:0.1:8, normalize = :pdf, linecolor = :white,
+             label = "fabricadas")
+   plot!(x -> exp(-x), 0, 8; linewidth = 3, label = "lo que se quería")
+   ~~~~
+
+El problema está resuelto, en apariencia. Falta saber si funciona siempre, si vale para todo, y hasta dónde fiarse.
+
+## La teoría
+
+### Una distribución cabe en un número
+
+La curva $F$ puede tener tramos llanos, y saltos si hay valores con probabilidad propia, como en un dado. Para bajar desde ella sin ambigüedad:
+
+!!!def:#inversa Función cuantil
+   Si $F(x) = P(X \le x)$, su **función cuantil** es, para $0 < u < 1$,
+
+   $$Q(u) = \min\{x : F(x) \ge u\}$$
+
+Es el primer lugar donde la curva alcanza la altura $u$. Si $F$ es continua y creciente, es su inversa.
+
+!!!teorema:#transformada La transformada inversa
+   Si $U$ es uniforme entre $0$ y $1$, la variable $Q(U)$ tiene función de distribución $F$.
+
+!!!demo: Demostración
+   La curva alcanza la altura $u$ en $x$ o antes, exactamente cuando en $x$ ya está a esa altura o por encima: $Q(u) \le x$ equivale a $u \le F(x)$. Por tanto,
+
+   $$P(Q(U) \le x) = P(U \le F(x)) = F(x)$$
+
+   porque la probabilidad de que un uniforme caiga por debajo de $F(x)$ es la longitud del trozo, $F(x)$.
+
+No se pide nada a $F$. **Cualquier** distribución se fabrica con un solo `rand()`. Para un dado, la receta es repartir el metro en seis trozos iguales.
+
+### Lanzar y descartar
+
+El teorema es general, pero hay que saber calcular $Q$. Con la campana no hay fórmula. Otra idea, más de andar por casa: dibujar la densidad dentro de un rectángulo, lanzar puntos al rectángulo, **tirar los que caen fuera** y quedarse con la $x$ de los que caen debajo.
+
+!!!teorema:#rechazo Aceptación y rechazo
+   Sea $f$ una función con $0 \le f(x) \le c$ entre $a$ y $b$, y área $A > 0$. Se lanzan puntos uniformes al rectángulo de base $[a, b]$ y altura $c$ hasta que uno cae bajo la curva. Su abscisa $X$ tiene densidad $\dfrac{f(x)}{A}$, y el número medio de lanzamientos es $\dfrac{c\,(b - a)}{A}$.
+
+!!!demo: Demostración
+   El primer punto que cae bajo la curva es uniforme en la región que hay debajo, por ser los lanzamientos independientes: es uno del rectángulo, sabiendo que ha caído allí. La probabilidad de que su abscisa esté en un intervalo $I$ es la proporción de área de la región que queda encima de $I$, $\frac{1}{A} \int_I f(x)\,dx$. Y cada lanzamiento acierta con probabilidad $\frac{A}{c\,(b-a)}$, así que la espera es geométrica, y su media, la inversa.
+
+**No hace falta conocer $A$**: basta saber la densidad *salvo un factor*. Parece un detalle, y es lo más importante de esta sección. En muchos problemas serios ese factor es imposible de calcular. En [Descifrar un mensaje al azar](../Descifrar_un_Mensaje_al_Azar/index.html) habrá uno.
+
+### La campana, con un radio y un ángulo
+
+Para la campana hay un camino precioso. En una dimensión se atasca; en **dos**, no.
+
+!!!proposicion:#box-muller El método de Box y Muller
+   Sean $U$ y $V$ uniformes independientes. Con $R = \sqrt{-2 \ln (1 - U)}$ y $\Theta = 2\pi V$, las variables $X = R \cos \Theta$ e $Y = R \,\text{sen}\, \Theta$ son normales de media $0$ y varianza $1$, e independientes.
+
+!!!demo: Demostración
+   La densidad de dos normales independientes es el producto:
+
+   $$\frac{1}{\sqrt{2\pi}} e^{-x^2/2} \cdot \frac{1}{\sqrt{2\pi}} e^{-y^2/2} = \frac{1}{2\pi} e^{-(x^2 + y^2)/2}$$
+
+   Solo depende de la distancia al centro: es una colina redonda. Al pasar a coordenadas polares, $dx\,dy = r\,dr\,d\theta$, queda $\frac{1}{2\pi}\,d\theta \cdot r e^{-r^2/2}\,dr$. El ángulo es uniforme y no depende del radio. Y el radio cumple $P(R \le r) = 1 - e^{-r^2/2}$, cuya inversa es $\sqrt{-2\ln(1 - u)}$.
+
+### Lo que no puede hacer una máquina
+
+!!!proposicion:#periodo Todo generador se repite
+   Si el estado de un generador puede tomar $m$ valores y cada estado determina el siguiente, la sucesión acaba repitiéndose, con un período de $m$ como mucho.
+
+!!!demo: Demostración
+   Entre los $m + 1$ primeros estados hay dos iguales, porque no caben $m + 1$ distintos. Desde el segundo, todo sucede como desde el primero.
+
+El nuestro tiene un período de $2^{31} - 2$, unos dos mil millones. Un ordenador de hoy lo agota en segundos. El de Makoto Matsumoto y Takuji Nishimura, el *Mersenne Twister*, tiene un período de $2^{19937} - 1$ [@matsumoto1998], y Julia usa otro, más pequeño y más rápido. Pero un período largo no es suficiente, como veremos enseguida.
+
+## Verificar
+
+### Lo que los teoremas predicen
+
+!!!code: Pruébalo: tres fábricas
+   Un dado cargado por transformada inversa, una densidad por rechazo y una campana por Box y Muller.
+
+   ~~~~ Julia live
+   azar = congruencial(7)
+
+   # el dado: ¿de quién es el trozo donde cae u?
+   dado = [0.1, 0.1, 0.1, 0.1, 0.1, 0.5]
+   cuantil(u) = findfirst(cumsum(dado) .>= u - 1e-12)
+   caras = repetir(() -> por_inversa(cuantil, azar), 100_000)
+   println("dado:   ", [round(mean(caras .== k); digits = 3) for k in 1:6])
+
+   # f(x) = x(1 − x), de área 1/6, en un rectángulo de altura 1/4
+   lanzamientos = 0
+   contado() = (global lanzamientos += 1; azar())
+   parabola = repetir(100_000) do
+       por_rechazo(x -> x * (1 - x), 1 / 4, 0, 1, contado)
+   end
+   println("rechazo: ", lanzamientos / 2 / 100_000,
+           " lanzamientos por valor (teoría: ", (1 / 4) / (1 / 6), ")")
+
+   campana = repetir(() -> dos_normales(azar)[1], 100_000)
+   println("campana: media ", round(mean(campana); digits = 3),
+           ", desviación típica ", round(std(campana); digits = 3))
+   h1 = histogram(parabola; normalize = :pdf, bins = 40, legend = false,
+                  linecolor = :white, title = "rechazo")
+   plot!(h1, x -> 6x * (1 - x), 0, 1; linewidth = 3)
+   h2 = histogram(campana; normalize = :pdf, bins = 60, legend = false,
+                  linecolor = :white, title = "Box y Muller")
+   plot!(h2, x -> exp(-x^2 / 2) / sqrt(2π), -4, 4; linewidth = 3)
+   plot(h1, h2; size = (700, 300))
+   ~~~~
+
+### Romper una hipótesis: números que no son independientes
+
+Los teoremas suponen números uniformes **e independientes**. Los de una máquina no lo son: cada uno determina el siguiente. Se confía en que no se note. En los años sesenta y setenta se usó muchísimo un generador llamado RANDU: multiplicar por $65\,539$ y tomar el resto entre $2^{31}$. Pasa las pruebas sencillas.
+
+!!!code: Pruébalo: RANDU, visto desde el lugar adecuado
+   Tres números seguidos, $x$, $y$, $z$, son un punto de un cubo. Se dibuja $9x - 6y$ frente a $z$.
+
+   ~~~~ Julia live
+   randu = congruencial(1; a = 65539, m = 2^31)
+   valores = repetir(randu, 100_000)
+   println("RANDU:   media ", round(mean(valores); digits = 4),
+           ", varianza ", round(var(valores); digits = 4))
+
+   function vista(azar, titulo)
+       puntos = repetir(() -> (azar(), azar(), azar()), 3000)
+       scatter([9x - 6y for (x, y, z) in puntos], [z for (x, y, z) in puntos];
+               markersize = 1.5, markerstrokewidth = 0, legend = false,
+               title = titulo, xlabel = "9x − 6y", ylabel = "z")
+   end
+   plot(vista(randu, "RANDU"), vista(rand, "el de Julia"); size = (700, 330))
+   ~~~~
+
+Los puntos de RANDU están en **quince planos**. Quien usara tres números seguidos para elegir un punto en el espacio no podía caer en casi ningún sitio, y no lo sabía. La causa es una igualdad: como $65\,539 = 2^{16} + 3$, su cuadrado deja el mismo resto entre $2^{31}$ que $6 \cdot 65\,539 - 9$. De ahí que $9x - 6y + z$ sea **siempre entero**.
+
+George Marsaglia demostró que no era mala suerte: **todos** los generadores de este tipo ponen sus puntos en planos [@marsaglia1968]. Los buenos los ponen en muchísimos, muy juntos.
+
+Hay un síntoma más sutil, que se detecta con un problema conocido.
+
+!!!code: Pruébalo: un azar demasiado ordenado
+   Un generador con $366$ estados, que los recorre todos antes de repetir. En una clase de $23$, en año bisiesto, ¿cuántas veces coinciden dos cumpleaños?
+
+   ~~~~ Julia live
+   Random.seed!(23)
+   pequeno = congruencial(10; a = 54, m = 367)     # estados: 1 a 366
+   dia_pequeno() = round(Int, 367 * pequeno())
+   dia_de_julia() = rand(1:366)
+   hay_coincidencia(dia) = !allunique(repetir(dia, 23))
+   println("generador pequeño: ",
+           mean(repetir(() -> hay_coincidencia(dia_pequeno), 10_000)))
+   println("el de Julia:       ",
+           mean(repetir(() -> hay_coincidencia(dia_de_julia), 10_000)))
+   ~~~~
+
+Nunca. Un generador que recorre todos sus estados antes de repetir es **demasiado justo**: el azar de verdad repite, como vimos en [Cumpleaños repetidos](../Cumpleanos_Repetidos/index.html). Por eso se recomienda usar solo una parte pequeña del período.
+
+## Resultados
+
+| Qué se quiere | Método | Qué hay que saber | Coste |
+|---|---|---|---|
+| Cualquier distribución | transformada inversa | la función cuantil $Q$ | un número |
+| Una espera de media $\frac{1}{\lambda}$ | $-\frac{1}{\lambda} \ln(1 - U)$ | | un número |
+| Una densidad acotada | rechazo | $f$, salvo un factor | $\frac{c\,(b-a)}{A}$ intentos, de media |
+| Dos normales | Box y Muller | | dos números |
+| Números entre $0$ y $1$ | multiplicar y tomar el resto | elegir bien $a$ y $m$ | se repiten tras $m$, como mucho |
+
+## De vuelta a la máquina
+
+Una máquina sin suerte fabrica esperas con dos cuentas: un resto y un logaritmo. La segunda es exacta: hay un teorema. La primera es una **imitación**, y ningún teorema dice que sea buena para todo. Lo que hay son pruebas, muchas, que los generadores actuales pasan y RANDU no.
+
+Conviene saber qué se pierde y qué se gana. Se pierde el azar. Se gana que un experimento se pueda **repetir exactamente**: es lo que hace `Random.seed!` en los bloques de este libro. Quien quiera comprobar un resultado puede obtener el mismo, número a número.
+
+## Más allá de la fábrica
+
+### Barajar bien
+
+Barajar es fabricar una ordenación al azar entre las $n!$ posibles. El método de Fisher y Yates elige la primera carta entre todas; la segunda, entre las que quedan; y así. Hay un error muy frecuente que parece igual de bueno: recorrer la baraja intercambiando cada carta con **una cualquiera** de la baraja, que puede ser ella misma.
+
+!!!code: Pruébalo: una baraja mal barajada
+   Las seis ordenaciones de tres cartas, con los dos métodos.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   function barajar(n; bien)
+       cartas = collect(1:n)
+       for i in 1:n
+           j = bien ? rand(i:n) : rand(1:n)
+           cartas[i], cartas[j] = cartas[j], cartas[i]
+       end
+       return join(cartas)
+   end
+   bien = repetir(() -> barajar(3; bien = true), 60_000)
+   mal = repetir(() -> barajar(3; bien = false), 60_000)
+   for orden in ("123", "132", "213", "231", "312", "321")
+       println(orden, "   bien: ", round(mean(bien .== orden); digits = 3),
+               "   mal: ", round(mean(mal .== orden); digits = 3))
+   end
+   ~~~~
+
+La explicación es de contar. El método malo tiene $3^3 = 27$ historias igual de probables, y $27$ no se puede repartir por igual entre $6$ ordenaciones.
+
+### Una moneda justa con una trucada
+
+Tienes una moneda trucada, y no sabes cuánto. ¿Puedes sacar de ella una decisión justa? John von Neumann dio la receta: tírala **dos veces**. Si sale cara y cruz, decide cara; si sale cruz y cara, decide cruz; si salen iguales, repite. Las dos primeras tienen la misma probabilidad, $p(1-p)$. Es aceptación y rechazo en su forma más pura.
+
+### Cuando sí importa que no se adivine
+
+Para simular basta con que los números parezcan azar. Para una **contraseña**, no: quien conozca el generador y vea unos cuantos valores puede calcular los siguientes. Para eso hay generadores criptográficos, que se alimentan de fuentes físicas. No uses nunca uno de los de este capítulo para guardar un secreto.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Ver el fallo de RANDU, que la media y la varianza no enseñan. Y la costumbre de comprobar una fábrica con problemas cuya respuesta ya se conoce.
+
+!!!note: Lo que dio la teoría
+   - **Universalidad.** Un solo número uniforme contiene cualquier distribución.
+   - **Lo que no hace falta saber.** Con el rechazo, la densidad se puede conocer salvo un factor.
+   - **Un coste calculable**, antes de programar.
+   - **Una advertencia.** El azar de una máquina es finito y se repite. Los límites están demostrados.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **dar forma al azar es exacto; producirlo es una imitación, y hay que ponerla a prueba**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-triangular La raíz
+   Fabrica valores entre $0$ y $1$ con densidad $2x$, a partir de un número uniforme `u`. (Primero $F$, y luego despeja.)
+
+   ~~~~ Julia live ejercicio
+   function rampa(u)
+       return u   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   rampa(0.25) ≈ 0.5
+   rampa(1.0) ≈ 1
+   abs(mean(rampa(u) for u in 0.0005:0.001:1) - 2 / 3) < 0.001      # la media de esa densidad
+   ~~~~
+
+   ~~~~ Julia solucion
+   rampa(u) = sqrt(u)
+   ~~~~
+
+!!!ejercicio:#ej-geometrica Los intentos, sin intentarlo
+   El número de intentos hasta el primer acierto, con probabilidad `p`, cumple $F(k) = 1 - (1-p)^k$. Obtenlo de un solo número `u`, sin bucles.
+
+   ~~~~ Julia live ejercicio
+   function intentos(u, p)
+       return 1   # tu código (ayuda: ceil(Int, …))
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   intentos(0.3, 0.5) == 1
+   intentos(0.6, 0.5) == 2
+   intentos(0.99, 0.5) == 7
+   abs(mean(intentos(u, 1 / 6) for u in 0.00005:0.0001:1) - 6) < 0.01
+   ~~~~
+
+   ~~~~ Julia solucion
+   intentos(u, p) = ceil(Int, log(1 - u) / log(1 - p))
+   ~~~~
+
+!!!ejercicio:#ej-justa La moneda de von Neumann
+   Escribe una función que reciba una moneda trucada (una función sin argumentos que da `true` o `false`) y devuelva `true` o `false` con la misma probabilidad.
+
+   ~~~~ Julia live ejercicio
+   function moneda_justa(trucada)
+       return trucada()   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(moneda_justa(() -> rand() < 0.8) for _ in 1:100_000) - 0.5) < 0.01
+   abs(mean(moneda_justa(() -> rand() < 0.1) for _ in 1:100_000) - 0.5) < 0.01
+   moneda_justa(let n = 0; () -> (n += 1; n in (1, 2, 3)); end) == true     # CC, y luego CX
+   ~~~~
+
+   ~~~~ Julia solucion
+   function moneda_justa(trucada)
+       while true
+           a, b = trucada(), trucada()
+           a != b && return a
+       end
+   end
+   ~~~~
+
+!!!ejercicio:#ej-circulo Un punto en un disco
+   Para elegir un punto uniforme en un disco, alguien toma un radio uniforme y un ángulo uniforme. Dibuja mil. ¿Qué pasa? Corrígelo de dos maneras: con la transformada inversa y con el rechazo.
+
+!!!ejercicio:#ej-randu El truco de RANDU
+   Demuestra que $65\,539^2 - 6 \cdot 65\,539 + 9$ es múltiplo de $2^{31}$. (Escribe $65\,539 = 2^{16} + 3$.) Deduce que $9x - 6y + z$ es siempre entero, y cuenta cuántos valores puede tomar.
+
+!!!ejercicio:#ej-coste El precio de la moneda justa
+   ¿Cuántas tiradas de la moneda trucada gasta, de media, el método de von Neumann? Compruébalo simulando con $p = 0.5$ y con $p = 0.99$.
+
+## Referencias
+
+<div class="referencias" data-lecturas="devroye1986,blitzstein2019,grinstead1997"></div>

@@ -1,0 +1,492 @@
+{
+ "calcular_tirando_dados.montecarlo": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "f04caeb7e1b1",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Una integral es una media, y se puede estimar como tal. Si $R$ es una región de volumen $|R|$ y $X_1, \\ldots, X_n$ son puntos independientes y uniformes en ella, $\\hat I_n = \\frac{|R|}{n}\\sum_{k=1}^n f(X_k)$ tiene media $\\int f$. Si $\\sigma^2 = V(|R|\\,f(X))$ es finita, el error típico es $\\frac{\\sigma}{\\sqrt{n}}$, y se estima con los mismos puntos. La dimensión de la región no aparece en ese error, y es lo que hace útil al método."
+ },
+ "completar_el_album.coleccionista": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "a66753feacfe",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Completar una colección de $n$ cromos igual de probables, comprando de uno en uno, cuesta de media $E[T] = n\\left(1 + \\frac{1}{2} + \\cdots + \\frac{1}{n}\\right)$ compras. El total se parte en esperas: cuando se tienen $i$ cromos distintos, cada compra trae uno nuevo con probabilidad $\\frac{n - i}{n}$, y esa espera dura de media $\\frac{n}{n - i}$. Las medias de las esperas se suman. Las últimas son las más largas: la del último cromo dura $n$ compras."
+ },
+ "completar_el_album.esperanza": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "659391dbd2a3",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "A la larga, la media de los valores que va dando una variable aleatoria $X$ se parece a un número que se puede calcular sin hacer el experimento: $E[X] = \\sum_x x\\,P(X = x)$, la media de sus valores, cada uno con el peso de su probabilidad. Para un dado, $E[X] = \\frac{1}{6}(1 + 2 + \\cdots + 6) = 3.5$, un valor que ninguna cara tiene. Si $X \\ge 0$, la suma siempre tiene sentido, aunque puede valer $\\infty$."
+ },
+ "completar_el_album.geometrica": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "bea85371202d",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Se repite un intento que acierta con probabilidad $p$, siempre la misma y sin que unos influyan en otros. El número $W$ de intentos hasta el primer acierto, incluido este, tiene distribución geométrica: $P(W = k) = (1 - p)^{k-1}\\,p$. Su media es $E[W] = \\frac{1}{p}$, así que lo que se acierta una vez de cada cincuenta cuesta, de media, cincuenta intentos. Además, $P(W > k) = (1 - p)^k$: es fallar los $k$ primeros."
+ },
+ "completar_el_album.indicadoras": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "69593c0e4fba",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para contar cuántas cosas ocurren conviene asociar a cada una una variable que vale $1$ si ocurre y $0$ si no. El recuento es la suma de todas, y la media de cada una es la probabilidad de que valga $1$. Por la linealidad, la media del recuento es la suma de esas probabilidades, aunque las variables se influyan. Así se obtiene que, tras $k$ compras de cromos entre $n$, se tienen de media $n\\left(1 - \\left(1 - \\frac{1}{n}\\right)^k\\right)$ distintos."
+ },
+ "completar_el_album.linealidad": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "61547070f624",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Las medias se suman: $E[X + Y] = E[X] + E[Y]$, y también $E[aX] = a\\,E[X]$. Lo notable es que vale sean o no independientes las variables, y para cualquier suma finita. Para la media de $X$ solo importa con qué probabilidad toma cada valor, y no cómo se relaciona con $Y$. Con productos no ocurre lo mismo: en general, $E[XY]$ no es $E[X]\\,E[Y]$."
+ },
+ "completar_el_album.variable_aleatoria": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "4115abb07273",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un número que depende del azar, como las compras necesarias para completar un álbum, se describe con una función $X$ que asigna un número a cada resultado posible del experimento. Es discreta si toma una cantidad finita o numerable de valores. Su distribución es la lista de esos valores con sus probabilidades, $P(X = x)$, que suman $1$. No es un número desconocido que haya que despejar, sino una regla para medir algo en cada resultado."
+ },
+ "cumpleanos_repetidos.desigualdad_exponencial": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "d8abaf5bb7ec",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para todo número real $x$ se cumple $1 - x \\le e^{-x}$: la recta es tangente a la curva en $0$ y queda siempre por debajo. En el otro sentido, si $0 \\le x \\le \\frac{1}{2}$, $1 - x \\ge e^{-x - x^2}$. Cerca de $0$ las dos casi no se distinguen. Su utilidad es cambiar un producto incómodo de factores $1 - x_i$ por la exponencial de una suma, mucho más fácil de manejar."
+ },
+ "cumpleanos_repetidos.problema_cumpleanos": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "6a60fde0a5d3",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "¿Qué probabilidad hay de que, entre $n$ personas, al menos dos cumplan años el mismo día? Con $d$ días igual de probables y cumpleaños independientes, conviene calcular lo contrario, que sean todos distintos. Hay $d^n$ listas de cumpleaños y $d(d-1)\\cdots(d-n+1)$ sin repeticiones, así que la probabilidad de coincidencia es $1 - \\prod_{i=1}^{n-1}\\left(1 - \\frac{i}{d}\\right)$. Con $n = 23$ y $d = 365$ vale $0.5073$, algo más de la mitad."
+ },
+ "cumpleanos_repetidos.recuentos": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "f08557f090f1",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Hay tres maneras habituales de elegir $k$ cosas de $n$. Pudiendo repetir y con orden, $n^k$. Sin repetir y con orden, $n(n-1)\\cdots(n-k+1)$. Sin repetir y sin que importe el orden, $\\binom{n}{k} = \\frac{n(n-1)\\cdots(n-k+1)}{k!}$: se cuentan las listas ordenadas y se divide entre $k!$, las veces que aparece cada conjunto. Con $23$ personas se forman $\\binom{23}{2} = \\frac{23 \\cdot 22}{2} = 253$ parejas."
+ },
+ "cumpleanos_repetidos.regla_producto": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "f08557f090f1",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Muchas elecciones se pueden hacer en pasos. Si en el paso $i$ hay $m_i$ opciones, sea lo que sea lo elegido antes, el número total de resultados es el producto $m_1 \\cdot m_2 \\cdots m_k$. Pueden cambiar cuáles son las opciones de un paso, pero no cuántas son. Al elegir sin repetir dos personas de un grupo de $23$, una detrás de otra, hay $23$ opciones para la primera y $22$ para la segunda: en total, $23 \\cdot 22$ maneras."
+ },
+ "cumpleanos_repetidos.regla_raiz_dias": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "d8abaf5bb7ec",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Las coincidencias entre $n$ personas dependen de la raíz del número de días, $d$. La probabilidad de que todos los cumpleaños sean distintos no pasa de $e^{-n(n-1)/2d}$, y si $n = c\\sqrt{d}$ tiende a $e^{-c^2/2}$. En el exponente están el número de parejas, $\\frac{n(n-1)}{2}$, y la probabilidad de que una coincida, $\\frac{1}{d}$. Para que haya coincidencia la mitad de las veces bastan $n \\approx 1.18\\,\\sqrt{d}$ personas: $22.5$ con $365$ días."
+ },
+ "descifrar_un_mensaje_al_azar.constante_desconocida": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "27239ab0cd71",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "A veces se conoce el peso $f$ de cada posibilidad, pero no la suma de todos los pesos. Al descifrar un mensaje, la probabilidad de cada clave es, por la fórmula de Bayes, $\\pi(\\text{clave}) = \\frac{f(\\text{clave})}{Z}$, donde $f$ es la probabilidad del texto que da esa clave y $Z$ es la suma de $f$ en todas las claves. Calcular $f$ para una es inmediato; calcular $Z$ son $10^{28}$ sumandos. La distribución se conoce salvo un factor inalcanzable."
+ },
+ "descifrar_un_mensaje_al_azar.equilibrio_detallado": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "c2e81947175d",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Que un reparto $\\pi$ no cambie exige que de cada estado salgan tantos como entran. Se puede pedir algo más fuerte: que entre cada dos estados pasen tantos en un sentido como en el otro. Una distribución $\\pi$ y una cadena de matriz $P$ están en equilibrio detallado si $\\pi(x)\\,P(x, y) = \\pi(y)\\,P(y, x)$ para cada par de estados. Es una condición fácil de comprobar, porque solo hay que mirar los estados de dos en dos."
+ },
+ "descifrar_un_mensaje_al_azar.equilibrio_estacionaria": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "c2e81947175d",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Si una distribución $\\pi$ y una cadena de matriz $P$ cumplen $\\pi(x)\\,P(x, y) = \\pi(y)\\,P(y, x)$ para cada par de estados, entonces $\\pi$ es estacionaria: $\\pi P = \\pi$. Basta sumar en $x$: $\\sum_x \\pi(x)\\,P(x, y) = \\pi(y)\\sum_x P(y, x) = \\pi(y)$. Así, en lugar de resolver un sistema con una ecuación por estado, se comprueba una igualdad mirando solo dos."
+ },
+ "descifrar_un_mensaje_al_azar.metropolis": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "7e00620df6c5",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Se quiere pasear por un conjunto finito visitando cada estado en proporción a un peso $f > 0$, sin conocer la suma $Z$ de todos los pesos. Desde $x$ se propone $y$ con una regla simétrica, $q(x, y) = q(y, x)$, y se acepta con probabilidad $\\min\\left(1, \\frac{f(y)}{f(x)}\\right)$; si no, se queda en $x$. Entonces $\\frac{f}{Z}$ es estacionaria. Si se puede llegar de cualquier estado a cualquier otro, y en alguno es posible quedarse, la cadena tiende a ella. Solo se usa un cociente de pesos, y en él $Z$ desaparece."
+ },
+ "el_autobus_que_siempre_tarda.exponencial": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "79c4c941eff8",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "El tiempo $T$ que falta hasta la siguiente llegada, cuando las llegadas ocurren al azar con un ritmo $\\lambda$, cumple $P(T > t) = e^{-\\lambda t}$ para todo $t \\ge 0$: que tarde más de $t$ es que no haya ninguna en ese tiempo. Su densidad es $f(t) = \\lambda e^{-\\lambda t}$ y su media, $\\frac{1}{\\lambda}$. Los tiempos cortos son los más frecuentes. La distribución de Poisson cuenta cuántas llegadas hay en un tiempo fijo; la exponencial, cuánto se tarda hasta la siguiente."
+ },
+ "el_autobus_que_siempre_tarda.poisson": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "1278919e447b",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Cuando hay muchísimas ocasiones de que ocurra algo, cada una muy improbable, y una media moderada $\\lambda$, el número $N$ de veces que ocurre sigue la distribución de Poisson: $P(N = k) = e^{-\\lambda}\\,\\frac{\\lambda^k}{k!}$, para $k = 0, 1, 2, \\ldots$ Su media es $\\lambda$, y la probabilidad de que no ocurra ninguna vez, $e^{-\\lambda}$. Es el límite de los aciertos en $n$ intentos independientes de probabilidad $\\frac{\\lambda}{n}$, cuando $n$ crece."
+ },
+ "el_autobus_que_siempre_tarda.proceso_poisson": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "79c4c941eff8",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Unas llegadas que ocurren cuando quieren, sin horario, forman un *proceso de Poisson* de ritmo $\\lambda$ si cumplen dos condiciones: el número de llegadas en un intervalo de duración $t$ sigue la distribución de Poisson de media $\\lambda t$, y los números de llegadas en intervalos que no se solapan son independientes. El tiempo hasta la siguiente llegada es entonces exponencial de media $\\frac{1}{\\lambda}$. Unos autobuses que pasan al azar, uno cada diez minutos de media, son un ejemplo."
+ },
+ "el_autobus_que_siempre_tarda.sesgo_inspeccion": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "c22eaa2ad4bb",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Quien llega en un momento cualquiera no elige un hueco al azar entre los huecos: los largos ocupan más tiempo y salen más. Si unos huecos de duraciones $x_1, \\ldots, x_n$, con media $\\mu$ y varianza $\\sigma^2$, cubren un tiempo $L$, se cae en el $i$ con probabilidad $\\frac{x_i}{L}$. El hueco en que se cae dura de media $\\mu + \\frac{\\sigma^2}{\\mu}$, y se espera la mitad de eso. Solo si todos los huecos son iguales se espera la mitad del hueco medio."
+ },
+ "elegir_una_cuerda_al_azar.cambio_variable": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "85bdb4ac1731",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Al transformar una variable $X$ con una función $g$, la probabilidad se redistribuye: donde $g$ estira el eje, la densidad adelgaza, y donde lo aprieta, engorda. Si $g$ es derivable y estrictamente monótona donde $X$ toma valores, con inversa $h$, la variable $Y = g(X)$ tiene densidad $f_Y(y) = f_X(h(y))\\,|h'(y)|$. Si el lado de un cuadrado es uniforme entre $0$ y $2$, su área tiene densidad $\\frac{1}{4\\sqrt{y}}$ entre $0$ y $4$: las áreas pequeñas son más frecuentes."
+ },
+ "elegir_una_cuerda_al_azar.densidad": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "b175e4a61eea",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "En el azar continuo ningún valor concreto tiene probabilidad positiva, y se pregunta por intervalos. Una variable $X$ es continua si hay una función $f \\ge 0$, su densidad, con $P(a \\le X \\le b) = \\int_a^b f(x)\\,dx$. El área total bajo $f$ es $1$. La densidad no es una probabilidad, y puede valer más que $1$: dice cuánto se amontona la probabilidad cerca de cada punto. La función de distribución es $F(x) = P(X \\le x)$, y su derivada es $f$ donde esta es continua."
+ },
+ "elegir_una_cuerda_al_azar.media_funcion": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "6abc32d4a5a5",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para calcular la media de una función de $X$ no hace falta buscar antes la densidad de esa función. Si $X$ tiene densidad $f$ y la integral converge absolutamente, $E[g(X)] = \\int g(x)\\,f(x)\\,dx$: cada valor $g(x)$ cuenta con el peso que tiene $x$. Así, la longitud media de una cuerda de una circunferencia de radio $1$ se obtiene de la densidad de su distancia $D$ al centro, porque la longitud es $2\\sqrt{1 - D^2}$."
+ },
+ "elegir_una_cuerda_al_azar.uniforme": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "b175e4a61eea",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Elegir un punto de un intervalo $(a, b)$ sin preferencias es tomar una variable con densidad constante, $f(x) = \\frac{1}{b - a}$ dentro del intervalo y $0$ fuera. Entonces la probabilidad de caer en un trozo es proporcional a su longitud, y no depende de dónde esté. Ningún punto concreto tiene probabilidad positiva; solo la tienen los intervalos. Entre $0$ y $1$, la probabilidad de caer en un trozo es exactamente lo que mide."
+ },
+ "fabricar_azar.cuantil": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "811491607b75",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "La función de distribución $F(x) = P(X \\le x)$ sube de $0$ a $1$. Recorrerla al revés, de la altura al valor, es aplicar la función cuantil, $Q(u) = \\min\\{x : F(x) \\ge u\\}$ para $0 < u < 1$: el primer lugar donde la curva alcanza la altura $u$. Si $F$ es continua y creciente, $Q$ es su inversa; la definición sirve también cuando hay tramos llanos o saltos, como en un dado."
+ },
+ "fabricar_azar.pseudoaleatorios": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "f681869e336c",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Una máquina hace siempre lo mismo con los mismos datos, y aun así puede producir números que parecen elegidos al azar. Se parte de una semilla y se repite una cuenta: multiplicar por $16\\,807$ y quedarse con el resto al dividir entre $2\\,147\\,483\\,647$. Dos semillas vecinas dan enseguida valores que no se parecen, y la media, la varianza y el histograma son los de números uniformes entre $0$ y $1$. Si se vuelve a empezar con la misma semilla, sale lo mismo."
+ },
+ "fabricar_azar.rechazo": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "3e8b5873fb70",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para obtener valores con una densidad proporcional a $f$, con $0 \\le f(x) \\le c$ entre $a$ y $b$, se lanzan puntos uniformes al rectángulo de base $[a, b]$ y altura $c$, se descartan los que caen por encima de la curva y se toma la abscisa del primero que cae debajo. Si $A$ es el área bajo $f$, el valor obtenido tiene densidad $\\frac{f(x)}{A}$, y hacen falta de media $\\frac{c\\,(b - a)}{A}$ lanzamientos. No es necesario conocer $A$."
+ },
+ "fabricar_azar.transformada_inversa": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "811491607b75",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Cualquier distribución se puede fabricar con un solo número uniforme. Si $U$ es uniforme entre $0$ y $1$, y $Q$ es la función cuantil de la distribución que se busca, de función de distribución $F$, la variable $Q(U)$ tiene función de distribución $F$. La razón es que $Q(U) \\le x$ equivale a $U \\le F(x)$, que tiene probabilidad $F(x)$. Para un dado, es repartir el intervalo en seis trozos iguales y ver en cuál cae $U$."
+ },
+ "la_apuesta_de_mere.al_menos_una_vez": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "82037ecd5a57",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Si se hacen $n$ intentos independientes y en cada uno se acierta con probabilidad $p$, la probabilidad de acertar alguna vez es $1 - (1 - p)^n$. El camino es contar lo contrario: no acertar nunca es fallar los $n$ intentos, cada fallo tiene probabilidad $1 - p$, y como son independientes se multiplican. Sacar algún seis en cuatro tiradas de un dado tiene probabilidad $1 - \\left(\\frac{5}{6}\\right)^4 \\approx 0.518$."
+ },
+ "la_apuesta_de_mere.espacio_muestral": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0a9297d58645",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Antes de hablar de probabilidades hay que hacer la lista de todo lo que puede ocurrir. Ese conjunto de resultados posibles de un experimento es el *espacio muestral*, $\\Omega$. Un suceso es un subconjunto de $\\Omega$: el de los resultados en los que ocurre algo. Si se tira un dado cuatro veces, un resultado es una lista de cuatro números, como $(2, 6, 1, 6)$, y $\\Omega$ tiene $6 \\cdot 6 \\cdot 6 \\cdot 6 = 1296$ resultados."
+ },
+ "la_apuesta_de_mere.probabilidad": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0a9297d58645",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "A cada suceso $A$ se le asigna un número $P(A)$ que se comporta como una proporción. Son tres condiciones, los axiomas de Kolmogórov: $P(A) \\ge 0$; $P(\\Omega) = 1$, donde $\\Omega$ es el conjunto de todos los resultados; y, si los sucesos $A_1, A_2, \\ldots$ no pueden ocurrir a la vez dos a dos, $P(A_1 \\cup A_2 \\cup \\cdots) = P(A_1) + P(A_2) + \\cdots$. La tercera solo permite sumar probabilidades cuando los sucesos son incompatibles."
+ },
+ "la_apuesta_de_mere.reglas_probabilidad": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "907e49f62107",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "De los axiomas salen tres reglas que valen para sucesos cualesquiera. La de lo contrario: $P(A^c) = 1 - P(A)$, donde $A^c$ es que no ocurra $A$. La de la unión: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$, que descuenta lo que se ha contado dos veces. Y la cota de la suma: $P(A_1 \\cup \\cdots \\cup A_n) \\le P(A_1) + \\cdots + P(A_n)$. Sumar oportunidades no da la probabilidad, sino un tope, que es bueno cuando los solapes son raros."
+ },
+ "la_apuesta_de_mere.resultados_igual_probables": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0a9297d58645",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Cuando un experimento tiene una cantidad finita de resultados y todos pesan lo mismo, calcular una probabilidad es contar: $P(A)$ es el número de resultados de $A$ dividido entre el número de resultados de $\\Omega$. Se deduce de los axiomas: si hay $m$ resultados con la misma probabilidad $q$, $mq = 1$, así que $q = \\frac{1}{m}$. En cuatro tiradas de un dado equilibrado hay $1296$ listas, y ninguna tiene ventaja sobre otra."
+ },
+ "la_campana_aparece_sola.area_campana": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0209f356091e",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "El área bajo la curva $e^{-x^2/2}$ es $\\sqrt{2\\pi}$, y por eso la densidad de la normal estándar lleva delante el factor $\\frac{1}{\\sqrt{2\\pi}}$. Se calcula elevando la integral al cuadrado: aparece $e^{-(x^2 + y^2)/2}$, que solo depende de la distancia al centro, y en coordenadas polares la cuenta es inmediata. El $\\pi$ viene, pues, de una circunferencia. Con ese factor, la media es $0$, por simetría, y la varianza, $1$."
+ },
+ "la_campana_aparece_sola.normal": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0209f356091e",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "La campana es la densidad $\\varphi(x) = \\frac{1}{\\sqrt{2\\pi}}\\,e^{-x^2/2}$, y la variable que la tiene se llama normal estándar: su media es $0$ y su varianza, $1$. Si $Z$ es normal estándar, $\\mu + \\sigma Z$ es normal de media $\\mu$ y desviación típica $\\sigma$, y se escribe $N(\\mu, \\sigma^2)$. Al tomar dos independientes como coordenadas de un punto se obtiene una nube redonda, sin direcciones preferidas, y de ahí que la suma de normales independientes sea también normal."
+ },
+ "la_campana_aparece_sola.suma_normales": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0209f356091e",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Las normales forman una familia que no cambia al sumar. Si $X$ es $N(\\mu_1, \\sigma_1^2)$, $Y$ es $N(\\mu_2, \\sigma_2^2)$ y son independientes, $X + Y$ es $N(\\mu_1 + \\mu_2,\\ \\sigma_1^2 + \\sigma_2^2)$: se suman las medias y las varianzas, y la forma se conserva. La razón es geométrica. Dos normales estándar independientes, como coordenadas de un punto, dan una nube redonda, y una suma de ellas es una coordenada de esa nube girada, que tiene el mismo aspecto."
+ },
+ "la_campana_aparece_sola.tcl": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "35d60468a201",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Sean $X_1, X_2, \\ldots$ independientes y con la misma distribución, de media $\\mu$ y desviación típica $\\sigma > 0$ finita. La probabilidad de que la suma tipificada, $\\frac{X_1 + \\cdots + X_n - n\\mu}{\\sigma\\sqrt{n}}$, esté entre $a$ y $b$ tiende al área bajo la campana entre $a$ y $b$, $\\int_a^b \\varphi(x)\\,dx$. No importa la forma de lo que se suma: la suma recuerda la media y la varianza, y olvida lo demás. En la demostración se cambian los sumandos por normales, uno a uno, sin que apenas se note."
+ },
+ "la_campana_aparece_sola.tipificar": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "30a4d60b58d0",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para comparar azares distintos en la misma escala, cada valor se mide en desviaciones típicas desde su media: a un valor se le resta la media y se divide entre la desviación típica. La suma de $n$ valores independientes de media $\\mu$ y desviación típica $\\sigma$ se tipifica restando $n\\mu$ y dividiendo entre $\\sigma\\sqrt{n}$. Así se ponen juntas las sumas de un dado, de un dado desequilibrado y de unos tiempos de espera, y las tres se reparten casi igual."
+ },
+ "la_misma_media_distinto_riesgo.chebyshev": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "677bb4f037f8",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "La desviación típica pone un tope a la probabilidad de alejarse de la media. Si $X$ tiene media $\\mu$ y desviación típica $\\sigma$, para todo $d > 0$ se cumple $P(|X - \\mu| \\ge d) \\le \\frac{\\sigma^2}{d^2}$; es decir, apartarse $k$ desviaciones típicas o más tiene probabilidad $\\frac{1}{k^2}$ como mucho. Vale para cualquier variable con varianza finita, tenga la forma que tenga. Se obtiene aplicando la desigualdad de Márkov a $(X - \\mu)^2$."
+ },
+ "la_misma_media_distinto_riesgo.covarianza": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "5a56e6df9603",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Al sumar dos variables $X$ e $Y$, de medias $\\mu$ y $\\nu$, importa si se apartan de ellas a la vez. Lo mide $\\operatorname{Cov}(X, Y) = E\\left[(X - \\mu)(Y - \\nu)\\right] = E[XY] - \\mu\\nu$: es positiva cuando tienden a apartarse hacia el mismo lado, y negativa cuando lo hacen hacia lados opuestos. Si son independientes, vale $0$. Lo contrario no es cierto: con covarianza cero, una puede depender por completo de la otra, como $Y = X^2$ cuando $X$ vale $-1$, $0$ o $1$ con igual probabilidad."
+ },
+ "la_misma_media_distinto_riesgo.ley_raiz": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "d6f14b068108",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Sean $X_1, \\ldots, X_n$ independientes, con media $\\mu$ y desviación típica $\\sigma$. Su suma tiene media $n\\mu$ y desviación típica $\\sigma\\sqrt{n}$; su media, $\\overline{X}_n$, tiene media $\\mu$ y desviación típica $\\frac{\\sigma}{\\sqrt{n}}$. La raíz aparece porque lo que se suma son las varianzas. En términos absolutos la suma se aparta cada vez más, pero lo esperado crece como $n$, que es más rápido, y en proporción se aparta cada vez menos."
+ },
+ "la_misma_media_distinto_riesgo.markov_desigualdad": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "677bb4f037f8",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Con solo la media ya se puede acotar una probabilidad. Si $Y \\ge 0$ y $c > 0$, entonces $P(Y \\ge c) \\le \\frac{E[Y]}{c}$. Es una cuestión de reparto: si la media de una clase es un $3$, no puede haber más de la mitad con un $6$ o más, porque ellos solos ya subirían la media por encima. Se demuestra tomando medias en $c\\,I \\le Y$, donde $I$ vale $1$ si $Y \\ge c$ y $0$ si no."
+ },
+ "la_misma_media_distinto_riesgo.varianza": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ee29c55902a2",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Dos juegos con la misma media pueden tener riesgos muy distintos. La varianza mide cuánto se aparta $X$ de su media $\\mu$, promediando el cuadrado de la distancia: $V(X) = E\\left[(X - \\mu)^2\\right]$. Su raíz, $\\sigma = \\sqrt{V(X)}$, es la desviación típica, y se mide en las mismas unidades que $X$. Para calcularla, $V(X) = E[X^2] - E[X]^2$; y al cambiar de escala, $V(aX + b) = a^2\\,V(X)$. Una apuesta que da $+120$ o $-100$ con igual probabilidad tiene media $10$ y desviación típica $110$."
+ },
+ "la_misma_media_distinto_riesgo.varianza_suma": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "5a56e6df9603",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Las medias se suman siempre; las varianzas, no. En general, $V(X + Y) = V(X) + V(Y) + 2\\operatorname{Cov}(X, Y)$, donde el último término cuenta si las dos variables se apartan de su media hacia el mismo lado. Cuando $X$ e $Y$ son independientes, la covarianza es cero y queda $V(X + Y) = V(X) + V(Y)$: si una se aparta hacia arriba, la otra empuja unas veces en un sentido y otras en el contrario, y de media no empuja hacia ninguno."
+ },
+ "la_ruina_del_jugador.paseo_azar": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "b002bfa684ce",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Alguien se mueve al azar, un paso cada vez: por una calle, a izquierda o derecha; por una ciudad cuadriculada, eligiendo en cada cruce; o por el espacio, en tres dimensiones. Tras $n$ pasos está a una distancia de unos $\\sqrt{n}$ del origen. La probabilidad de estar en el origen tras $2n$ pasos por la calle es $u_{2n} = \\binom{2n}{n} 4^{-n}$, aproximadamente $\\frac{1}{\\sqrt{\\pi n}}$. En la calle y en la ciudad se vuelve siempre al origen; en el espacio, puede que no."
+ },
+ "la_ruina_del_jugador.primer_paso": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "3190b1236bbd",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un proceso que va paso a paso, y cuyo futuro depende solo de dónde está ahora, se puede estudiar sin seguir los caminos: basta con mirar qué ocurre a continuación. Si $h(k)$ es la probabilidad de llegar a $N$ euros antes que a cero teniendo $k$, y cada apuesta se gana con probabilidad $p$ y se pierde con $q = 1 - p$, entonces $h(k) = p\\,h(k+1) + q\\,h(k-1)$, con $h(0) = 0$ y $h(N) = 1$. Cada cantidad queda relacionada con sus vecinas."
+ },
+ "la_ruina_del_jugador.ruina": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "3190b1236bbd",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Apostando de uno en uno, con probabilidad $p$ de ganar y $q = 1 - p$ de perder, quien tiene $k$ llega a $N$ antes de arruinarse con probabilidad $\\frac{k}{N}$ si el juego es justo, y $\\frac{r^k - 1}{r^N - 1}$, con $r = \\frac{q}{p}$, si no lo es. La partida termina con probabilidad $1$. En la ruleta, una desventaja pequeña se acumula como un interés compuesto: de euro en euro, pasar de $50$ a $100$ euros tiene probabilidad $0.063$."
+ },
+ "no_hay_sistema_que_gane.esperanza_condicionada": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "684cdb553758",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Sabido lo que ha salido en las $n$ primeras tiradas, $X_1, \\ldots, X_n$, todavía quedan muchas continuaciones posibles. La media de una cantidad $M_{n+1}$ entre todas ellas se escribe $E[M_{n+1} \\mid X_1, \\ldots, X_n]$, y depende de lo que ya ha pasado. Al promediarla sobre todo lo que ha podido pasar se recupera la media de siempre, $E[M_{n+1}]$. Con ella se dice con precisión qué es un juego justo."
+ },
+ "no_hay_sistema_que_gane.martingala": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "684cdb553758",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un juego es justo si, estés como estés y vengas de donde vengas, de media te quedas igual. En símbolos, una sucesión $M_0, M_1, M_2, \\ldots$ es una martingala si $M_n$ depende solo de las $n$ primeras tiradas y $E[M_{n+1} \\mid X_1, \\ldots, X_n] = M_n$. Promediando sobre todo lo que ha podido pasar, $E[M_{n+1}] = E[M_n]$, y por tanto $E[M_n] = M_0$ para todo $n$."
+ },
+ "no_hay_sistema_que_gane.parada_opcional": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "dabb5027dc54",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Tampoco sirve irse a tiempo de un juego justo. Si $M_n$ es una martingala y $T$ un tiempo de parada, $E[M_T] = M_0$ cuando se cumple alguna de estas condiciones: hay un límite de tiempo, $T \\le N$; se acaba con probabilidad $1$ y hasta entonces $M_n$ está acotada; o bien $E[T]$ es finita y los cambios de $M_n$ están acotados. La idea es que parar es un sistema más: apostar $0$ desde ese momento."
+ },
+ "no_hay_sistema_que_gane.sistema_juego": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ebdc645cfe55",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Cualquier manera de apostar, por complicada que sea, es una sucesión de apuestas $A_1, A_2, \\ldots$ en la que $A_{n+1}$ se calcula con las tiradas ya conocidas, $X_1, \\ldots, X_n$, y está acotada para cada $n$. El dinero tras $n$ tiradas es $D_n = D_0 + \\sum_{k=1}^n A_k X_k$. Caben doblar al perder, esperar a una racha o retirarse, que es apostar $0$. Lo único que no se permite es apostar según una tirada que aún no ha salido."
+ },
+ "no_hay_sistema_que_gane.sistema_justo": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ebdc645cfe55",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "En un juego justo, con cualquier sistema de apuestas, el dinero $D_n$ es una martingala, y $E[D_n] = D_0$: ningún sistema gana ni pierde, de media. La razón cabe en una línea. Conocidas las $n$ primeras tiradas, la apuesta $A_{n+1}$ ya es un número fijado, y la tirada siguiente, independiente del pasado, tiene media $0$: $E[D_{n+1} \\mid X_1, \\ldots, X_n] = D_n + A_{n+1}\\,E[X_{n+1}] = D_n$."
+ },
+ "no_hay_sistema_que_gane.tiempo_parada": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "dabb5027dc54",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Irse de un juego en el momento que convenga exige decidirlo con lo que se sabe. Un tiempo aleatorio $T$ es un tiempo de parada si, para cada $n$, saber si $T \\le n$ depende solo de las $n$ primeras tiradas. «La primera vez que gane $100$ €» lo es. «Justo antes de la peor racha de la noche» no lo es, porque para saberlo habría que ver el futuro."
+ },
+ "olvidar_el_principio.acoplamiento": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "1e9dc681f935",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Para comparar una cadena que sale de $x$ con otra que sale de $x'$ se las hace pasear a la vez. Van cada una por su cuenta hasta que coinciden en un estado, y desde ese momento dan los mismos pasos. Cada una, mirada por separado, sigue siendo la misma cadena. Si ya han coincidido, están en el mismo sitio, de modo que la diferencia entre sus repartos tras $n$ pasos no supera la probabilidad de que aún no hayan coincidido."
+ },
+ "olvidar_el_principio.cadena_markov": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ba7bf0702096",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Una sucesión $X_0, X_1, X_2, \\ldots$ de estados, tomados de un conjunto finito, es una cadena de Márkov de matriz $P$ si la probabilidad de pasar a $y$, conocida toda la historia, depende solo del estado actual $x$ y vale $P(x, y)$. Las filas de $P$ suman $1$. Si $\\pi_n$ es el vector fila con las probabilidades de estar en cada estado tras $n$ pasos, $\\pi_{n+1} = \\pi_n P$, y por tanto $\\pi_n = \\pi_0 P^n$. Un sistema con memoria se convierte en uno sin ella ampliando lo que se entiende por estado."
+ },
+ "olvidar_el_principio.cadena_regular": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "1e9dc681f935",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Hay cadenas de Márkov en las que se puede ir de cualquier estado a cualquier otro en un mismo número de pasos. Se llaman regulares: existe un $m$ con $P^m(x, y) > 0$ para todos los estados $x$ e $y$. Es algo más que poder llegar de todas partes a todas partes, porque hay que poder hacerlo a la vez. Equivale a que la cadena sea *irreducible* y aperiódica, es decir, que no vaya a un ritmo fijo."
+ },
+ "olvidar_el_principio.convergencia_cadenas": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "1e9dc681f935",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Una cadena regular olvida de dónde salió. Si su matriz es $P$, tiene una única distribución estacionaria $\\pi$, y para cualquier comienzo $x$ y todo estado $y$ se cumple $P^n(x, y) \\to \\pi(y)$, con una diferencia que baja exponencialmente. La demostración pone a pasear a dos a la vez, desde comienzos distintos: acaban coincidiendo, y desde entonces dan los mismos pasos y no se distinguen."
+ },
+ "olvidar_el_principio.estacionaria": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "78fb95a04427",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un reparto $\\pi$ de probabilidades entre los estados de una cadena de matriz $P$ es estacionario si un paso lo deja igual: $\\pi P = \\pi$, es decir, $\\pi(y) = \\sum_x \\pi(x)\\,P(x, y)$ para todo $y$. Si mil personas se mueven a la vez según la cadena, no significa que nadie se mueva, sino que de cada estado salen tantas como entran. En una web por la que se navega al azar, $\\pi$ mide la importancia de cada página."
+ },
+ "por_que_funciona_simular.cauchy": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "637c2ae18e19",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un faro situado a un kilómetro de una costa recta gira y se enciende apuntando en un ángulo uniforme. El punto iluminado, $X = \\tan\\Theta$, tiene la densidad $f(x) = \\frac{1}{\\pi(1 + x^2)}$, que es la distribución de Cauchy. Es simétrica y se parece a una campana, pero baja tan despacio por los lados que no tiene esperanza. Al promediar $n$ valores, siempre queda una probabilidad cercana a $0.47$ de que uno solo mueva la media en una unidad o más."
+ },
+ "por_que_funciona_simular.ley_debil": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "1245a2cbfa63",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Si $X_1, X_2, \\ldots$ son independientes, con la misma media $\\mu$ y la misma desviación típica $\\sigma$, la media $\\overline{X}_n$ de las $n$ primeras cumple, para todo margen $\\varepsilon > 0$, $P\\left(|\\overline{X}_n - \\mu| \\ge \\varepsilon\\right) \\le \\frac{\\sigma^2}{n\\,\\varepsilon^2} \\to 0$. No dice que la media sea $\\mu$, ni que esté cerca con seguridad, sino que estar lejos es cada vez más improbable. Se dice que $\\overline{X}_n$ converge en probabilidad a $\\mu$. En particular, las frecuencias se acercan a las probabilidades."
+ },
+ "preguntar_a_mil.intervalo_confianza": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ef58a27c7d9c",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Al estimar un número desconocido $p$ se da un intervalo calculado con los datos que, sea cual sea $p$, lo contiene con una probabilidad fijada, por ejemplo $0.95$. Lo aleatorio es el intervalo, y no $p$. El $95\\,\\%$ habla del método: de cada cien intervalos calculados así, unos noventa y cinco contienen la verdad. De uno concreto solo se puede decir que la contiene o que no, sin saber cuál de las dos cosas ocurre."
+ },
+ "preguntar_a_mil.margen_encuesta": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "ef58a27c7d9c",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Se pregunta a $n$ personas al azar en una población en la que una proporción $p$ está a favor. La proporción observada, $\\hat{p}$, tiene media $p$ y desviación típica $\\sqrt{\\frac{p(1-p)}{n}} \\le \\frac{1}{2\\sqrt{n}}$. Para $n$ grande, se aparta de $p$ menos de $\\frac{0.98}{\\sqrt{n}}$ con probabilidad cercana a $0.95$. Como regla práctica, el margen es $\\frac{1}{\\sqrt{n}}$: unos $3$ puntos con mil personas. El tamaño de la población no aparece."
+ },
+ "que_anade_la_medida.convergencia_monotona": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "80c9fd4d16df",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "¿Cuándo es la media de un límite el límite de las medias? Una garantía es que las variables crezcan: si $0 \\le X_1 \\le X_2 \\le \\cdots$ y $X_n \\to X$, entonces $E[X_n] \\to E[X]$. De ahí que, si las $Y_k$ no son negativas, $E\\left[\\sum_{k=1}^\\infty Y_k\\right] = \\sum_{k=1}^\\infty E[Y_k]$. Sin esa condición puede fallar: con $U$ uniforme entre $0$ y $1$, la variable que vale $n$ si $U < \\frac{1}{n}$ y $0$ si no tiende a $0$, y su media es siempre $1$."
+ },
+ "que_anade_la_medida.sigma_algebra": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "4c93c6de8d39d002cb5dac64",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un espacio de probabilidad es una terna $(\\Omega, \\mathcal{F}, P)$, en la que no todo subconjunto de $\\Omega$ tiene por qué ser un suceso. La familia $\\mathcal{F}$ de los que lo son contiene a $\\Omega$, al contrario de cada uno de sus miembros y a la unión de cada sucesión de ellos: es una $\\sigma$-álgebra. $P$ les asigna números no negativos, con $P(\\Omega) = 1$, y es aditiva en sucesiones de sucesos incompatibles. $\\mathcal{F}$ se puede leer también como una información: las preguntas que tienen respuesta."
+ },
+ "que_anade_la_medida.vitali": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "33f443f2af8a",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "No se puede dar una probabilidad a todos los subconjuntos de una circunferencia de manera que no cambie al girarlos. Se agrupan los puntos que se alcanzan con giros de una fracción racional de vuelta y se elige uno de cada grupo; el conjunto de los elegidos, girado de todas esas maneras, cubre la circunferencia con una sucesión de copias que pesan lo mismo. La suma de esas probabilidades iguales es $0$ o infinita, y nunca $1$."
+ },
+ "un_positivo_que_casi_nunca_lo_es.bayes": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "58390912cae0",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Se conoce con qué frecuencia produce una pista cada causa, $P(B \\mid H_i)$, y se quiere lo contrario: qué causa hay detrás de la pista. Si las $H_i$ son incompatibles y cubren todos los casos, $P(H_k \\mid B) = \\frac{P(H_k)\\,P(B \\mid H_k)}{\\sum_i P(H_i)\\,P(B \\mid H_i)}$. Con una enfermedad que tiene una de cada mil personas y una prueba que acierta en el $99\\,\\%$ de las enfermas y falla en el $5\\,\\%$ de las sanas, tras un positivo la probabilidad de estar enferma es $\\approx 0.019$."
+ },
+ "un_positivo_que_casi_nunca_lo_es.condicionada": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "0d4f16a8ee8e",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Saber que ha ocurrido $B$ cambia el grupo en el que se mira. Si $P(B) > 0$, la probabilidad de $A$ condicionada a $B$ es $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$: la proporción de casos de $B$ que están también en $A$. Con $B$ fijo cumple las reglas de cualquier probabilidad. Escrita como producto, $P(A \\cap B) = P(B)\\,P(A \\mid B)$. No se puede dar la vuelta a la barra: $P(A \\mid B)$ y $P(B \\mid A)$ tienen el mismo numerador y denominadores distintos."
+ },
+ "un_positivo_que_casi_nunca_lo_es.independencia": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "412a9fc56e1f",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Dos sucesos $A$ y $B$ son independientes si $P(A \\cap B) = P(A)\\,P(B)$. Cuando $P(B) > 0$, equivale a $P(A \\mid B) = P(A)$: saber que ha ocurrido $B$ no cambia la probabilidad de $A$. En una familia de sucesos se pide lo mismo a cualquier parte finita: que la probabilidad de que ocurran a la vez sea el producto. No hay que confundirlo con ser incompatibles: si dos sucesos no pueden ocurrir a la vez, saber que ha ocurrido uno lo dice todo del otro."
+ },
+ "un_positivo_que_casi_nunca_lo_es.probabilidad_total": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "58390912cae0",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "Un suceso $B$ se puede calcular por partes, causa a causa. Si $H_1, \\ldots, H_n$ son incompatibles dos a dos, tienen probabilidad positiva y entre todos cubren $\\Omega$, entonces $P(B) = \\sum_i P(H_i)\\,P(B \\mid H_i)$. La razón es que $B$ se parte en los trozos $B \\cap H_i$, que no se solapan. En una prueba médica, la probabilidad de dar positivo es lo que aportan las personas enfermas más lo que aportan las sanas."
+ },
+ "un_positivo_que_casi_nunca_lo_es.ventajas": {
+  "fecha": "2026-12-25 17:07",
+  "huella": "d1826e14c7a2",
+  "modelo": "claude-opus-5-6",
+  "revisado": true,
+  "texto": "La ventaja de una hipótesis $H$ es cuántas veces es más probable que su contraria, $\\frac{P(H)}{P(H^c)}$. Al llegar una pista $B$, la ventaja se multiplica por la fuerza de la pista, $\\frac{P(B \\mid H)}{P(B \\mid H^c)}$: cuántas veces más frecuente es $B$ cuando la hipótesis es cierta. Si un positivo aparece en el $99\\,\\%$ de las personas enfermas y en el $5\\,\\%$ de las sanas, multiplica la ventaja por unos $20$; partiendo de $1$ contra $999$, queda en $20$ contra $999$."
+ }
+}

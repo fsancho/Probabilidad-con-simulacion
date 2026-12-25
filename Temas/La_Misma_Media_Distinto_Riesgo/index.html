@@ -1,0 +1,434 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# La misma media, distinto riesgo
+
+En [Completar el álbum](../Completar_el_Album/index.html) aprendimos a calcular medias, y terminamos con una pregunta abierta: la media es una sola cifra, y nuestro álbum es uno solo. ¿Cuánto se puede apartar un caso de su media? En este capítulo le ponemos un número a esa distancia, la **varianza**, y descubrimos algo de mucho valor práctico: cuando se suman muchos azares que no se influyen, **casi todo el azar se cancela**.
+
+## El problema
+
+!!!note: Una apuesta favorable
+   Te ofrecen una apuesta a cara o cruz con una moneda equilibrada. Si sale cara, te devuelven $2.20$ € por cada euro que hayas puesto; si sale cruz, lo pierdes. Tienes $100$ €, y puedes jugarlos como quieras: todos a **una** moneda, o repartidos entre **cien** monedas, un euro en cada una. **¿Qué es mejor?**
+
+La herramienta del capítulo anterior no sabe qué contestar. Un euro apostado gana $1.20$ € o pierde $1$ €, cada cosa con probabilidad $\frac{1}{2}$, así que gana de media $0.10$ €. Por la linealidad, cien euros ganan de media $10$ €, **se repartan como se repartan**.
+
+La media es la misma, y sin embargo no parece lo mismo. A una sola moneda, la mitad de las veces lo pierdes todo.
+
+## La idea
+
+Antes de jugar, apuesta una cifra: si repartes los $100$ € entre cien monedas, ¿qué parte de las noches acabarás perdiendo dinero? Mueve después el deslizador para cambiar el reparto. En rojo, las noches en que se pierde; en gris queda el reparto anterior, para comparar.
+
+:::pieza apuestas partes=10
+
+Con una moneda solo hay dos resultados, y ninguno se parece a la media. Con diez, hay noches de todas clases. Con doscientas, casi todas se amontonan cerca de los $+10$ €. La media no se ha movido; lo que ha cambiado es **cuánto se apartan de ella** los resultados.
+
+¿Por qué? Porque para perder mucho con cien monedas tienen que salir cruces casi todas, y eso casi nunca ocurre: unas salen mal, otras salen bien, y se compensan.
+
+!!!observacion: La idea
+   Cuando se suman muchos azares que van cada uno por su lado, **unos empujan hacia arriba y otros hacia abajo, y se cancelan en buena parte**. La suma también se aparta de su media, pero mucho menos de lo que se apartaría si todos empujaran a la vez.
+
+«En buena parte» y «mucho menos» no son cantidades. La teoría de este capítulo consiste en averiguar **cuánto** se cancela.
+
+## Experimentar
+
+Empecemos por medir. La función `ganancia_repartida(dinero, partes)` juega una noche. Hacemos veinte mil noches con cuatro repartos.
+
+!!!code: Pruébalo: cuatro maneras de jugar cien euros
+   Los cuatro histogramas tienen la misma escala horizontal. La línea roja es la media.
+
+   ~~~~ Julia live
+   include("Apuestas.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(2026)
+   repartos = (1, 10, 100, 1000)
+   noches = [repetir(() -> ganancia_repartida(100, partes), 20_000)
+             for partes in repartos]
+
+   println("partes    media    noches en que se pierde")
+   for (partes, g) in zip(repartos, noches)
+       @printf("%6d %8.1f %15.1f %%\n", partes, mean(g), 100 * mean(pierde.(g)))
+   end
+
+   figuras = map(repartos, noches) do partes, g
+       histogram(g; bins = -105:5:125, normalize = :probability,
+                 legend = false, linecolor = :white,
+                 title = "partes: $partes", titlefontsize = 10)
+       vline!([mean(g)]; color = :firebrick, linewidth = 2)
+   end
+   plot(figuras...; layout = (2, 2), size = (650, 450))
+   ~~~~
+
+Las medias son todas de unos $10$ €. Las noches malas pasan de la mitad a casi ninguna. Nadie ha mejorado la apuesta: solo se ha repartido.
+
+Para ver la regla, falta medir la anchura de esos histogramas. Una forma razonable es preguntar **a qué distancia de la media cae, por término medio, una noche**.
+
+!!!code: Pruébalo: ¿cómo se estrecha?
+   Para cada reparto, la distancia media entre lo ganado y $10$ €. En la última columna, esa distancia multiplicada por $\sqrt{n}$, donde $n$ es el número de partes.
+
+   ~~~~ Julia live
+   Random.seed!(7)
+   println("  partes   distancia a la media   distancia · √n")
+   for partes in (1, 4, 16, 64, 256, 1024)
+       g = repetir(() -> ganancia_repartida(100, partes), 10_000)
+       distancia = mean(abs.(g .- 10))
+       @printf("%8d %15.2f %18.1f\n",
+               partes, distancia, distancia * sqrt(partes))
+   end
+   ~~~~
+
+Aquí hay una ley. Cada vez que se multiplica por **cuatro** el número de partes, la distancia se reduce más o menos a **la mitad**, y la última columna, salvo en la primera fila, apenas cambia. La cancelación no es completa, pero tiene un ritmo exacto: el de la raíz cuadrada. ¿De dónde sale una raíz cuadrada en un juego de cara o cruz?
+
+## La teoría
+
+### Medir la distancia a la media
+
+Sea $X$ una variable aleatoria con esperanza $\mu = E[X]$. Queremos resumir en un número lo lejos que suele caer de $\mu$. Promediar $X - \mu$ no sirve, porque lo que sobra por un lado falta por el otro: $E[X - \mu] = 0$ siempre. Hay que quitar el signo, y hay dos formas naturales: el valor absoluto, que es lo que hemos hecho en la simulación, o el cuadrado.
+
+!!!def:#varianza Varianza y desviación típica
+   La **varianza** de una variable aleatoria $X$ con esperanza $\mu$ es la media del cuadrado de su distancia a $\mu$:
+
+   $$V(X) = E\left[(X - \mu)^2\right]$$
+
+   Su raíz cuadrada, $\sigma = \sqrt{V(X)}$, es la **desviación típica**, y se mide en las mismas unidades que $X$.
+
+Para calcularla no hace falta la distribución de $(X - \mu)^2$: basta con recorrer los valores de $X$, $V(X) = \sum_x (x - \mu)^2\,P(X = x)$. Es otra manera de agrupar la misma suma, como en la demostración de la linealidad.
+
+El valor absoluto parece más natural, y como medida lo es. Se elige el cuadrado por una razón que se verá enseguida: **los cuadrados se pueden sumar**, y los valores absolutos no. La desviación típica deshace el cuadrado al final, para volver a hablar de euros y no de euros al cuadrado.
+
+!!!ejemplo:#una-moneda Cien euros a una moneda
+   La ganancia es $+120$ o $-100$, y su media, $10$. En los dos casos la distancia a la media es $110$, así que $V(X) = 110^2$ y $\sigma = 110$ €. Una media de $10$ € con una desviación de $110$ €: el azar es once veces mayor que lo que se gana.
+
+!!!proposicion:#cuentas-varianza Dos reglas para calcular
+   Si $X$ tiene varianza finita, y $a$ y $b$ son números,
+
+   $$V(X) = E[X^2] - E[X]^2 \qquad\text{y}\qquad V(aX + b) = a^2\, V(X)$$
+
+!!!demo: Demostración
+   Desarrollando el cuadrado y usando la linealidad, con $\mu$ constante, $E[(X - \mu)^2] = E[X^2] - 2\mu E[X] + \mu^2 = E[X^2] - \mu^2$.
+
+   Para la segunda, la media de $aX + b$ es $a\mu + b$, así que su distancia a la media es $aX + b - (a\mu + b) = a(X - \mu)$. Al elevar al cuadrado sale $a^2$ como factor común.
+
+La segunda regla dice algo que conviene leer despacio: **sumar** una cantidad fija mueve la media, pero no cambia la dispersión; **multiplicar** por $a$ multiplica la desviación típica por $|a|$.
+
+### Qué pasa al sumar
+
+Ahora la pregunta importante. Tomamos dos variables, $X$ e $Y$, con medias $\mu$ y $\nu$. ¿Cuál es la varianza de la suma? La distancia de $X + Y$ a su media es $(X - \mu) + (Y - \nu)$, y el cuadrado de una suma tiene **tres** términos:
+
+$$(X - \mu)^2 + (Y - \nu)^2 + 2\,(X - \mu)(Y - \nu)$$
+
+Los dos primeros dan las varianzas. El tercero es el que cuenta **si las dos van juntas**: es positivo cuando ambas se apartan hacia el mismo lado, y negativo cuando se apartan hacia lados opuestos. Su media merece un nombre.
+
+!!!def:#covarianza Covarianza
+   La **covarianza** de $X$ e $Y$, de medias $\mu$ y $\nu$, es
+
+   $$\operatorname{Cov}(X, Y) = E\left[(X - \mu)(Y - \nu)\right]$$
+
+Desarrollando el producto y usando la linealidad, $\operatorname{Cov}(X, Y) = E[XY] - \mu\nu$, que suele ser más cómoda para calcular.
+
+Falta decir qué es que dos variables no se influyan. Es lo mismo que para los sucesos: $X$ e $Y$ son **independientes** si $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ para todos los valores. Y $n$ variables lo son si la probabilidad de que tomen a la vez unos valores cualesquiera es siempre el producto de las probabilidades.
+
+!!!teorema:#varianza-suma Varianza de una suma
+   Si $X$ e $Y$ tienen varianza finita,
+
+   $$V(X + Y) = V(X) + V(Y) + 2 \operatorname{Cov}(X, Y)$$
+
+   y si además son **independientes**, entonces $\operatorname{Cov}(X, Y) = 0$ y $V(X + Y) = V(X) + V(Y)$.
+
+La primera parte ya está demostrada: es tomar medias en los tres términos. La segunda es la idea de la cancelación. Si $Y$ no sabe nada de $X$, entonces, cuando $X$ se aparta hacia arriba, $Y$ empuja unas veces hacia arriba y otras hacia abajo, y de media no empuja hacia ningún lado.
+
+!!!demo: Demostración de la segunda parte
+   Se recorre la tabla casilla a casilla, y la independencia separa cada probabilidad en dos factores:
+
+   $$\begin{aligned} \operatorname{Cov}(X, Y) &= \sum_{x, y} (x - \mu)(y - \nu)\, P(X = x)\, P(Y = y) \\ &= \left(\sum_x (x - \mu)\, P(X = x)\right)\left(\sum_y (y - \nu)\, P(Y = y)\right) \end{aligned}$$
+
+   y cada paréntesis es la media de una distancia con su signo, que vale $0$. (La suma doble se puede separar en un producto porque converge absolutamente.)
+
+Compara este teorema con la linealidad de la esperanza. Las medias se suman **siempre**. Las varianzas, solo cuando las covarianzas son cero. Aquí sí importa lo que pasa dentro de la tabla.
+
+!!!att: Covarianza cero no es independencia
+   Si $X$ vale $-1$, $0$ o $1$ con la misma probabilidad, e $Y = X^2$, la covarianza es $E[X^3] - E[X]\,E[X^2] = 0$. Y sin embargo $Y$ depende de $X$ por completo. La covarianza solo ve si las dos se apartan **hacia el mismo lado**, y hay muchas otras formas de depender.
+
+### Una raíz que es un teorema de Pitágoras
+
+Para variables independientes, la varianza de la suma es la suma de las varianzas. En términos de desviaciones típicas, que es lo que se mide en euros,
+
+$$\sigma_{X+Y} = \sqrt{\sigma_X^2 + \sigma_Y^2}$$
+
+Es el teorema de Pitágoras. Dos azares independientes se suman como los **catetos** de un triángulo rectángulo: el resultado es la hipotenusa, más corta que los dos catetos juntos. Si se movieran a la vez, irían en la misma dirección y las longitudes se sumarían sin más.
+
+:::pieza escena a=0..180@90 x=-1..7 y=-0.4..3.2 ejes=no O="punto(0, 0)" A="punto(3, 0)" B="punto(3 + 3*cos(pi*a/180), 3*sin(pi*a/180))" X="segmento(O, A, ancho=3, color=0)" Y="segmento(A, B, ancho=3, color=2)" S="flecha(O, B, color=1, ancho=3)" leyenda="ángulo entre los dos azares: {a}°"
+
+Mueve el ángulo. Los dos azares, el azul y el verde, tienen siempre la misma longitud, y la flecha roja es la suma. La covarianza hace el papel del ángulo: independientes, $90°$; de acuerdo en todo, $0°$; opuestos en todo, $180°$, y el azar desaparece ^[No es solo una imagen. Las variables con varianza finita forman un espacio vectorial en el que, si no se distinguen dos que se diferencian en una constante, la covarianza actúa como un producto escalar, y la desviación típica, como la longitud. El coseno del ángulo, $\frac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y}$, es la **correlación**.].
+
+Con $n$ catetos iguales, uno detrás de otro y cada uno perpendicular a los anteriores, la longitud final es $\sqrt{n}$ veces la de uno. Esa es la raíz que buscábamos.
+
+!!!teorema:#raiz La ley de la raíz de $n$
+   Sean $X_1, \ldots, X_n$ independientes, todas con media $\mu$ y desviación típica $\sigma$. Su suma $S_n$ y su media $\overline{X}_n = \frac{S_n}{n}$ cumplen
+
+   | | Esperanza | Desviación típica |
+   |:---:|:---:|:---:|
+   | Suma, $S_n$ | $n\mu$ | $\sigma\sqrt{n}$ |
+   | Media, $\overline{X}_n$ | $\mu$ | $\dfrac{\sigma}{\sqrt{n}}$ |
+
+!!!demo: Demostración
+   Las esperanzas salen de la linealidad. Al desarrollar el cuadrado de la suma de las $n$ distancias aparecen los $n$ cuadrados y todos los productos cruzados; la media de cada producto cruzado es una covarianza, y vale $0$ por el [[#varianza-suma]]. Quedan los cuadrados: $V(S_n) = n\sigma^2$. Al dividir entre $n$, por la [[#cuentas-varianza]], $V(\overline{X}_n) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}$. Las raíces cuadradas dan la tabla.
+
+Las dos filas cuentan la misma historia desde dos sitios. La suma se aparta de su media **cada vez más** en términos absolutos, como $\sqrt{n}$. Pero lo que se espera ganar crece como $n$, que es mucho más rápido, y por eso **en proporción** se aparta cada vez menos.
+
+### De la desviación a la probabilidad
+
+Sabemos ya que con cien partes la desviación típica es $\frac{110}{\sqrt{100}} = 11$ €. Lo que nos preocupaba, sin embargo, era perder dinero, es decir, una **probabilidad**. Hace falta un puente entre las dos cosas, y se construye en dos pasos muy cortos.
+
+!!!proposicion:#markov Desigualdad de Márkov
+   Si $Y \ge 0$ y $c > 0$, entonces $P(Y \ge c) \le \dfrac{E[Y]}{c}$.
+
+La idea es de reparto: si la media de una clase es un $3$, no puede haber más de la mitad con un $6$ o más, porque ellos solos ya subirían la media por encima.
+
+!!!demo: Demostración
+   Sea $I$ la variable que vale $1$ si $Y \ge c$ y $0$ si no. Siempre se cumple $c\,I \le Y$: si $I = 0$, porque $Y \ge 0$; si $I = 1$, porque entonces $Y \ge c$. Tomando medias, $c\,P(Y \ge c) \le E[Y]$.
+
+!!!teorema:#chebyshev Desigualdad de Chebyshev
+   Si $X$ tiene media $\mu$ y desviación típica $\sigma$, para todo $d > 0$
+
+   $$P(|X - \mu| \ge d) \le \frac{\sigma^2}{d^2}$$
+
+   Dicho de otra forma: la probabilidad de apartarse $k$ desviaciones típicas o más es, como mucho, $\frac{1}{k^2}$.
+
+!!!demo: Demostración
+   Apartarse al menos $d$ es lo mismo que cumplir $(X - \mu)^2 \ge d^2$. Se aplica la [[#markov]] a la variable $Y = (X - \mu)^2$, que no es negativa y cuya media es, por definición, $\sigma^2$.
+
+Lo notable de Chebyshev es lo poco que pide. Vale para **cualquier** variable con varianza finita, tenga la forma que tenga. Es lo que justifica llamar a $\sigma$ medida del riesgo: con solo ese número, algo se puede asegurar.
+
+!!!ejemplo:#cota-perder ¿Cuántas partes para dormir tranquilo?
+   Perder dinero exige apartarse más de $10$ € de la media. Con $n$ partes, $\sigma = \frac{110}{\sqrt{n}}$, y por Chebyshev
+
+   $$P(\text{perder}) \le \frac{110^2 / n}{10^2} = \frac{121}{n}$$
+
+   Con $n = 2420$ partes queda **garantizado** que se pierde, como mucho, el $5\,\%$ de las noches. No ha hecho falta saber nada de la distribución.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la desviación, medida y calculada
+   La desviación típica de $20\,000$ noches simuladas, junto a $\frac{110}{\sqrt{n}}$.
+
+   ~~~~ Julia live
+   Random.seed!(12)
+   println("de una moneda: ", desviacion([120, -100], [0.5, 0.5]))
+   println("  partes   simulada    110/√n")
+   for partes in (1, 10, 100, 1000)
+       g = repetir(() -> ganancia_repartida(100, partes), 20_000)
+       @printf("%8d %10.2f %9.2f\n", partes, std(g), 110 / sqrt(partes))
+   end
+   ~~~~
+
+La ley de la raíz se cumple con mucha precisión. Con Chebyshev la comparación es distinta, porque no promete el valor exacto sino un tope. ¿Cómo de ajustado?
+
+!!!code: Pruébalo: la cota y la verdad
+   `probabilidad_perder(partes)` calcula la probabilidad exacta, sumando la de cada número de caras con el que no se recupera el dinero.
+
+   ~~~~ Julia live
+   println("  partes    exacta   Chebyshev (121/n)")
+   for partes in (10, 100, 400, 1000, 2420)
+       @printf("%8d %9.4f %13.4f\n",
+               partes, probabilidad_perder(partes), 121 / partes)
+   end
+   ~~~~
+
+Con pocas partes, la cota es mayor que $1$ y no dice nada. Con muchas, es cierta pero muy prudente: donde asegura un $12\,\%$, la verdad es un $0.2\,\%$. No es un defecto de la demostración, sino el precio de no pedir nada. Chebyshev tiene que valer también para la variable más rebelde (uno de los ejercicios pide encontrar una para la que se cumple con igualdad). Para afinar más hay que saber algo sobre la **forma** de la distribución, y a eso dedicaremos un capítulo entero.
+
+### Romper una hipótesis: monedas que se copian
+
+En el teorema, la palabra que más trabaja es **independientes**. Vamos a quitarla. Ahora hay una moneda común, y cada una de las nuestras, con cierta probabilidad que llamaremos **contagio**, en lugar de tirarse copia el resultado de la común.
+
+!!!code: Pruébalo: repartir cuando todo va junto
+   La probabilidad de cada moneda por separado no cambia: sigue siendo cara la mitad de las veces. Solo cambia que se parecen entre ellas.
+
+   ~~~~ Julia live
+   Random.seed!(31)
+   partes = [1, 3, 10, 30, 100, 300, 1000]
+   figura = plot(; xscale = :log10, ylims = (0, 120),
+                 xlabel = "partes", ylabel = "desviación típica (€)")
+   for contagio in (0.0, 0.3, 0.6)
+       desviaciones = map(partes) do n
+           std(repetir(() -> ganancia_repartida(100, n; contagio), 4000))
+       end
+       plot!(figura, partes, desviaciones; marker = :circle,
+             label = "contagio $contagio")
+   end
+   figura
+   ~~~~
+
+Sin contagio, el riesgo baja hacia cero. Con él, baja al principio y luego **se queda parado**: a partir de cierto punto, da igual repartir entre cien o entre mil. La demostración dice exactamente dónde se ha roto. Los productos cruzados ya no tienen media cero, y hay muchísimos: $n$ cuadrados frente a $n(n-1)$ productos.
+
+!!!proposicion:#suelo El riesgo que no se reparte
+   Si $X_1, \ldots, X_n$ tienen todas desviación típica $\sigma$, y la covarianza entre cada dos es $\rho\,\sigma^2$, entonces
+
+   $$V(\overline{X}_n) = \frac{\sigma^2}{n} + \left(1 - \frac{1}{n}\right)\rho\,\sigma^2$$
+
+   Si $\rho > 0$, al crecer $n$ la desviación típica no tiende a $0$, sino a $\sigma\sqrt{\rho}$.
+
+!!!demo: Demostración
+   En el cuadrado de la suma hay $n$ cuadrados, que dan $n\sigma^2$, y $n(n-1)$ productos cruzados, que dan $\rho\,\sigma^2$ cada uno. Al dividir entre $n^2$ queda $\frac{\sigma^2}{n} + \frac{n - 1}{n}\,\rho\,\sigma^2$.
+
+En la simulación, dos monedas van juntas cuando las dos copian, lo que ocurre con probabilidad $c^2$ si el contagio es $c$; en otro caso son independientes. Por tanto $\rho = c^2$, y el suelo está en $110\,c$: unos $33$ € con contagio $0.3$ y $66$ € con $0.6$. Es justo donde se paran las curvas.
+
+## Resultados
+
+| | En general | Los $100$ €, en $100$ partes |
+|---|:---:|:---:|
+| Esperanza de lo ganado | no depende del reparto | $10$ € |
+| Desviación típica, partes independientes | $\sigma/\sqrt{n}$ | $11$ € |
+| Desviación típica, con correlación $\rho > 0$ | nunca baja de $\sigma\sqrt{\rho}$ | – |
+| Probabilidad de apartarse $k$ desviaciones | como mucho, $1/k^2$ | – |
+| Probabilidad de perder | como mucho, $121/n$ | $18.4\,\%$ (exacta) |
+
+## De vuelta a la apuesta
+
+¿Qué es mejor, una moneda o cien? Ya podemos separar las dos cosas que estaban mezcladas en la pregunta. **Lo que se gana de media** es lo mismo, $10$ €. **Lo que se arriesga** es diez veces menor con cien monedas: la desviación típica baja de $110$ a $11$ €, y la probabilidad de perder dinero, del $50\,\%$ al $18\,\%$. Con mil monedas de diez céntimos se queda en el $0.2\,\%$.
+
+Si lo que quieres es ganar algo con cierta seguridad, reparte. Si necesitas reunir $220$ € esta noche, repartir es la peor idea posible: con cien monedas haría falta que salieran las cien caras. La varianza no es mala ni buena. Es una propiedad del juego, y conocerla permite **elegir**.
+
+Queda una deuda. Sabemos calcular la desviación típica y poner un tope a la probabilidad de alejarse, pero ese tope es muy holgado. El histograma de cien partes recordaba a una campana, y el de mil también lo haría con casillas más finas. Esa coincidencia, que explicaremos en [La campana aparece sola](../La_Campana_Aparece_Sola/index.html), permitirá sustituir el tope por un valor casi exacto.
+
+## Más allá de la apuesta
+
+### El álbum que dejamos a medias
+
+En el capítulo anterior quedó sin contestar cuánto puede apartarse un álbum de sus $225$ compras. El número de compras es una suma de esperas $T_0 + \cdots + T_{49}$, y estas son independientes, porque lo que se tarda en encontrar un cromo nuevo no influye en lo que se tardará con el siguiente. Basta con la varianza de **una** espera.
+
+!!!proposicion:#varianza-espera Varianza de una espera
+   Si $W$ es el número de intentos hasta el primer acierto, con probabilidad $p$ en cada uno, $V(W) = \dfrac{1 - p}{p^2}$.
+
+!!!demo: Demostración
+   Se hace un intento; si falla, lo que queda por esperar, $W'$, se comporta igual que $W$. Entonces $W = 1 + F\,W'$, donde $F$ vale $1$ si el primero falla y $0$ si no, y es independiente de $W'$. Como $F^2 = F$, elevando al cuadrado y tomando medias,
+
+   $$E[W^2] = 1 + 2(1 - p)\,E[W] + (1 - p)\,E[W^2]$$
+
+   La media de $W^2$ es finita, porque la serie $\sum k^2 (1 - p)^{k-1}$ converge, y $E[W] = \frac{1}{p}$. Despejando, $E[W^2] = \frac{2 - p}{p^2}$, y restando $E[W]^2 = \frac{1}{p^2}$ sale la fórmula.
+
+Para el álbum, con $i$ cromos conseguidos, $p_i = \frac{n - i}{n}$. Sumando las cincuenta varianzas:
+
+!!!code: Pruébalo: cuánto se aparta un álbum
+   La desviación típica del número de compras, por la fórmula y por simulación.
+
+   ~~~~ Julia live
+   include("Album.jl")
+   Random.seed!(50)
+   n = 50
+   aciertos = [(n - i) / n for i in 0:n-1]
+   calculada = sqrt(sum((1 - p) / p^2 for p in aciertos))
+
+   totales = repetir(() -> compras_album(n), 50_000)
+   @printf("calculada: %.1f   simulada: %.1f\n", calculada, std(totales))
+   ~~~~
+
+Un álbum de $50$ cuesta, pues, $225$ compras «más o menos $62$». Es mucho, y se entiende por qué: casi toda esa varianza viene de los últimos cromos, y aunque las esperas son cincuenta, **unas pocas pesan mucho más que las demás**. Los azares se cancelan bien cuando son muchos y parecidos.
+
+### Cuánto fiarse de una simulación
+
+Todas las simulaciones de este libro calculan la media de $N$ repeticiones. La ley de la raíz dice cuánto se equivocan: su error típico es $\frac{\sigma}{\sqrt{N}}$. Con diez mil álbumes, $\frac{62}{100} = 0.6$ compras, y por eso el $225.9$ que obtuvimos entonces era compatible con el valor exacto, $224.96$.
+
+Tiene una consecuencia algo ingrata: para reducir el error **a la mitad** hay que hacer **cuatro** veces más simulaciones, y para ganar una cifra decimal, cien veces más. Es el mismo motivo por el que en el laboratorio se repite una medida varias veces, y por el que llega un momento en que ya no compensa repetirla más.
+
+### Seguros, carteras y terremotos
+
+Una compañía de seguros vive de este teorema. Un incendio arruina a una familia, pero cien mil pólizas de incendio son un gasto casi fijo, porque las casas se queman **cada una por su cuenta**. Un terremoto, en cambio, es una moneda común: daña muchas casas el mismo día, y reunir más pólizas de la misma ciudad no lo arregla.
+
+Con las inversiones ocurre lo mismo. Repartir el dinero entre muchas empresas elimina la parte del riesgo que es de cada una, pero no la que comparten. Que lo importante no es el riesgo de cada inversión, sino cómo se mueve **junto a las demás**, es la idea central de la teoría de carteras de {@markowitz1952}.
+
+!!!att: Repartir no convierte un mal juego en uno bueno
+   En la ruleta europea, apostar al rojo acierta con probabilidad $\frac{18}{37}$, y cien euros pierden de media $2.70$ €. Jugándolos de golpe, se sale ganando el $48.6\,\%$ de las veces; en cien fichas de un euro, solo el $35.5\,\%$, y en mil de diez céntimos, el $18.8\,\%$. Al cancelarse el azar queda a la vista la media, **sea cual sea su signo**. Al casino le conviene que juegues mucho y poco a poco.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Ver que la media no lo cuenta todo, que es algo difícil de creer sin haberlo visto. El ritmo de la raíz cuadrada, que apareció en una tabla antes de que supiéramos explicarlo. Y el aviso de que, con monedas que se copian, repartir deja de funcionar.
+
+!!!note: Lo que dio la teoría
+   - **El porqué de la raíz.** Es Pitágoras: los azares independientes son perpendiculares.
+   - **Una garantía.** Una simulación dice lo que ha pasado en veinte mil noches. Chebyshev pone un tope a lo que puede pasar, para cualquier distribución.
+   - **Dónde está el peligro.** La fórmula de la varianza de una suma señala con el dedo la covarianza. Sabemos qué hay que vigilar antes de confiar en un reparto.
+   - **El error de nuestras propias simulaciones.** Desde ahora, cada media que calculemos podrá llevar al lado su margen.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **el azar independiente se cancela, pero despacio, como la raíz cuadrada; el azar compartido no se cancela nunca**. La varianza, la covarianza y las desigualdades son la manera de decir cuánto.
+
+## Ejercicios
+
+!!!ejercicio:#ej-varianza-dado La varianza de un dado
+   Escribe una función que calcule la varianza del resultado de un dado equilibrado de `n` caras, sin usar `varianza`.
+
+   ~~~~ Julia live ejercicio
+   function varianza_dado(n)
+       return -1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   varianza_dado(1) == 0             # con una cara no hay azar
+   varianza_dado(2) ≈ 0.25           # una moneda con 1 y 2
+   varianza_dado(6) ≈ 35 / 12        # el dado de siempre
+   varianza_dado(20) ≈ varianza(1:20, fill(1 / 20, 20))
+   ~~~~
+
+   ~~~~ Julia solucion
+   function varianza_dado(n)
+       media = (n + 1) / 2
+       return sum((cara - media)^2 for cara in 1:n) / n
+   end
+   ~~~~
+
+!!!ejercicio:#ej-partes Tantas partes como haga falta
+   Escribe una función que dé el menor número de partes con el que **Chebyshev** garantiza que la probabilidad de perder no pasa de `riesgo`. Compara después con `probabilidad_perder`: ¿a partir de cuántas partes se queda, en realidad, por debajo del $5\,\%$? (La probabilidad exacta no baja siempre al añadir una parte: sube y baja a pequeños saltos.)
+
+   ~~~~ Julia live ejercicio
+   function partes_necesarias(riesgo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   partes_necesarias(1) == 121
+   partes_necesarias(0.25) == 484
+   partes_necesarias(0.05) in (2420, 2421)      # (según cómo se redondee)
+   ~~~~
+
+   ~~~~ Julia solucion
+   partes_necesarias(riesgo) = ceil(Int, 121 / riesgo)
+   ~~~~
+
+!!!ejercicio:#ej-contagio El suelo del riesgo
+   Escribe una función que calcule, con la [[#suelo]], la desviación típica de los $100$ € repartidos en `partes` monedas con un `contagio` dado.
+
+   ~~~~ Julia live ejercicio
+   function desviacion_con_contagio(partes, contagio)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   desviacion_con_contagio(1, 0.6) ≈ 110          # una sola moneda: el contagio da igual
+   desviacion_con_contagio(100, 0) ≈ 11           # sin contagio, la ley de la raíz
+   desviacion_con_contagio(10, 1) ≈ 110           # si todas copian, es como una sola
+   abs(desviacion_con_contagio(10^8, 0.3) - 33) < 0.01   # el suelo
+   ~~~~
+
+   ~~~~ Julia solucion
+   function desviacion_con_contagio(partes, contagio)
+       correlacion = contagio^2
+       return 110 * sqrt(1 / partes + (1 - 1 / partes) * correlacion)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-igualdad Chebyshev no se puede mejorar
+   Fijado $k \ge 1$, busca una variable de media $0$ y desviación típica $1$ para la que $P(|X| \ge k)$ sea **exactamente** $\frac{1}{k^2}$. (Pista: bastan tres valores, $-k$, $0$ y $k$.) ¿Qué dice esto sobre la posibilidad de encontrar una cota mejor sin pedir nada más?
+
+!!!ejercicio:#ej-abrigos-varianza Los abrigos, otra vez
+   En el capítulo anterior, $n$ personas se llevaban un abrigo al azar y acertaba una de media. Calcula la varianza del número de aciertos, para $n \ge 2$. Las variables indicadoras ahora **no** son independientes: necesitarás $P(I_i = 1, I_j = 1) = \frac{1}{n(n-1)}$. El resultado es sorprendentemente sencillo.
+
+!!!ejercicio:#ej-cobertura Ganar quitando azar
+   Busca dos apuestas, cada una con mucha varianza, cuya suma no tenga ninguna. ¿Cuánto vale su covarianza? ¿Qué ángulo forman en la figura de Pitágoras? ¿Qué tiene que ver esto con contratar un seguro?
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

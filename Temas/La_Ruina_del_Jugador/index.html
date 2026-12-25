@@ -1,0 +1,341 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# La ruina del jugador
+
+Hasta ahora, casi siempre, cada repetición empezaba de cero. En esta parte del libro el azar tendrá **historia**: lo que ocurra mañana dependerá de dónde estemos hoy. El caso más sencillo es el del dinero de quien juega, que sube y baja apuesta a apuesta. Con él aprenderemos un método, el del **primer paso**, que resuelve problemas larguísimos mirando solo lo que ocurre a continuación.
+
+## El problema
+
+!!!note: Cien euros esta noche
+   Tienes $50$ €, y necesitas $100$ € esta noche. Solo queda abierto el casino. En la ruleta, el rojo paga lo apostado y sale con probabilidad $\frac{18}{37}$. **¿Qué conviene más: apostar los cincuenta de golpe, o jugar de euro en euro hasta llegar a cien o quedarse sin nada?**
+
+La prudencia aconseja ir poco a poco. Si algo sale mal, siempre queda dinero para recuperarse. Y la probabilidad de ganar cada apuesta, casi un $49\,\%$, es la misma en los dos casos.
+
+## La idea
+
+Juega unas cuantas partidas con cada apuesta. Cada línea es el dinero de una partida, desde los $50$ € hasta el final.
+
+:::pieza ruina
+
+De golpe se llega casi la mitad de las veces. De euro en euro, casi nunca. La prudencia es lo peor que se puede hacer.
+
+Ya conocemos la razón: es la del casino que no se arruina. La desventaja de la ruleta es pequeña, y en una apuesta apenas se nota. En mil, el azar se diluye y la desventaja queda. Ir poco a poco es ponerse en el lugar equivocado de la ley de los grandes números.
+
+Pero queremos **calcular** esa probabilidad, y a primera vista asusta. Una partida puede durar dos mil apuestas, y seguir una cantidad inmensa de caminos. Fíjate, sin embargo, en un momento cualquiera de una partida cualquiera. Tienes, digamos, $63$ €. ¿Importa cómo has llegado hasta ahí?
+
+!!!observacion: La idea
+   Lo que pasará depende solo de **cuánto tienes ahora**, y no de cómo lo has conseguido. Tras una apuesta, la partida vuelve a empezar, con un euro más o un euro menos. Así que no hace falta seguir los caminos: basta con relacionar **cada cantidad con sus vecinas**.
+
+## Experimentar
+
+!!!code: Pruébalo: el tamaño de la apuesta
+   `jugar_hasta(dinero, objetivo; apuesta)` juega una partida entera. Se mira cuántas veces se llega, y cuántas apuestas dura.
+
+   ~~~~ Julia live
+   include("Paseo.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(50)
+   println("apuesta   llega a 100 €   apuestas, de media")
+   for apuesta in (1, 2, 5, 10, 25, 50)
+       partidas = repetir(() -> jugar_hasta(50, 100; apuesta), 10_000)
+       @printf("%4d € %13.1f %% %16.1f\n", apuesta,
+               100mean(p.llega for p in partidas),
+               mean(p.apuestas for p in partidas))
+   end
+   ~~~~
+
+De un $48$ a un $6\,\%$, solo por cambiar el tamaño de las apuestas. ¿Y si el juego fuera **justo**, una moneda equilibrada?
+
+!!!code: Pruébalo: un juego justo y uno casi justo
+   La probabilidad de llegar a $100$ € de euro en euro, según el dinero con que se empieza.
+
+   ~~~~ Julia live
+   Random.seed!(4)
+   dinero = 5:10:95
+   llegan(p) = [mean(repetir(() -> jugar_hasta(d, 100; p).llega, 2000))
+                for d in dinero]
+
+   figura = plot(; xlabel = "dinero al empezar (€)", ylims = (0, 1),
+                 ylabel = "probabilidad de llegar", legend = :topleft)
+   scatter!(figura, dinero, llegan(1 / 2); label = "moneda: 50 %")
+   scatter!(figura, dinero, llegan(18 / 37); label = "ruleta: 48.6 %")
+   ~~~~
+
+Con la moneda, los puntos parecen una **línea recta**. Con la ruleta, una curva que se pega al suelo y solo despega al final. Una diferencia de $1.4$ puntos en cada apuesta lo cambia todo. ¿Qué curva es?
+
+## La teoría
+
+### El método del primer paso
+
+Llamemos $h(k)$ a la probabilidad de llegar a $N$ euros antes que a cero, si ahora se tienen $k$. En los extremos no hay nada que calcular: $h(0) = 0$ y $h(N) = 1$. En medio, miramos la próxima apuesta. Con probabilidad $p$ se pasa a $k + 1$, y con probabilidad $q = 1 - p$, a $k - 1$. Por la fórmula de la probabilidad total,
+
+$$h(k) = p\,h(k+1) + q\,h(k-1), \qquad 0 < k < N$$
+
+Toda la partida, con sus miles de caminos, está en esta ecuación.
+
+!!!teorema:#ruina La ruina del jugador
+   Apostando de uno en uno, con probabilidad $p$ de ganar cada vez y $q = 1 - p$, la probabilidad de llegar a $N$ antes que a $0$ empezando con $k$ es
+
+   $$h(k) = \frac{k}{N} \ \text{ si } p = \tfrac{1}{2}, \qquad\qquad h(k) = \frac{\left(\frac{q}{p}\right)^k - 1}{\left(\frac{q}{p}\right)^N - 1} \ \text{ si } p \ne \tfrac{1}{2}$$
+
+   Y la partida termina, con probabilidad $1$.
+
+La idea de la demostración es mirar los **escalones**: cuánto mejora la probabilidad por tener un euro más.
+
+!!!demo: Demostración
+   Como $p + q = 1$, el lado izquierdo es $p\,h(k) + q\,h(k)$, y la ecuación se ordena así: $p\,\left[h(k+1) - h(k)\right] = q\,\left[h(k) - h(k-1)\right]$. Es decir, cada escalón es el anterior multiplicado por $r = \frac{q}{p}$. Si el primero mide $c = h(1)$, los siguientes miden $cr, cr^2, cr^3\ldots$, y
+
+   $$h(k) = c\,(1 + r + r^2 + \cdots + r^{k-1})$$
+
+   Si $r = 1$, eso es $ck$, y como $h(N) = 1$, $c = \frac{1}{N}$. Si $r \ne 1$, es $c\,\frac{r^k - 1}{r - 1}$, y $h(N) = 1$ determina $c$.
+
+   Que la partida termina: en cada grupo de $N$ apuestas seguidas hay una probabilidad, al menos $p^N > 0$, de ganarlas todas, y eso la acaba. Que no termine exige fallar en infinitos grupos independientes, y eso tiene probabilidad $0$.
+
+Con un juego justo, los escalones son iguales: una escalera recta. Con la ruleta, $r = \frac{19}{18} \approx 1.056$, y cada escalón es un $5.6\,\%$ mayor que el anterior. Es un **interés compuesto**, y a los cincuenta escalones ha multiplicado por quince. Por eso la curva se pega al suelo.
+
+Para la noche del casino, $h(50) = \frac{r^{50} - 1}{r^{100} - 1} = \frac{1}{r^{50} + 1} \approx 0.063$. Apostar de $b$ en $b$ euros es lo mismo que tener $\frac{50}{b}$ fichas y querer $\frac{100}{b}$: con apuestas mayores hay menos escalones, y menos interés. Con uno solo, $\frac{1}{r + 1} = p$.
+
+### Cuánto dura la partida
+
+El mismo método calcula medias. Sea $T(k)$ el número medio de apuestas que quedan. Se hace una, que cuenta $1$, y se sigue desde una cantidad vecina:
+
+$$T(k) = 1 + p\,T(k+1) + q\,T(k-1), \qquad T(0) = T(N) = 0$$
+
+!!!proposicion:#duracion Duración media
+   Si $p = \frac{1}{2}$, la partida dura de media $T(k) = k\,(N - k)$ apuestas. Si $p \ne \frac{1}{2}$, dura $\dfrac{k - N\,h(k)}{q - p}$.
+
+!!!demo: Demostración
+   La partida dura de media un número finito de apuestas, porque la probabilidad de que siga tras $m$ grupos de $N$ no pasa de $(1 - p^N)^m$. Las ecuaciones tienen una única solución: la diferencia entre dos cumpliría la ecuación de $h$ con valor $0$ en los dos extremos, y por el argumento de los escalones, sería siempre $0$. Así que basta con comprobar las fórmulas. Para $p = \frac{1}{2}$, $\frac{(k+1)(N-k-1) + (k-1)(N-k+1)}{2} = k(N-k) - 1$. Para la otra, $h$ cumple su ecuación, y el término $\frac{k}{q-p}$ cambia de media en $\frac{p - q}{q - p} = -1$ en cada apuesta.
+
+Con cincuenta euros y una moneda justa, una partida hasta $0$ o $100$ dura de media $2500$ apuestas. Si se tiene **un** euro, $99$; parece mucho, sabiendo que la mitad de esas partidas acaba en la primera.
+
+### Contra un rival infinito
+
+Quien juega contra el casino no tiene un objetivo, tiene un rival con muchísimo dinero. Es el caso de $N$ enorme.
+
+!!!proposicion:#infinito Jugar para siempre
+   Quien empieza con $k$ y no para nunca acaba arruinándose con probabilidad $1$ si $p \le \frac{1}{2}$, y con probabilidad $\left(\frac{q}{p}\right)^k$ si $p > \frac{1}{2}$.
+
+!!!demo: Demostración
+   La probabilidad de arruinarse alguna vez es el límite de la de arruinarse antes de llegar a $N$, que es $1 - h(k)$, cuando $N$ crece. Si $p = \frac{1}{2}$, $\frac{k}{N} \to 0$. Si $q > p$, el denominador de $h$ tiende a infinito, y $h(k) \to 0$. Si $q < p$, $r^N \to 0$, y $h(k) \to 1 - r^k$.
+
+**Incluso con un juego justo, la ruina es segura.** No porque el juego perjudique, sino porque el cero es una pared, y en el otro lado no hay ninguna. Y con un juego favorable, tener reservas protege muy deprisa: cada euro más multiplica el riesgo por $\frac{q}{p}$.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: las dos curvas
+   Los puntos simulados de antes, con las fórmulas encima.
+
+   ~~~~ Julia live
+   plot!(figura, 0:100, k -> prob_objetivo(k, 100, 1 / 2);
+         color = :black, label = "k / N")
+   plot!(figura, 0:100, k -> prob_objetivo(k, 100);
+         color = :firebrick, linewidth = 2, label = "la fórmula de la ruina")
+   ~~~~
+
+!!!code: Pruébalo: la noche en el casino, exacta
+   Para cada apuesta, la probabilidad y la duración según las fórmulas. Compáralas con la primera tabla.
+
+   ~~~~ Julia live
+   p, q = 18 / 37, 19 / 37
+   println("apuesta   llega a 100 €   apuestas, de media")
+   for b in (1, 2, 5, 10, 25, 50)
+       k, N = 50 ÷ b, 100 ÷ b                # en fichas
+       h = prob_objetivo(k, N)
+       @printf("%4d € %13.1f %% %16.1f\n", b, 100h, (k - N * h) / (q - p))
+   end
+   ~~~~
+
+### Romper una hipótesis: un juego con rachas
+
+El método se apoya en que el futuro depende solo del dinero que se tiene. Imaginemos una moneda con **rachas**: tras ganar, se vuelve a ganar con probabilidad $0.8$, y tras perder, se vuelve a perder con probabilidad $0.8$. A la larga sale cara la mitad de las veces, así que cada apuesta, mirada sola, es justa.
+
+!!!code: Pruébalo: la memoria acorta la partida
+   Una partida de $50$ a $100$ con rachas y otra sin ellas.
+
+   ~~~~ Julia live
+   Random.seed!(8)
+   function jugar_con_rachas(dinero, objetivo; repite)
+       gana, apuestas = rand(Bool), 0
+       while 0 < dinero < objetivo
+           dinero += gana ? 1 : -1
+           apuestas += 1
+           rand() < repite || (gana = !gana)
+       end
+       return (; llega = dinero == objetivo, apuestas)
+   end
+
+   for repite in (0.5, 0.8)
+       partidas = repetir(5000) do
+           jugar_con_rachas(50, 100; repite)
+       end
+       @printf("repite con prob. %.1f: llega %.2f, dura %5.0f\n", repite,
+               mean(p.llega for p in partidas),
+               mean(p.apuestas for p in partidas))
+   end
+   ~~~~
+
+La partida dura cuatro veces menos de lo que dice la fórmula. Con $63$ €, ya no da igual cómo se ha llegado: importa si se viene de ganar o de perder. La ecuación del primer paso deja de ser cierta, y la manera de arreglarla es muy instructiva. Basta con **ampliar lo que se recuerda**: si en vez de «$63$» el estado es «$63$, viniendo de ganar», el futuro vuelve a depender solo del presente. Es la idea del capítulo siguiente.
+
+## Resultados
+
+| | Juego justo | $p \ne \frac{1}{2}$, con $r = \frac{q}{p}$ | Ruleta, de $50$ a $100$ € |
+|---|:---:|:---:|:---:|
+| Llegar a $N$ antes que a $0$ | $\frac{k}{N}$ | $\frac{r^k - 1}{r^N - 1}$ | $6.3\,\%$ |
+| Duración media | $k(N - k)$ | $\frac{k - N h(k)}{q - p}$ | $1618$ |
+| De golpe | $\frac{1}{2}$ | $p$ | $48.6\,\%$ |
+| Ruina, sin objetivo | segura | segura si $r > 1$; $r^k$ si $r < 1$ | segura |
+
+## De vuelta al casino
+
+Si necesitas cien euros esta noche y solo hay un casino, apuesta los cincuenta de una vez. Tendrás casi un $49\,\%$ de probabilidades. De euro en euro, un $6\,\%$, y habrás pasado allí mil seiscientas apuestas.
+
+Compáralo con [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html). Allí la apuesta era **favorable**, y convenía repartir. Aquí es **desfavorable**, y conviene concentrar. No es una contradicción: repartir quita azar, y cuando la media está en tu contra, el azar es lo único que tienes a favor.
+
+Queda una pregunta que mucha gente se ha hecho. Hemos apostado siempre lo mismo. ¿Y si se cambia la apuesta según va la noche? ¿Hay algún **sistema** que convierta un juego justo en uno favorable? La respuesta es que no, y tiene su propio capítulo, [No hay sistema que gane](../No_Hay_Sistema_que_Gane/index.html).
+
+## Más allá del casino
+
+### Aseguradoras, genes y tenis
+
+- **Una aseguradora** juega con ventaja, $p > \frac{1}{2}$, y también puede arruinarse por una mala racha. El riesgo es $r^k$, así que baja **exponencialmente** con las reservas. Por eso la ley les exige un mínimo.
+- **Un gen nuevo** en una población de tamaño fijo sube y baja al azar, hasta desaparecer o quedarse para siempre. Si no da ventaja ni desventaja, es el juego justo: un gen que tiene uno de cada $N$ individuos acabará en todos con probabilidad $\frac{1}{N}$. Si da una pequeña ventaja, es la otra fórmula, y casi siempre se pierde igualmente, porque empieza pegado a la pared.
+- **Un juego de tenis** empatado a cuarenta es una partida de $2$ a $4$ fichas. Una pequeña ventaja en cada punto se amplía en el juego, después en el set y en el partido.
+
+### ¿Se vuelve siempre a casa? {avanzado}
+
+Quitemos las paredes. Alguien camina al azar por una calle, un paso a la izquierda o a la derecha. ¿Volverá al punto de partida? Por la [[#infinito]], **siempre**: tras el primer paso está a distancia $1$ de casa, en un juego justo. ¿Y por una ciudad cuadriculada, eligiendo al azar en cada cruce? ¿Y volando, en tres dimensiones?
+
+!!!code: Pruébalo: la calle, la ciudad y el cielo
+   La proporción de paseos que han vuelto al origen antes de cierto número de pasos.
+
+   ~~~~ Julia live
+   Random.seed!(1921)
+   println("pasos      calle   ciudad   cielo")
+   vueltas = [repetir(2000) do
+                  pasos_hasta_volver(d; maximo = 10_000)
+              end for d in 1:3]
+   for limite in (10, 100, 1000, 10_000)
+       @printf("%6d", limite)
+       for v in vueltas
+           @printf("%9.3f", mean(0 .< v .<= limite))
+       end
+       println()
+   end
+   ~~~~
+
+En la calle se vuelve enseguida. En la ciudad, cada vez más, aunque con mucha pereza. En el cielo, la proporción se queda parada en torno a un tercio.
+
+!!!teorema:#polya Teorema de Pólya
+   El paseo al azar vuelve al origen con probabilidad $1$ en dimensiones $1$ y $2$, y con probabilidad menor que $1$ en dimensión $3$.
+
+Lo demostró {@polya1921}. La idea es contar **cuántas veces** se vuelve, de media. Si la probabilidad de volver es $\rho < 1$, cada vuelta es un nuevo intento, y el número de visitas al origen es geométrico, de media $\frac{1}{1 - \rho}$, que es finita. Si $\rho = 1$, se vuelve infinitas veces. Así que basta con saber si la suma de las probabilidades $u_n$ de estar en el origen en el momento $n$ es finita o infinita.
+
+!!!demo: Demostración
+   **La calle.** Solo se puede estar en casa tras un número par de pasos, $2n$, y hacen falta $n$ a cada lado: $u_{2n} = \binom{2n}{n} 4^{-n}$. Por la campana, eso es aproximadamente $\frac{1}{\sqrt{\pi n}}$, y $\sum \frac{1}{\sqrt{n}} = \infty$.
+
+   **La ciudad.** Giremos el plano: en vez de $(x, y)$, miramos $x + y$ y $x - y$. En cada paso, los dos cambian en $\pm 1$, y las cuatro direcciones dan las cuatro combinaciones. Son, pues, **dos paseos por calles, independientes**, y hay que volver en los dos a la vez: $u_{2n} = \left(\binom{2n}{n} 4^{-n}\right)^2 \approx \frac{1}{\pi n}$. La suma $\sum \frac{1}{n}$ también es infinita, por muy poco.
+
+   **El cielo.** Tomemos un paseo en que las tres coordenadas cambian a la vez, cada una en $\pm 1$. Son tres calles independientes, $u_{2n} \approx \frac{1}{(\pi n)^{3/2}}$, y $\sum \frac{1}{n^{3/2}}$ es **finita**. Se vuelve un número finito de veces, y $\rho < 1$. (Para el paseo de la simulación, que mueve una sola coordenada cada vez, la cuenta es más larga y la conclusión, la misma.)
+
+Es fácil recordarlo: una persona borracha encuentra siempre el camino a casa; un pájaro borracho puede perderse para siempre. La diferencia es el **espacio** que hay para perderse. Tras $n$ pasos se está a una distancia de unos $\sqrt{n}$, y en ese radio hay unos $n^{d/2}$ sitios. En el cielo son demasiados para los pasos que se dan.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Quitarle el prestigio a la prudencia. Una recta y una curva, que decían por dónde empezar. Y tres paseos que parecían iguales, y uno de ellos no volvía.
+
+!!!note: Lo que dio la teoría
+   - **Un método.** Mira el primer paso, y escribe una ecuación entre vecinos. Sirve para probabilidades y para medias.
+   - **El porqué del desastre.** Un $5.6\,\%$ en cada escalón es interés compuesto.
+   - **Lo que tarda.** Una partida justa dura $k(N - k)$: mucho más de lo que se cree.
+   - **Una frontera inesperada** entre dos y tres dimensiones, que ninguna simulación finita puede probar.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si el futuro solo depende del presente, basta con mirar el paso siguiente**. Un camino de mil pasos es una ecuación que se usa mil veces.
+
+## Ejercicios
+
+!!!ejercicio:#ej-reservas Las reservas de la aseguradora
+   Una compañía gana un punto con probabilidad `p`, mayor que $\frac{1}{2}$, y pierde uno en caso contrario. Escribe una función que dé la menor reserva con la que la probabilidad de arruinarse **alguna vez** no pasa de `riesgo`.
+
+   ~~~~ Julia live ejercicio
+   function reserva(p, riesgo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   reserva(2 / 3, 0.25) == 2
+   reserva(0.6, 0.01) == 12
+   reserva(0.51, 0.01) == 116                 # con menos ventaja, mucha más reserva
+   ~~~~
+
+   ~~~~ Julia solucion
+   function reserva(p, riesgo)
+       r = (1 - p) / p
+       k = 0
+       while r^k > riesgo + 1e-12
+           k += 1
+       end
+       return k
+   end
+   ~~~~
+
+!!!ejercicio:#ej-audaz Jugar a lo grande
+   Escribe un experimento que juegue de la manera más audaz: apostar cada vez **todo**, o lo justo para llegar al objetivo si basta con menos. Debe devolver si se llega.
+
+   ~~~~ Julia live ejercicio
+   function jugar_audaz(dinero, objetivo; p = 18 / 37)
+       return false   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(repetir(() -> jugar_audaz(50, 100), 100_000)) - 0.486) < 0.01
+   abs(mean(repetir(() -> jugar_audaz(25, 100), 100_000)) - 0.237) < 0.01     # hay que ganar dos veces
+   abs(mean(repetir(() -> jugar_audaz(75, 100), 100_000)) - 0.736) < 0.01     # basta con una de dos
+   ~~~~
+
+   ~~~~ Julia solucion
+   function jugar_audaz(dinero, objetivo; p = 18 / 37)
+       while 0 < dinero < objetivo
+           apuesta = min(dinero, objetivo - dinero)
+           dinero += rand() < p ? apuesta : -apuesta
+       end
+       return dinero >= objetivo
+   end
+   ~~~~
+
+!!!ejercicio:#ej-tenis Cuarenta iguales
+   En tenis, a cuarenta iguales gana el juego quien se adelanta en **dos** puntos. Escribe una función que dé la probabilidad de ganarlo si se gana cada punto con probabilidad `p`.
+
+   ~~~~ Julia live ejercicio
+   function gana_desde_iguales(p)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   gana_desde_iguales(0.5) ≈ 0.5
+   gana_desde_iguales(0.6) ≈ 0.36 / 0.52
+   gana_desde_iguales(0) == 0 && gana_desde_iguales(1) == 1
+   ~~~~
+
+   ~~~~ Julia solucion
+   gana_desde_iguales(p) = p^2 / (p^2 + (1 - p)^2)
+   ~~~~
+
+!!!ejercicio:#ej-mesa La vuelta a la mesa
+   Varias personas se sientan alrededor de una mesa. Una tiene la sal, y la pasa al azar a quien tiene a la izquierda o a la derecha, y así sucesivamente. ¿Quién será la **última** en recibirla por primera vez? Simúlalo con diez personas. El resultado es tan sencillo que merece una demostración corta.
+
+!!!ejercicio:#ej-duracion Partidas que no acaban nunca
+   Con un juego justo y sin objetivo, la ruina es segura. ¿Cuánto tarda, de media, empezando con un euro? Usa la [[#duracion]] con $N$ cada vez mayor. ¿Cómo puede algo seguro tardar tanto? ¿A qué variable de [Por qué funciona simular](../Por_que_Funciona_Simular/index.html) se parece?
+
+!!!ejercicio:#ej-escalera El dado y la escalera
+   Subes una escalera muy larga tantos peldaños como diga un dado, una y otra vez. ¿Con qué probabilidad pisas el peldaño $100$? Escribe la ecuación del primer paso, calcula los valores con un programa, y explica el número al que se acercan. (Recuerda el autobús.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997,levin2017"></div>

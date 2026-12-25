@@ -1,0 +1,369 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# No hay sistema que gane
+
+En [La ruina del jugador](../La_Ruina_del_Jugador/index.html) se apostaba siempre lo mismo. Pero nadie obliga a eso. Se puede apostar más tras perder, menos tras ganar, esperar a una racha, irse en el mejor momento. Desde que hay casinos hay quien vende **sistemas**. ¿Funciona alguno? Podríamos simularlos uno a uno, y no acabaríamos nunca. Aquí se ve como en ningún otro capítulo lo que una demostración puede hacer y una simulación no: descartar **todos a la vez**, también los que nadie ha inventado todavía.
+
+## El problema
+
+!!!note: Doblar la apuesta
+   Apuesta $1$ € a rojo. Si ganas, has ganado $1$ €: vuelve a empezar. Si pierdes, apuesta $2$; si vuelves a perder, $4$; luego $8$… Cuando por fin salga el rojo, habrás recuperado todo lo perdido y ganado $1$ € más. Y el rojo **siempre acaba saliendo**. ¿Dónde está el error?
+
+Haz la cuenta: tras tres fallos has perdido $1 + 2 + 4 = 7$, y ganas $8$. Tras diez, has perdido $1023$, y ganas $1024$. Es cierto: el rojo acaba saliendo, con probabilidad $1$, y cuando sale has ganado un euro. Por eso este sistema se conoce desde hace siglos y sigue vendiéndose.
+
+## La idea
+
+Entramos con $511$ €, que dan para doblar hasta nueve veces ($1 + 2 + \cdots + 256 = 511$). Nos vamos al ganar $100$ €, o cuando ya no se pueda doblar.
+
+:::pieza sistema
+
+La mayoría de las noches se gana: más de tres de cada cuatro. La línea sube, euro a euro, con sustos que se arreglan solos. Y de vez en cuando, una noche se lo lleva todo. Pulsa «Diez mil noches» y mira la **ganancia media**.
+
+!!!observacion: La idea
+   Un sistema no cambia **cuánto** se gana, de media, por cada euro apostado. Cambia **cómo se reparte**: muchas ganancias pequeñas a cambio de pocas pérdidas enormes, o al revés. La razón es sencilla. Cada apuesta, mirada en el momento de hacerla, es justa o desfavorable, valga lo que valga. Y una suma de cosas que no ganan nada, elegidas en el orden que se quiera, no gana nada.
+
+## Experimentar
+
+Un sistema es una **función**: recibe lo que se sabe hasta ahora, y dice cuánto apostar. Comparemos cuatro: apostar siempre $1$ €; doblar al perder; apostar la décima parte de lo que se tiene; y esperar a que el rojo falle tres veces seguidas, y apostar entonces $10$ € hasta que salga, «porque ya toca».
+
+!!!code: Pruébalo: cuatro sistemas en la ruleta
+   Cada noche se entra con $1000$ € y hay $100$ tiradas. Se anota la ganancia, y también **la suma de todo lo apostado**.
+
+   ~~~~ Julia live
+   include("Sistemas.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(37)
+   sistemas = [siempre_uno, doblar, una_decima, esperar_racha]
+   println("sistema        noches buenas   ganancia   apostado   cociente")
+   for sistema in sistemas
+       noches = repetir(() -> una_noche(sistema, 1000, 100), 400_000)
+       ganancia = mean(n.dinero for n in noches) - 1000
+       apostado = mean(n.apostado for n in noches)
+       buenas = mean(n.dinero > 1000 for n in noches)
+       @printf("%-14s %8.1f %% %12.2f %10.1f %10.4f\n", sistema,
+               100buenas, ganancia, apostado, ganancia / apostado)
+   end
+   ~~~~
+
+Mira la primera columna, y parecerá que hay sistemas buenos y malos. Mira la última: son **iguales**. Se pierde, de media, algo menos de tres céntimos por cada euro que se pone en la mesa. Da igual cuándo, cómo o por qué se haya puesto.
+
+!!!code: Pruébalo: lo que cambia es la forma
+   Las ganancias de una noche, apostando siempre lo mismo o doblando.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   ganancias(s) = repetir(() -> una_noche(s, 1000, 100).dinero - 1000, 20_000)
+   fijas, dobladas = ganancias(siempre_uno), ganancias(doblar)
+   println("peor noche doblando: ", minimum(dobladas),
+           "   mejor: ", maximum(dobladas))
+   histogram(dobladas; bins = -1100:20:120, normalize = :probability,
+             label = "doblando", color = :firebrick, linecolor = :white,
+             xlabel = "ganancia de la noche", legend = :topleft)
+   histogram!(fijas; bins = -1100:20:120, normalize = :probability,
+              label = "siempre 1 €", alpha = 0.5, linecolor = :white)
+   ~~~~
+
+El cociente de la tabla es sospechosamente parecido a $-\frac{1}{37} \approx -0.0270$, que es lo que se pierde por cada euro apostado a rojo. ¿Será **siempre** así?
+
+## La teoría
+
+### Un juego justo
+
+Empecemos con una moneda limpia. Llamemos $X_1, X_2, \ldots$ a las tiradas, independientes, que valen $+1$ o $-1$.
+
+!!!def:#martingala Martingala
+   Una sucesión $M_0, M_1, M_2, \ldots$ es una **martingala** si $M_n$ depende solo de las $n$ primeras tiradas y, sabidas estas, la media de lo que viene es lo que ya se tiene:
+
+   $$E[M_{n+1} \mid X_1, \ldots, X_n] = M_n$$
+
+La esperanza condicionada es la media de $M_{n+1}$ entre todas las continuaciones posibles de lo que ya ha pasado. La definición es la de un juego justo: **estés como estés, y vengas de donde vengas, de media te quedas igual**. ^[Tiene gracia el nombre: *martingala* se llamaba, precisamente, el sistema de doblar la apuesta.]
+
+Promediando los dos lados sobre todo lo que ha podido pasar, $E[M_{n+1}] = E[M_n]$. Y por tanto
+
+$$E[M_n] = M_0 \quad \text{para todo } n$$
+
+### Un sistema no puede ver el futuro
+
+!!!def:#sistema Sistema
+   Un **sistema** es una sucesión de apuestas $A_1, A_2, \ldots$ en la que $A_{n+1}$ se calcula con las tiradas $X_1, \ldots, X_n$, y está acotada para cada $n$. El dinero tras $n$ tiradas es
+
+   $$D_n = D_0 + \sum_{k=1}^n A_k X_k$$
+
+Todo cabe en esta definición. Doblar, esperar, usar horóscopos, cambiar de sistema según vaya la noche. También retirarse: es apostar $0$. Lo único prohibido es apostar según una tirada que aún no ha salido.
+
+!!!teorema:#sistema-justo Ningún sistema gana en un juego justo
+   Con cualquier sistema, $D_n$ es una martingala. En particular, $E[D_n] = D_0$.
+
+!!!demo: Demostración
+   Dado lo que ha pasado en las $n$ primeras tiradas, la apuesta $A_{n+1}$ **ya es un número conocido**, y la tirada $X_{n+1}$, que es independiente del pasado, tiene media $0$:
+
+   $$E[D_{n+1} \mid X_1, \ldots, X_n] = D_n + A_{n+1}\, E[X_{n+1}] = D_n$$
+
+Es una demostración de una línea, y descarta todos los sistemas. Todo su peso está en una palabra: *conocido*. Al elegir la apuesta, el pasado se puede usar como se quiera, y no sirve de nada, porque la moneda no lo ha leído.
+
+### Y en la ruleta
+
+En la ruleta, $E[X_{n+1}] = \frac{18}{37} - \frac{19}{37} = -\frac{1}{37}$. La misma línea de antes dice ahora que en cada tirada se pierde, de media, $\frac{1}{37}$ de lo apostado.
+
+!!!proposicion:#ruleta El impuesto de la ruleta
+   Con cualquier sistema, tras $n$ tiradas,
+
+   $$E[D_n] - D_0 = -\frac{1}{37}\, E[A_1 + A_2 + \cdots + A_n]$$
+
+!!!demo: Demostración
+   $E[D_{k} - D_{k-1} \mid X_1, \ldots, X_{k-1}] = A_k \cdot \left(-\frac{1}{37}\right)$. Se promedia, y se suma en $k$.
+
+Ahí está el cociente de la tabla. No es que los cuatro sistemas se parezcan: es una **igualdad**, y vale para cualquiera. La casa cobra un impuesto del $2.7\,\%$ sobre todo lo que pasa por la mesa. Quien dobla, mueve más dinero y paga más. La única forma de pagar menos es apostar menos.
+
+### ¿Y si me voy a tiempo?
+
+Falta la última esperanza: no fijar el número de tiradas, sino irse **cuando convenga**.
+
+!!!def:#parada Tiempo de parada
+   Un tiempo aleatorio $T$ es un **tiempo de parada** si, para cada $n$, saber si $T \le n$ depende solo de las $n$ primeras tiradas.
+
+«La primera vez que gane $100$ €» lo es. «Justo antes de la peor racha de la noche» no: para saberlo hay que ver el futuro.
+
+!!!teorema:#parada-opcional Parada opcional
+   Sea $M_n$ una martingala y $T$ un tiempo de parada. Se tiene $E[M_T] = M_0$ si se cumple alguna de estas condiciones:
+
+   1. Hay un límite de tiempo: $T \le N$, siempre.
+   2. Se acaba con probabilidad $1$, y hasta entonces $M_n$ está acotada: $|M_n| \le K$ si $n \le T$.
+   3. $E[T]$ es finita, y los cambios están acotados: $|M_{n+1} - M_n| \le c$.
+
+!!!demo: Demostración
+   **Parar es un sistema.** Consiste en seguir como hasta ahora mientras no se haya llegado a $T$, y apostar $0$ desde entonces. La decisión de seguir en la tirada $n + 1$ depende de si $T \le n$, y eso se sabe. Así que el valor parado, $M_{\min(n, T)}$, es también una martingala, y $E[M_{\min(n,T)}] = M_0$ para todo $n$.
+
+   **Con límite**, basta tomar $n = N$.
+
+   **Sin límite**, hay que pasar de $\min(n, T)$ a $T$. Solo se diferencian si $T > n$. En el segundo caso, el error es como mucho $2K \cdot P(T > n)$, que tiende a cero. En el tercero, es como mucho la media de $c\,T$ contando solo los casos con $T > n$; y como $E[T]$ es finita, esa cola también tiende a cero.
+
+En un casino hay hora de cierre, el dinero del bolsillo es finito y la mesa tiene un máximo. Estamos siempre en alguno de los casos: **irse a tiempo tampoco sirve**.
+
+## Verificar
+
+### Lo que el teorema predice
+
+Volvamos a doblar, con una moneda limpia y dinero para $k$ fallos, $2^k - 1$ euros. Un ciclo acaba ganando $1$, salvo que se falle $k$ veces, con probabilidad $q^k$, y entonces se pierde todo:
+
+$$E[\text{ganancia}] = 1 \cdot (1 - q^k) - (2^k - 1)\,q^k = 1 - (2q)^k$$
+
+Con la moneda limpia, $q = \frac12$, sale exactamente $0$, tengas el dinero que tengas. Y en la ruleta, $q = \frac{19}{37}$, sale negativo, y **tanto más cuanto más dinero lleves**.
+
+!!!code: Pruébalo: llevar más dinero
+   La ganancia media de un ciclo de doblar, según los fallos que se pueden aguantar, en una moneda limpia y en la ruleta.
+
+   ~~~~ Julia live
+   Random.seed!(8)
+   function ciclo(k, p)                    # aguanta k fallos
+       for fallos in 0:k-1
+           rand() < p && return 1
+       end
+       return -(2^k - 1)
+   end
+
+   println("fallos    falla   moneda   ruleta   fórmula (ruleta)")
+   for k in (2, 4, 6, 8, 10)
+       moneda = mean(repetir(() -> ciclo(k, 1 / 2), 2_000_000))
+       ruleta = mean(repetir(() -> ciclo(k, 18 / 37), 2_000_000))
+       @printf("%4d %9.2f %% %8.3f %8.3f %10.3f\n", k,
+               100 * (19 / 37)^k, moneda, ruleta, 1 - (38 / 37)^k)
+   end
+   ~~~~
+
+Con dinero para diez fallos, solo se pierde una vez de cada ochocientas. Es rarísimo, y es justo lo bastante caro. Fíjate en que la última fila se ajusta peor a la fórmula, y eso que son dos millones de ciclos: cuanto más rara y más cara es la pérdida, más cuesta verla al simular.
+
+### Romper una hipótesis: crédito infinito
+
+¿Y si de verdad se pudiera doblar **sin límite**? Entonces el rojo sale, con probabilidad $1$, y se gana $1$ €. $E[M_T] = M_0 + 1$: no se cumple la conclusión del teorema. ¿Qué condición falla? No hay límite de tiempo ni de deuda, y las apuestas crecen sin parar. Fallan las tres.
+
+¿Es entonces un sistema ganador? Veamos lo que cuesta. Con la moneda limpia, el dinero que hay que tener para acabar el ciclo es $2^T - 1$, donde $T$ es la tirada en la que sale cara.
+
+$$E[2^T - 1] = \sum_{k=1}^\infty (2^k - 1)\,\frac{1}{2^k} = \infty$$
+
+!!!code: Pruébalo: la cuenta que no se asienta
+   El dinero necesario para completar un ciclo sin límite. La media de los primeros $n$ ciclos, según crece $n$.
+
+   ~~~~ Julia live
+   Random.seed!(12)
+   function dinero_necesario()
+       tiradas = 1
+       while rand() < 0.5
+           tiradas += 1
+       end
+       return 2.0^tiradas - 1
+   end
+   necesario = repetir(dinero_necesario, 200_000)
+   medias = cumsum(necesario) ./ (1:200_000)
+   plot(10:200_000, medias[10:end]; xscale = :log10, legend = false,
+        xlabel = "ciclos", ylabel = "dinero medio necesario")
+   ~~~~
+
+La media sube a saltos, baja despacio entre uno y otro, y no se asienta nunca, como la del faro de [Por qué funciona simular](../Por_que_Funciona_Simular/index.html). El euro seguro existe. Hace falta una cantidad de dinero infinita para ganarlo.
+
+## Resultados
+
+| Situación | Ganancia media | Por qué |
+|---|---|---|
+| Juego justo, cualquier sistema | $0$ | [[#sistema-justo]] |
+| Juego justo, irse cuando se quiera, con límites | $0$ | [[#parada-opcional]] |
+| Ruleta, cualquier sistema | $-\frac{1}{37}$ de lo apostado | [[#ruleta]] |
+| Doblar, con dinero para $k$ fallos | $1 - (2q)^k$ | nunca positiva si $q \ge \frac12$ |
+| Doblar, sin límite | $+1$ | exige dinero infinito |
+
+## De vuelta a la mesa
+
+¿Dónde está el error de doblar la apuesta? No en el razonamiento, que es correcto: el rojo acaba saliendo. Está en una condición que no se dice, y es que hay que **poder esperar**. Con cualquier límite, por alto que sea, los euros ganados uno a uno y la noche desastrosa se compensan. En un juego justo, exactamente. En la ruleta, ni eso.
+
+Por eso el sistema convence. Quien lo prueba unas cuantas noches gana, y no miente al contarlo. La noche que falta está fuera de su experiencia. Una simulación corta comete el mismo error.
+
+## Más allá del casino
+
+### La ruina, en dos líneas
+
+La parada opcional convierte problemas difíciles en cuentas cortas. Se busca una martingala, se para, y se iguala la media al principio.
+
+En el juego justo de [La ruina del jugador](../La_Ruina_del_Jugador/index.html) se para al llegar a $0$ o a $G$. El dinero está acotado, y es una martingala: $D = G \cdot P(\text{llegar a } G)$. **Ya está**: la probabilidad es $\frac{D}{G}$.
+
+### Esperar una palabra {avanzado}
+
+Se tira una moneda hasta que sale CCC. ¿Y hasta que sale CCX? Los dos patrones tienen probabilidad $\frac18$. ¿Tardan lo mismo?
+
+!!!code: Pruébalo: patrones con la misma probabilidad
+   Las tiradas hasta que aparece cada patrón.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   for patron in ("CCC", "CCX", "CXC", "CXX")
+       println(patron, ": ",
+               round(mean(repetir(() -> esperar_patron(patron), 200_000));
+                     digits = 2))
+   end
+   ~~~~
+
+CCC tarda casi el doble que CCX. La explicación, de Shuo-Yen Robert Li [@li1980], es un casino imaginario y justo. Antes de **cada** tirada entra un jugador nuevo con $1$ €. Apuesta todo a que sale la primera letra del patrón; si acierta, tiene $2$ y apuesta todo a la segunda; luego, $4$ a la tercera. Si falla, se va sin nada. El casino cierra cuando sale el patrón.
+
+El juego es justo, luego, por la parada opcional, lo que han pagado entre todos es, de media, lo que tienen al cerrar. Han pagado $1$ € por tirada: $E[T]$. ¿Y qué tienen al cerrar?
+
+- Con **CCC**: el que entró hace tres tiradas tiene $8$; el que entró hace dos lleva CC y tiene $4$; y el último lleva C y tiene $2$. En total, $14$.
+- Con **CCX**: el de hace tres tiene $8$. El de hace dos apostó a que CX empezaba por CC, y ha perdido. El último apostó a C, y salió X. En total, $8$.
+
+Un patrón tarda más cuanto más **se parece a sí mismo**: sus apariciones vienen en racimos, y para que la frecuencia sea la misma, los racimos tienen que estar más separados. Es la paradoja de [El autobús que siempre tarda](../El_Autobus_que_Siempre_Tarda/index.html), otra vez. Con el mismo argumento, David Williams calcula cuánto tarda un mono en escribir ABRACADABRA: $26^{11} + 26^4 + 26$ pulsaciones [@williams1991].
+
+### Parar cuando conviene
+
+Hay un lugar donde irse a tiempo **sí** funciona, y es un problema serio. Quien hace un experimento y mira los datos cada día, para cuando el resultado le parezca significativo, está usando un tiempo de parada. La media no la puede cambiar. La probabilidad de cruzar una raya **alguna vez**, sí.
+
+!!!code: Pruébalo: mirar hasta que salga
+   Una moneda limpia. Se declara «trucada» si las caras se alejan de la mitad más de $1.96$ desviaciones típicas. Con una sola mirada final, el error es del $5\,\%$. ¿Y mirando tras cada tirada, a partir de la número $20$?
+
+   ~~~~ Julia live
+   Random.seed!(6)
+   function falsa_alarma(tiradas; mirar_siempre)
+       suma = 0
+       for n in 1:tiradas
+           suma += rand((-1, 1))
+           (mirar_siempre && n >= 20 || n == tiradas) || continue
+           abs(suma) > 1.96 * sqrt(n) && return true
+       end
+       return false
+   end
+   for tiradas in (100, 1000, 10_000)
+       una = mean(repetir(() -> falsa_alarma(tiradas;
+                              mirar_siempre = false), 5000))
+       todas = mean(repetir(() -> falsa_alarma(tiradas;
+                                mirar_siempre = true), 5000))
+       println(tiradas, " tiradas: una mirada, ", una,
+               "   mirando siempre, ", todas)
+   end
+   ~~~~
+
+El margen de error de [Preguntar a mil](../Preguntar_a_Mil/index.html) vale para un tamaño **fijado de antemano**. Los ensayos clínicos que necesitan mirar los datos antes de acabar lo hacen con reglas de parada pensadas para eso, más exigentes en cada mirada.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Un número inesperado: el mismo cociente, $-0.027$, en sistemas que no se parecen en nada. Y la forma del engaño: muchas noches buenas y una terrible.
+
+!!!note: Lo que dio la teoría
+   - **Descartar infinitas ideas a la vez.** Ninguna simulación puede probar todos los sistemas. Una línea, sí.
+   - **El punto exacto donde se rompe.** Hace falta un crédito infinito.
+   - **Una herramienta.** Buscar algo que se conserve de media, y parar: la ruina y los patrones salen casi sin cuentas.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **un sistema puede cambiar cómo se reparte la suerte, pero no cuánta hay**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-ciclo Un ciclo de doblar
+   Escribe la ganancia media de un ciclo, si se gana cada tirada con probabilidad `p` y hay dinero para `k` fallos.
+
+   ~~~~ Julia live ejercicio
+   function ganancia_del_ciclo(k, p)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(ganancia_del_ciclo(9, 1 / 2)) < 1e-9            # juego justo
+   ganancia_del_ciclo(1, 18 / 37) ≈ -1 / 37             # una sola apuesta
+   ganancia_del_ciclo(3, 0.6) ≈ 1 - 0.8^3               # a tu favor
+   ~~~~
+
+   ~~~~ Julia solucion
+   ganancia_del_ciclo(k, p) = 1 - (2 * (1 - p))^k
+   ~~~~
+
+!!!ejercicio:#ej-patrones La espera de cualquier patrón
+   Con el casino de Li: por cada longitud `k` en la que el **principio** del patrón coincide con su **final**, hay un jugador con $2^k$ euros. Escribe la espera media de un patrón de caras y cruces.
+
+   ~~~~ Julia live ejercicio
+   function espera_media(patron)
+       return 0   # tu código (ayuda: first(patron, k) y last(patron, k))
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   espera_media("CCX") == 8
+   espera_media("CCC") == 14
+   espera_media("CXC") == 10
+   espera_media("CXCXC") == 32 + 8 + 2
+   ~~~~
+
+   ~~~~ Julia solucion
+   function espera_media(patron)
+       n = length(patron)
+       return sum(2^k for k in 1:n if first(patron, k) == last(patron, k))
+   end
+   ~~~~
+
+!!!ejercicio:#ej-cuanto-duran Hasta el último euro
+   Entras con `dinero` euros y apuestas de $1$ en $1$ hasta arruinarte, en un juego en el que se gana con probabilidad `p`, menor que $\frac12$. Como al final has perdido `dinero`, el impuesto dice cuánto has apostado en total, de media. ¿Cuántas apuestas son?
+
+   ~~~~ Julia live ejercicio
+   function apuestas_hasta_la_ruina(dinero, p)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   apuestas_hasta_la_ruina(100, 18 / 37) ≈ 3700
+   apuestas_hasta_la_ruina(1, 0.25) ≈ 2
+   apuestas_hasta_la_ruina(10, 0) ≈ 10
+   ~~~~
+
+   ~~~~ Julia solucion
+   apuestas_hasta_la_ruina(dinero, p) = dinero / (1 - 2p)
+   ~~~~
+
+!!!ejercicio:#ej-ruleta-exponencial La ruina en la ruleta
+   En un juego en el que se gana con probabilidad $p \ne \frac12$, y apostando siempre $1$ €, comprueba que $M_n = \left(\frac{1-p}{p}\right)^{D_n}$ es una martingala. Párala y deduce la probabilidad de llegar a $G$ antes de arruinarse.
+
+!!!ejercicio:#ej-duracion Cuánto dura
+   Con una moneda limpia, y apostando siempre $1$ €, comprueba que $D_n^2 - n$ es una martingala. Deduce que el juego de la ruina dura, de media, $D\,(G - D)$ apuestas. ¿Qué condición de la parada opcional usas? (Ayuda: párala antes en $\min(n, T)$.)
+
+!!!ejercicio:#ej-polya La urna de Pólya
+   Una urna tiene una bola roja y una azul. Se saca una al azar y se devuelve con otra del mismo color. Demuestra que la proporción de rojas es una martingala. Simula varias urnas durante mil pasos: ¿se asienta la proporción? ¿En el mismo valor?
+
+## Referencias
+
+<div class="referencias" data-lecturas="williams1991,blitzstein2019,grinstead1997"></div>

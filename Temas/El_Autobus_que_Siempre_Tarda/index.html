@@ -1,0 +1,368 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# El autobús que siempre tarda
+
+Casi todo el mundo cree tener mala suerte con los autobuses. En este capítulo veremos que no es mala suerte ni mala memoria: quien llega a la parada en un momento cualquiera espera **de verdad** más de lo que promete la frecuencia de paso, y se puede calcular cuánto. Para eso necesitamos describir las cosas que ocurren al azar **en el tiempo**, y aparecerán dos distribuciones que van siempre juntas, la de **Poisson** y la **exponencial**.
+
+## El problema
+
+!!!note: Uno cada diez minutos
+   Un cartel dice que por la parada pasa, de media, **un autobús cada diez minutos**. Es verdad: se ha contado, y pasan seis por hora. Pero pasan cuando quieren, sin horario. Llegas a la parada en un momento cualquiera. **¿Cuánto esperarás, de media?**
+
+La respuesta rápida es cinco minutos. El hueco entre dos autobuses dura diez; unas veces llegarás al principio del hueco, y otras al final; de media, por la mitad.
+
+Quien usa esa parada, y lo apunta, obtiene otra cosa: **diez**.
+
+## La idea
+
+En la figura hay cuatro horas de autobuses (las marcas azules), veinticuatro en total. Los viajeros, en rojo, llegan en momentos cualesquiera. Haz llegar a uno cada vez: se marca el hueco en que ha caído. Después, a muchos. Y compara con lo que pasa si los autobuses tienen horario.
+
+:::pieza autobus
+
+Con horario, la respuesta rápida acierta: se esperan cinco minutos. Al azar, los autobuses son los mismos veinticuatro, y el hueco medio sigue siendo de diez minutos. Pero mira **dónde caen los viajeros**. Hay huecos diminutos, en los que casi nunca cae nadie, y huecos larguísimos, llenos de puntos rojos.
+
+!!!observacion: La idea
+   El cartel hace la media **por huecos**: cada hueco cuenta una vez, sea corto o largo. El viajero hace la media **por minutos**, y un hueco de treinta minutos tiene treinta minutos en los que se puede llegar, mientras que uno de un minuto solo tiene uno. **Llegar en un momento cualquiera es elegir un hueco, pero no al azar entre los huecos: los largos salen más.**
+
+Es la pregunta que nos dejó [Elegir una cuerda al azar](../Elegir_una_Cuerda_al_Azar/index.html): al azar, sí, pero ¿eligiendo qué?
+
+## Experimentar
+
+Esparcimos sesenta mil autobuses, al azar, en seiscientos mil minutos (algo más de un año), y hacemos llegar a cien mil viajeros.
+
+!!!code: Pruébalo: lo que dice el cartel y lo que dice el viajero
+   `espera` da lo que falta para el siguiente autobús; `intervalo`, lo que dura el hueco en que se ha caído.
+
+   ~~~~ Julia live
+   include("Llegadas.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(10)
+   autobuses = llegadas_esparcidas(60_000, 600_000)
+   viajeros = repetir(() -> instante_al_azar(autobuses), 100_000)
+
+   huecos = diff(autobuses)                   # todos los huecos, uno a uno
+   esperas = [espera(autobuses, t) for t in viajeros]
+   huecos_vistos = [intervalo(autobuses, t) for t in viajeros]
+
+   @printf("hueco medio, según el cartel:   %5.1f min\n", mean(huecos))
+   @printf("espera media de los viajeros:   %5.1f min\n", mean(esperas))
+   @printf("hueco medio en que han caído:   %5.1f min\n",
+           mean(huecos_vistos))
+   ~~~~
+
+El viajero espera unos diez minutos, y el hueco en que cae dura **unos veinte**, el doble de lo que dice el cartel. Los dos dicen la verdad.
+
+Miremos ahora los huecos, que son los culpables. Y, ya que estamos, contemos también los autobuses de cada hora.
+
+!!!code: Pruébalo: los huecos y las cuentas
+   A la izquierda, cuánto duran los huecos. A la derecha, cuántos autobuses pasan en cada una de las diez mil horas.
+
+   ~~~~ Julia live
+   por_hora = por_tramos(autobuses, 60)
+
+   izquierda = histogram(huecos; bins = 0:2:60, normalize = :pdf,
+                         linecolor = :white, xlabel = "minutos del hueco")
+   derecha = histogram(por_hora; bins = -0.5:1:18.5, normalize = :pdf,
+                       linecolor = :white, xlabel = "autobuses en una hora")
+   plot(izquierda, derecha; legend = false, size = (700, 270))
+   ~~~~
+
+Dos formas muy claras. Los huecos más frecuentes son **los más cortos**, y la curva cae suavemente, sin llegar nunca a cero. Las cuentas por hora se amontonan alrededor de seis, aunque hay horas con uno y horas con catorce. No hemos puesto nada de eso en el programa: solo hemos esparcido puntos. ¿Qué curvas son?
+
+## La teoría
+
+### Contar lo que cae al azar
+
+Fijémonos en una hora concreta. Hay sesenta mil autobuses, y cada uno puede caer en ella o no: cae con probabilidad $\frac{60}{600\,000} = \frac{1}{10\,000}$, sin influir en los demás. Muchísimas ocasiones, cada una muy improbable, y una media moderada: $60\,000 \cdot \frac{1}{10\,000} = 6$.
+
+La situación se repite por todas partes, y merece una distribución propia.
+
+!!!def:#poisson Distribución de Poisson
+   $N$ tiene **distribución de Poisson** de media $\lambda > 0$ si
+
+   $$P(N = k) = e^{-\lambda}\, \frac{\lambda^k}{k!}, \qquad k = 0, 1, 2, \ldots$$
+
+Las probabilidades suman $1$, porque $\sum \frac{\lambda^k}{k!}$ es la serie de $e^{\lambda}$. Y la media es, en efecto, $\lambda$: $\sum_{k \ge 1} k\, e^{-\lambda} \frac{\lambda^k}{k!} = \lambda \sum_{k \ge 1} e^{-\lambda} \frac{\lambda^{k-1}}{(k-1)!} = \lambda$.
+
+!!!teorema:#limite-poisson Muchas ocasiones, poca probabilidad
+   Sea $N_n$ el número de aciertos en $n$ intentos independientes, cada uno con probabilidad $\frac{\lambda}{n}$. Entonces, para cada $k$, cuando $n \to \infty$,
+
+   $$P(N_n = k) \to e^{-\lambda}\, \frac{\lambda^k}{k!}$$
+
+Antes de demostrarlo, mira el caso más sencillo. Que no haya **ningún** acierto es fallar $n$ veces, y eso tiene probabilidad $\left(1 - \frac{\lambda}{n}\right)^n$, que tiende a $e^{-\lambda}$. De ahí sale la exponencial: es lo que queda de fallar muchísimas ocasiones pequeñísimas.
+
+!!!demo: Demostración
+   Hay $\binom{n}{k}$ maneras de elegir en qué intentos se acierta, y cada una tiene probabilidad $\left(\frac{\lambda}{n}\right)^k \left(1 - \frac{\lambda}{n}\right)^{n-k}$. Reordenando los factores,
+
+   $$P(N_n = k) = \frac{\lambda^k}{k!} \cdot \frac{n (n-1) \cdots (n-k+1)}{n^k} \cdot \left(1 - \frac{\lambda}{n}\right)^n \cdot \left(1 - \frac{\lambda}{n}\right)^{-k}$$
+
+   Con $k$ fijo, la segunda fracción es un producto de $k$ factores que tienden todos a $1$; el tercer factor tiende a $e^{-\lambda}$, y el último, a $1$.
+
+### Cuánto dura un hueco
+
+Si por minuto pasan $\lambda$ autobuses de media, en $t$ minutos pasan $\lambda t$. Que el siguiente tarde **más de $t$** es exactamente que en los próximos $t$ minutos no pase ninguno, y la probabilidad de cero es $e^{-\lambda t}$.
+
+!!!def:#exponencial Distribución exponencial
+   Un tiempo $T$ tiene **distribución exponencial** de parámetro $\lambda > 0$ si $P(T > t) = e^{-\lambda t}$ para todo $t \ge 0$. Su densidad es $f(t) = \lambda e^{-\lambda t}$, y su media, $\frac{1}{\lambda}$.
+
+!!!demo: Demostración de lo que se afirma
+   La función de distribución es $1 - e^{-\lambda t}$, y su derivada, la densidad. Para la media, integrando por partes, $\int_0^\infty t\, \lambda e^{-\lambda t}\, dt = \int_0^\infty e^{-\lambda t}\, dt = \frac{1}{\lambda}$.
+
+Poisson y la exponencial son la misma historia contada de dos maneras: **cuántos** pasan en un tiempo fijo, y **cuánto tiempo** pasa hasta el siguiente.
+
+!!!def:#proceso Proceso de Poisson
+   Unas llegadas forman un **proceso de Poisson** de ritmo $\lambda$ si el número de llegadas en un intervalo de duración $t$ es de Poisson de media $\lambda t$, y los números de llegadas en intervalos que no se solapan son independientes.
+
+Es la formalización de «pasan cuando quieren». Nuestros autobuses esparcidos lo cumplen casi exactamente; el teorema dice que la diferencia desaparece cuando son muchos en un tiempo muy largo.
+
+### No tener memoria
+
+Llevas ocho minutos esperando. Ya no puede tardar, ¿verdad?
+
+!!!teorema:#sin-memoria La exponencial no tiene memoria
+   Si $T$ es exponencial, para todo $s, t \ge 0$
+
+   $$P(T > s + t \mid T > s) = P(T > t)$$
+
+   Y es la única que lo cumple: si un tiempo $T$, con $P(T > t) > 0$ para todo $t$, no tiene memoria, es exponencial.
+
+La barra se lee «sabiendo que». La igualdad dice que **haber esperado no sirve de nada**: a quien lleva ocho minutos le queda, de media, lo mismo que a quien acaba de llegar.
+
+!!!demo: Demostración
+   Que haya tardado más de $s + t$ sabiendo que ha tardado más de $s$ es la fracción $\frac{P(T > s + t)}{P(T > s)} = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} = e^{-\lambda t}$.
+
+   Al revés, sea $G(t) = P(T > t)$. Sin memoria significa que $G(s + t) = G(s)\,G(t)$. Entonces $G(2t) = G(t)^2$, $G(3t) = G(t)^3$… y en general $G\left(\frac{m}{n}\right) = G(1)^{m/n}$ para cada fracción. Como $G$ es decreciente, los demás números, encajados entre fracciones, cumplen lo mismo: $G(t) = G(1)^t$. Y $G(1) < 1$, porque si valiera $1$ sería $G(t) = 1$ siempre y el tiempo no acabaría nunca. Se toma $\lambda = -\ln G(1)$.
+
+Un átomo radiactivo es así: no envejece, y uno de mil millones de años tiene por delante lo mismo que uno recién formado. Una bombilla o una persona, no.
+
+Con esto, el misterio de la parada está casi resuelto. Llegues cuando llegues, el autobús siguiente **no sabe que el anterior pasó hace un rato**. La espera es exponencial de media diez, como si el autobús acabara de irse.
+
+!!!proposicion:#espera-poisson La espera en un proceso de Poisson
+   Fijado un instante, el tiempo hasta la siguiente llegada es exponencial de media $\frac{1}{\lambda}$. Lejos del comienzo, el tiempo transcurrido desde la anterior también lo es. Por tanto, el hueco que contiene al instante dura, de media, $\frac{2}{\lambda}$.
+
+!!!demo: Demostración
+   Tardar más de $t$ es que no haya llegadas en los $t$ minutos siguientes, con probabilidad $e^{-\lambda t}$. Hacia atrás es igual: que la anterior fuera hace más de $t$ es que no haya llegadas en los $t$ minutos previos. (Por eso hay que estar lejos del comienzo: antes de él no hay autobuses.) La media del hueco es la suma de las dos.
+
+### El sesgo de inspección
+
+La explicación anterior solo sirve para autobuses sin memoria. La idea del principio, la de los huecos largos que atrapan a más gente, sirve para **cualquiera**, y se demuestra con una cuenta de primaria.
+
+!!!teorema:#inspeccion Sesgo de inspección
+   Unos huecos de duraciones $x_1, \ldots, x_n$, con media $\mu$ y varianza $\sigma^2$, cubren un tiempo total $L$. Se llega en un instante uniforme en ese tiempo. Entonces:
+
+   - se cae en el hueco $i$ con probabilidad $\frac{x_i}{L}$;
+   - el hueco en que se cae dura, de media, $\mu + \frac{\sigma^2}{\mu}$;
+   - se espera, de media, la mitad: $\frac{\mu}{2}\left(1 + \frac{\sigma^2}{\mu^2}\right)$.
+
+!!!demo: Demostración
+   Lo primero es la definición de uniforme: la probabilidad de un trozo es proporcional a su longitud. La duración media del hueco en que se cae es entonces
+
+   $$\sum_i x_i \cdot \frac{x_i}{L} = \frac{\sum_i x_i^2}{n\mu} = \frac{\mu^2 + \sigma^2}{\mu} = \mu + \frac{\sigma^2}{\mu}$$
+
+   donde se ha usado que $L = n\mu$, y que la media de los cuadrados es $\mu^2 + \sigma^2$. Dentro del hueco, el instante es uniforme, y lo que falta para el final es, de media, la mitad.
+
+El primer sumando, $\mu$, es lo que dice el cartel. El segundo, $\frac{\sigma^2}{\mu}$, es la mala suerte, y aparece solo si los huecos son **desiguales**: cuanto más, mayor. Si todos son iguales, $\sigma = 0$ y se espera la mitad: la respuesta rápida. En la exponencial, la desviación típica es igual que la media (es un ejercicio), y sale $\frac{10}{2}(1 + 1) = 10$.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: las curvas sobre los histogramas
+   Los histogramas de antes, con la densidad exponencial y las probabilidades de Poisson encima.
+
+   ~~~~ Julia live
+   izquierda = histogram(huecos; bins = 0:2:60, normalize = :pdf,
+                         linecolor = :white, xlabel = "minutos del hueco")
+   plot!(izquierda, t -> exp(-t / 10) / 10, 0, 60;
+         color = :firebrick, linewidth = 3)
+
+   derecha = histogram(por_hora; bins = -0.5:1:18.5, normalize = :pdf,
+                       linecolor = :white, xlabel = "autobuses en una hora")
+   plot!(derecha, 0:18, k -> prob_poisson(k, 6);
+         color = :firebrick, linewidth = 2, marker = :circle)
+   plot(izquierda, derecha; legend = false, size = (700, 270))
+   ~~~~
+
+La falta de memoria también se puede medir. Apartamos a los viajeros que ya llevan un rato esperando, y miramos cuánto les queda.
+
+!!!code: Pruébalo: ¿ayuda haber esperado?
+   Lo que les queda, de media, a quienes ya han esperado un cierto tiempo.
+
+   ~~~~ Julia live
+   for ya in (0, 5, 10, 20)
+       pacientes = filter(>(ya), esperas)
+       @printf("llevan %2d min (%6d viajeros): les quedan %.1f\n",
+               ya, length(pacientes), mean(pacientes .- ya))
+   end
+   ~~~~
+
+### Romper una hipótesis: que haya horario
+
+Quitemos «pasan cuando quieren». Si el autobús tiene un horario y lo cumple más o menos, los huecos se parecen entre sí. Y al revés: si los autobuses se agrupan, de tres en tres por término medio, los huecos son todavía más desiguales que al azar.
+
+!!!code: Pruébalo: cuatro líneas con la misma frecuencia
+   Las cuatro tienen un hueco medio de $10$ minutos. La última columna es la fórmula del sesgo de inspección, con la media y la varianza medidas.
+
+   ~~~~ Julia live
+   Random.seed!(20)
+   lineas = ("puntual"           => () -> 10.0,
+             "entre 5 y 15"      => () -> 5 + 10rand(),
+             "al azar"           => () -> exponencial(10),
+             "de tres en tres"   => () -> rand() < 2/3 ? 1.0 : 28.0)
+
+   println("línea                 hueco   espera   fórmula")
+   for (nombre, hueco) in lineas
+       paradas = llegadas_con_huecos(hueco, 20_000)
+       h = diff(paradas)
+       media = mean(repetir(100_000) do
+           espera(paradas, instante_al_azar(paradas))
+       end)
+       formula = mean(h) / 2 * (1 + var(h) / mean(h)^2)
+       @printf("%-20s %6.1f %8.1f %9.1f\n",
+               nombre, mean(h), media, formula)
+   end
+   ~~~~
+
+La fórmula acierta en las cuatro, porque no pedía nada. Lo que ha dejado de valer es la falta de memoria: con la línea puntual, quien lleva ocho minutos esperando sabe que le quedan dos. El paso que se rompe es «en los próximos $t$ minutos pasan los mismos **haya pasado lo que haya pasado antes**».
+
+## Resultados
+
+| | En general | Al azar, uno cada $10$ min |
+|---|:---:|:---:|
+| Número de llegadas en un tiempo $t$ | Poisson de media $\lambda t$ | en una hora, $6$ de media |
+| Hueco entre dos llegadas | exponencial, media $\frac{1}{\lambda}$ | $10$ min |
+| Espera desde un instante cualquiera | exponencial, media $\frac{1}{\lambda}$ | $10$ min |
+| Hueco en que cae quien llega | $\frac{2}{\lambda}$ | $20$ min |
+| Espera con huecos cualesquiera | $\frac{\mu}{2}\left(1 + \frac{\sigma^2}{\mu^2}\right)$ | $10$ min |
+
+## De vuelta a la parada
+
+¿Cuánto esperarás? Depende de cuánto **varíen** los huecos, y no solo de su media. Con autobuses puntuales, cinco minutos. Con autobuses que pasan al azar, diez, los mismos que si acabara de irse uno. Y si se agrupan, más de diez: es posible esperar, de media, más que el hueco medio.
+
+De ahí sale una consecuencia práctica para la compañía. Hay dos maneras de reducir la espera: comprar autobuses, o conseguir que los que hay pasen **a intervalos iguales**. La segunda puede llegar a reducirla a la mitad, sin comprar ninguno.
+
+Lo que no hemos contestado es qué ocurre con las medias de muchas personas durante muchos días. Hemos usado, otra vez, que «se asientan». Llevamos todo el libro confiando en eso, y el capítulo siguiente, [Por qué funciona simular](../Por_que_Funciona_Simular/index.html), por fin lo demuestra.
+
+## Más allá de la parada
+
+### Las bombas de Londres
+
+En la Segunda Guerra Mundial cayeron sobre el sur de Londres cientos de bombas volantes, y mucha gente estaba convencida de que algunos barrios eran un blanco elegido. Se dividió la zona en $576$ cuadrados iguales, en los que habían caído $537$ bombas, y se contó cuántos habían recibido cero, una, dos… [@clarke1946]. Si caían sin apuntar, cada cuadrado es una «hora» y cada bomba, un «autobús».
+
+!!!code: Pruébalo: ¿apuntaban?
+   Los cuadrados con cada número de impactos, y los que predice Poisson con media $\frac{537}{576}$.
+
+   ~~~~ Julia live
+   observados = [229, 211, 93, 35, 7]         # con 0, 1, 2, 3 y 4 impactos
+   media = 537 / 576
+   println("impactos   observados   Poisson")
+   for (k, cuadrados) in zip(0:4, observados)
+       @printf("%5d %11d %11.1f\n", k, cuadrados,
+               576 * prob_poisson(k, media))
+   end
+   resto = 1 - sum(prob_poisson(k, media) for k in 0:4)
+   @printf("%5s %11d %11.1f\n", "5 o +", 1, 576resto)
+   ~~~~
+
+El parecido es extraordinario. Los barrios castigados existían, y no hacía falta ninguna explicación: **el azar hace grupos**. Quien espera del azar que reparta de manera uniforme ve intenciones donde no las hay.
+
+### Tus amigos tienen más amigos que tú
+
+El sesgo de inspección aparece siempre que **algo sale elegido en proporción a su tamaño**.
+
+- **La paradoja de la amistad.** Si se elige una amistad al azar y se mira a uno de sus dos extremos, una persona con cuarenta amigos sale cuarenta veces más que una con uno. La misma cuenta de antes dice que el número medio de amigos en un extremo es $\mu + \frac{\sigma^2}{\mu}$, mayor que la media $\mu$ salvo que todo el mundo tenga los mismos [@feld1991].
+- **Las clases llenas.** Una universidad con una clase de $10$ estudiantes y otra de $90$ anuncia clases de $50$ de media. Pregunta a los estudiantes: la media de lo que responden es $\frac{10 \cdot 10 + 90 \cdot 90}{100} = 82$.
+- **Enfermedades y pruebas.** Un control periódico encuentra sobre todo las enfermedades que duran mucho sin dar la cara, porque son las que están ahí el día de la prueba. Las rápidas se escapan entre un control y otro.
+
+### Juntar y separar
+
+Los procesos de Poisson se combinan muy bien. Si por la parada pasan dos líneas al azar, independientes entre sí, de ritmos $\lambda_1$ y $\lambda_2$, y te vale cualquiera, esperar más de $t$ es que no pase ninguna de las dos: $e^{-\lambda_1 t}\, e^{-\lambda_2 t} = e^{-(\lambda_1 + \lambda_2) t}$. **Los ritmos se suman**, y el conjunto se comporta como una sola línea más frecuente.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Convencernos de que el efecto es real, y no una queja. Enseñar que los huecos de unos autobuses esparcidos son muy desiguales. Y dos curvas que pedían un nombre.
+
+!!!note: Lo que dio la teoría
+   - **El porqué del doble.** Es una media en la que cada hueco pesa lo que dura.
+   - **De qué depende.** De la varianza, que aquí deja de ser una medida abstracta: son minutos en la parada.
+   - **Una prueba de azar.** Saber qué aspecto tiene lo que ocurre sin causa permite reconocer lo que sí la tiene. Si los recuentos no se parecen a Poisson, hay algo que explicar.
+   - **La falta de memoria.** Una propiedad en una línea que determina la distribución entera.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **lo que dura más se encuentra más**. Antes de comparar una media con tu experiencia, pregunta si las dos cuentan cada cosa el mismo número de veces.
+
+## Ejercicios
+
+!!!ejercicio:#ej-espera La espera de una lista de huecos
+   Escribe una función que, dada la lista de las duraciones de los huecos, devuelva la espera media de quien llega en un momento cualquiera.
+
+   ~~~~ Julia live ejercicio
+   function espera_media(huecos)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   espera_media([10, 10, 10]) ≈ 5       # con horario
+   espera_media([5, 15]) ≈ 6.25         # dos huecos distintos
+   espera_media([1, 19]) ≈ 9.05         # vienen por parejas
+   espera_media([0, 20]) ≈ 10           # los dos a la vez: como si hubiera uno
+   ~~~~
+
+   ~~~~ Julia solucion
+   espera_media(huecos) = sum(x^2 for x in huecos) / (2 * sum(huecos))
+   ~~~~
+
+!!!ejercicio:#ej-erratas Una página limpia
+   Un libro de `paginas` páginas tiene `erratas` erratas, repartidas al azar. Escribe una función que dé la probabilidad aproximada, con Poisson, de que una página concreta tenga **como mucho una**.
+
+   ~~~~ Julia live ejercicio
+   function casi_limpia(erratas, paginas)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   casi_limpia(0, 300) ≈ 1                       # sin erratas
+   casi_limpia(300, 300) ≈ 2 / ℯ                 # una por página, de media
+   abs(casi_limpia(600, 300) - 0.406) < 0.001    # dos por página
+   ~~~~
+
+   ~~~~ Julia solucion
+   function casi_limpia(erratas, paginas)
+       media = erratas / paginas
+       return exp(-media) * (1 + media)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-amigos La paradoja de la amistad
+   En una red de amistades, `amigos[i]` es el número de amigos de la persona `i`. Escribe una función que dé el número medio de amigos de quien está en un extremo de una amistad elegida al azar.
+
+   ~~~~ Julia live ejercicio
+   function amigos_de_un_amigo(amigos)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   amigos_de_un_amigo([2, 2, 2]) ≈ 2            # todos iguales: no hay paradoja
+   amigos_de_un_amigo([1, 1, 1, 3]) ≈ 2         # una estrella: la media es 1.5
+   amigos_de_un_amigo([fill(1, 99); 99]) ≈ 50   # una estrella enorme
+   ~~~~
+
+   ~~~~ Julia solucion
+   amigos_de_un_amigo(amigos) = sum(a^2 for a in amigos) / sum(amigos)
+   ~~~~
+
+!!!ejercicio:#ej-varianza-exp La varianza de la exponencial
+   Calcula $E[T^2]$ integrando por partes y deduce que la desviación típica de una exponencial es igual que su media. Haz lo mismo con Poisson, empezando por $E[N(N-1)]$, y comprueba que su varianza es igual que su media.
+
+!!!ejercicio:#ej-geometrica La hermana discreta
+   Demuestra que la distribución geométrica de [Completar el álbum](../Completar_el_Album/index.html) tampoco tiene memoria. ¿Qué relación hay entre las dos? (Pista: haz un intento cada segundo, con probabilidad $\frac{\lambda}{60}$, y mira qué queda si los intentos se hacen cada vez más deprisa.)
+
+!!!ejercicio:#ej-ventanilla Tres ventanillas
+   En un banco hay tres ventanillas ocupadas, y tú eres la siguiente persona. Cada cliente tarda un tiempo exponencial de media $6$ minutos. ¿Cuánto esperas de media? ¿Qué probabilidad hay de que seas la última de las cuatro personas en salir? La segunda respuesta no necesita ninguna integral.
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

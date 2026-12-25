@@ -1,0 +1,444 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Completar el álbum
+
+Los primeros cromos de un álbum salen solos. Los últimos no salen nunca, o eso parece: uno compra, y compra, y siempre es un repetido. En este capítulo vamos a contar cuánto cuesta un álbum entero, y por el camino aparecerá la herramienta más útil de toda la probabilidad elemental: la **esperanza**, y una propiedad suya, la **linealidad**, que permite calcular cosas complicadas partiéndolas en trozos fáciles.
+
+## El problema
+
+!!!note: Un álbum de cincuenta cromos
+   Un álbum tiene $50$ cromos. Se compran **de uno en uno**, en sobres cerrados, y en cada sobre puede venir cualquiera de los $50$ con la misma probabilidad. No hay con quién cambiar los repetidos. **¿Cuántos cromos habrá que comprar para completarlo?**
+
+La pregunta, tal como está, no tiene una respuesta: con mucha suerte bastarían $50$ compras y, con muy mala suerte, no bastarían $1000$. El número de compras **depende del azar**. Lo primero, entonces, será decidir qué queremos decir con «cuántos». Pero antes de decidir nada, conviene jugar.
+
+## La idea
+
+Haz primero una apuesta: mueve el deslizador al número de compras que te parezca razonable. Después completa el álbum, primero de uno en uno y luego más deprisa. Cada casilla es un cromo, y su número, las veces que ha salido.
+
+:::pieza album n=50
+
+Mientras compras de uno en uno, fíjate en **cuándo** se hace largo. Al principio casi cada compra trae un cromo nuevo. A mitad de camino, una de cada dos. Al final hay una sola casilla vacía, y cada compra la acierta una vez de cada cincuenta.
+
+Esa observación es la idea de todo el capítulo:
+
+!!!observacion: La idea
+   Completar el álbum no es **una** espera, larga y complicada, sino **cincuenta esperas** sencillas, una detrás de otra: la espera del primer cromo nuevo, la del segundo, la del tercero… En cada una, la situación es muy simple, porque la probabilidad de acertar **no cambia** mientras dura. Si sabemos cuánto cuesta cada una, quizá baste con sumar.
+
+Quedan dos cosas por aclarar, y serán la teoría del capítulo: cuánto dura «de media» una espera sencilla, y si es legítimo eso de sumar las medias.
+
+## Experimentar
+
+Un álbum es una anécdota; diez mil son una pista. La función `completar_album(n)` compra cromos hasta completar uno de `n` y devuelve en qué compra llegó cada cromo nuevo; la última llegada es el total de compras.
+
+!!!code: Pruébalo: diez mil álbumes
+   `repetir(experimento, veces)` hace el experimento muchas veces y guarda los resultados. Aquí, el experimento es completar un álbum y contar las compras.
+
+   ~~~~ Julia live
+   include("Album.jl")
+   using Random, Statistics, Plots
+
+   Random.seed!(2026)
+   totales = repetir(() -> compras_album(50), 10_000)
+
+   println("El más corto: ", minimum(totales), " compras")
+   println("El más largo: ", maximum(totales), " compras")
+   println("La media:     ", mean(totales), " compras")
+
+   histogram(totales; bins = 80:10:750, legend = false, linecolor = :white,
+             xlabel = "compras para completar el álbum", ylabel = "álbumes")
+   vline!([mean(totales)]; linewidth = 2, color = :firebrick)
+   ~~~~
+
+Hay álbumes muy distintos, pero el dibujo tiene una forma clara, y su media está cerca de $225$. ¿Se parece a tu apuesta? Es fácil quedarse corto, porque los primeros cromos llegan muy deprisa.
+
+Que la media de muchas repeticiones se asiente en un número es lo que nos permite hablar de «cuántas compras». Se ve bien dibujando la media de los primeros $1$, $2$, $3$… álbumes:
+
+!!!code: Pruébalo: la media se asienta
+   Cuatro series de álbumes, cada una por su cuenta. Empiezan en sitios distintos y acaban juntas.
+
+   ~~~~ Julia live
+   Random.seed!(4)
+   figura = plot(; ylims = (150, 300),
+                 xlabel = "álbumes completados", ylabel = "media de compras")
+   for serie in 1:4
+       totales_serie = repetir(() -> compras_album(50), 2000)
+       plot!(figura, medias_acumuladas(totales_serie); label = "serie $serie")
+   end
+   figura
+   ~~~~
+
+Por qué ocurre esto, y a qué velocidad, es una pregunta seria, y tiene su propio capítulo, [Por qué funciona simular](../Por_que_Funciona_Simular/index.html). De momento lo tomamos como un hecho observado.
+
+Nos falta mirar dentro. Si la idea es buena, lo interesante no es el total, sino cómo se reparte entre las cincuenta esperas.
+
+!!!code: Pruébalo: ¿en qué se van las compras?
+   `esperas(llegadas)` da las compras que costó cada cromo nuevo. Hacemos la media, espera a espera, de $5000$ álbumes.
+
+   ~~~~ Julia live
+   Random.seed!(50)
+   medias_de_esperas = mean(repetir(() -> esperas(completar_album(50)), 5000))
+
+   primeros = sum(medias_de_esperas[1:25])
+   ultimo = medias_de_esperas[50]
+   println("Los 25 primeros, en total: ", round(primeros; digits = 1))
+   println("El último, él solo:        ", round(ultimo; digits = 1))
+
+   bar(medias_de_esperas; legend = false, linecolor = :white,
+       xlabel = "cromo nuevo número…", ylabel = "compras que cuesta, de media")
+   ~~~~
+
+El último cromo cuesta, él solo, más que los veinticinco primeros juntos. Y la curva no es una cualquiera: antes de seguir leyendo, intenta adivinar su fórmula. ¿Cuánto debería costar el último, si se acierta una vez de cada cincuenta? ¿Y el penúltimo?
+
+## La teoría
+
+La simulación nos ha dado un número, $225$ más o menos, para un álbum de $50$. No nos ha dicho por qué ese, ni qué pasaría con otro tamaño. Para eso hay que poner nombre a lo que hemos visto.
+
+### Variables aleatorias
+
+El número de compras es un número que depende del azar. Lo mismo ocurre con cada una de las esperas, o con los cromos distintos que tenemos tras diez compras.
+
+!!!def:#variable-aleatoria Variable aleatoria discreta
+   Una **variable aleatoria discreta** es una función $X$ que asigna un número a cada resultado posible del experimento, y que toma una cantidad finita o numerable de valores. Su **distribución** es la lista de sus valores con sus probabilidades, $P(X = x)$, que suman $1$.
+
+La palabra «variable» despista un poco. $X$ no es un número desconocido que haya que despejar: es una **regla para medir** algo en cada resultado. Al hacer el experimento una vez, la regla da un número; al repetirlo, puede dar otro. Los diez mil valores de `totales` son diez mil mediciones de la misma variable.
+
+### La esperanza
+
+¿Qué número debería representar a una variable aleatoria? Imagina que repetimos el experimento $N$ veces y hacemos la media de lo obtenido. Si el valor $x$ ha salido $N_x$ veces, la media es
+
+$$\frac{1}{N}\sum_x x\, N_x = \sum_x x\, \frac{N_x}{N}$$
+
+y $N_x/N$ es la frecuencia con que ha salido $x$, que con muchas repeticiones se parecerá a su probabilidad. Cambiando una por otra se obtiene la definición:
+
+!!!def:#esperanza Esperanza
+   La **esperanza** de una variable aleatoria discreta $X$ es la media de sus valores, cada uno con el peso de su probabilidad:
+
+   $$E[X] = \sum_x x\, P(X = x)$$
+
+   Si $X \ge 0$, la suma siempre tiene sentido, aunque puede valer $\infty$. Si $X$ toma valores de los dos signos, se exige que $\sum_x |x|\, P(X = x)$ sea finita.
+
+La esperanza es, pues, **la media que se obtendría a la larga**, calculada sin tirar ningún dado. Para un dado, $E[X] = \frac{1}{6}(1 + 2 + \cdots + 6) = 3.5$. No es el valor que «esperamos» ver, porque ninguna cara tiene un $3.5$: el nombre es histórico y engaña.
+
+Ya podemos decir con precisión qué buscamos: si $T$ es el número de compras hasta completar el álbum, queremos $E[T]$. Con la definición en la mano, el camino directo sería calcular $P(T = k)$ para cada $k$. Se puede hacer, pero es laborioso y enseña poco. Vamos a dar un rodeo que resulta ser un atajo.
+
+### Sumar esperanzas
+
+Tira dos dados y suma. La media de la suma es $7$, que es $3.5 + 3.5$. Eso parece natural porque los dados no se influyen. Lo sorprendente es que **da igual que se influyan**.
+
+!!!ejemplo:#dos-cartas Dos cartas que se estorban
+   De tres cartas, numeradas $1$, $2$ y $3$, se sacan dos, sin devolver la primera. Sean $X$ e $Y$ sus números. Se influyen por completo: si la primera es un $3$, la segunda no puede serlo. Esta tabla tiene la probabilidad de cada pareja:
+
+   | | $Y = 1$ | $Y = 2$ | $Y = 3$ | suma de la fila |
+   |:---:|:---:|:---:|:---:|:---:|
+   | $X = 1$ | $0$ | $1/6$ | $1/6$ | $1/3$ |
+   | $X = 2$ | $1/6$ | $0$ | $1/6$ | $1/3$ |
+   | $X = 3$ | $1/6$ | $1/6$ | $0$ | $1/3$ |
+   | **suma de la columna** | $1/3$ | $1/3$ | $1/3$ | $1$ |
+
+   Las sumas posibles son $3$, $4$ y $5$, cada una con probabilidad $1/3$, así que $E[X + Y] = 4$. Y también $E[X] + E[Y] = 2 + 2 = 4$.
+
+La clave está en los bordes de la tabla. Para calcular la media de $X$ solo hacen falta las sumas de las filas; para la de $Y$, las de las columnas. Cómo se repartan las probabilidades **dentro** de la tabla, que es donde está la influencia de una carta sobre la otra, no importa. Esa es la idea, y la demostración consiste en escribirla.
+
+!!!teorema:#linealidad Linealidad de la esperanza
+   Si $X$ e $Y$ son variables aleatorias discretas con esperanza finita, y $a$ es un número, entonces
+
+   $$E[X + Y] = E[X] + E[Y] \qquad\text{y}\qquad E[aX] = a\,E[X]$$
+
+   **sean o no independientes** $X$ e $Y$. Por tanto, vale también para cualquier suma finita: $E[X_1 + \cdots + X_n] = E[X_1] + \cdots + E[X_n]$.
+
+!!!demo: Demostración
+   Para calcular $E[X + Y]$ se puede recorrer la tabla casilla a casilla: en la casilla $(x, y)$, la suma vale $x + y$. (Agrupando las casillas que dan la misma suma se recupera la definición.) Entonces
+
+   $$\begin{aligned} E[X + Y] &= \sum_{x, y} (x + y)\, P(X = x, Y = y) \\ &= \sum_x x \sum_y P(X = x, Y = y) + \sum_y y \sum_x P(X = x, Y = y) \end{aligned}$$
+
+   La suma interior de la izquierda recorre una fila, y da $P(X = x)$; la de la derecha recorre una columna, y da $P(Y = y)$. Queda $\sum_x x\,P(X = x) + \sum_y y\,P(Y = y) = E[X] + E[Y]$.
+
+   Si los valores son infinitos, reordenar así las sumas está permitido porque convergen absolutamente: $\sum_{x,y} |x + y|\,P(X = x, Y = y) \le E[|X|] + E[|Y|]$, que es finito. Lo de $aX$ es sacar $a$ como factor común, y la suma de $n$ variables sale por inducción.
+
+!!!att: Lo que la linealidad no dice
+   Vale para **sumas**, no para cualquier operación. En general, $E[XY]$ no es $E[X]\,E[Y]$, ni $E[1/X]$ es $1/E[X]$. En las dos cartas, $E[XY] = \frac{1}{3}(2 + 3 + 6) = \frac{11}{3}$, y no $4$: para el producto, lo que pasa dentro de la tabla sí importa.
+
+### Cuánto dura una espera
+
+Falta el otro ingrediente. Se repite un intento que sale bien con probabilidad $p$, siempre la misma y sin que un intento influya en otro. ¿Cuántos hacen falta para el primer acierto?
+
+La intuición dice que, si se acierta una vez de cada cincuenta, harán falta unos cincuenta intentos. Esta vez la intuición acierta.
+
+!!!teorema:#espera Espera del primer acierto
+   Sea $W$ el número de intentos hasta el primer acierto, incluido este, cuando cada intento acierta con probabilidad $p > 0$ independientemente de los demás. Entonces $P(W = k) = (1 - p)^{k-1} p$, para $k = 1, 2, 3\ldots$, y
+
+   $$E[W] = \frac{1}{p}$$
+
+   Se dice que $W$ tiene **distribución geométrica** de parámetro $p$.
+
+!!!demo: Demostración
+   Que $W = k$ significa fallar $k - 1$ veces y acertar después: de ahí la fórmula de $P(W = k)$.
+
+   Para la esperanza, contamos los intentos de otra manera: el número de intentos es la suma de un $1$ por cada intento **que llega a hacerse**. El intento $k + 1$ se hace si los $k$ primeros han fallado, es decir, si $W > k$, que tiene probabilidad $(1 - p)^k$. En símbolos, como $k = \underbrace{1 + \cdots + 1}_{k}$, al reordenar una suma de términos positivos queda
+
+   $$E[W] = \sum_{k \ge 1} k\, P(W = k) = \sum_{k \ge 0} P(W > k) = \sum_{k \ge 0} (1 - p)^k = \frac{1}{1 - (1 - p)} = \frac{1}{p}$$
+
+   donde la última suma es la de una serie geométrica.
+
+Hay otra forma de verlo, muy útil para recordarlo. Hacemos un intento, que ya cuenta como uno. Con probabilidad $1 - p$ falla, y estamos **exactamente igual que al principio**: lo que queda por esperar vuelve a ser, de media, $E[W]$. Así que $E[W] = 1 + (1 - p)\,E[W]$, y despejando sale $1/p$ ^[Para despejar hay que saber antes que $E[W]$ es finita: la ecuación también la cumpliría $\infty$. Por eso esta es la explicación y la otra, la demostración.].
+
+### El teorema del álbum
+
+Ya está todo. Ahora solo hay que juntarlo, y se tarda menos en hacerlo que en contarlo.
+
+!!!teorema:#album Compras para completar un álbum
+   Si los $n$ cromos son igual de probables en cada compra, y las compras son independientes, el número $T$ de compras hasta tenerlos todos cumple
+
+   $$E[T] = n\left(1 + \frac{1}{2} + \frac{1}{3} + \cdots + \frac{1}{n}\right)$$
+
+!!!demo: Demostración
+   Sea $T_i$ el número de compras que se hacen desde que tenemos $i$ cromos distintos hasta que tenemos $i + 1$. Entonces $T = T_0 + T_1 + \cdots + T_{n-1}$.
+
+   Mientras tenemos $i$ cromos distintos, faltan $n - i$, y cada compra trae uno de los que faltan con probabilidad $p_i = \frac{n - i}{n}$, sean cuales sean los que ya tenemos. Es una espera como la del [[#espera]], de modo que $E[T_i] = \frac{1}{p_i} = \frac{n}{n - i}$.
+
+   Por la linealidad ([[#linealidad]]),
+
+   $$E[T] = \sum_{i=0}^{n-1} \frac{n}{n - i} = n\left(\frac{1}{n} + \frac{1}{n-1} + \cdots + \frac{1}{2} + 1\right)$$
+
+Compara la demostración con la idea del principio: es la misma, frase por frase. La teoría no ha añadido otra idea. Ha añadido la **garantía** de que los dos pasos que dábamos por buenos (cada espera dura $1/p$, y las medias se pueden sumar) lo son de verdad.
+
+### ¿Y eso cuánto es?
+
+La suma $H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ se llama **número armónico**. No tiene una fórmula más corta, pero se sabe muy bien cómo crece.
+
+!!!proposicion:#armonico Tamaño de los números armónicos
+   Para todo $n \ge 1$ se cumple $\ln(n + 1) \le H_n \le 1 + \ln n$. Por tanto, el número esperado de compras crece como $n \ln n$.
+
+!!!demo: Demostración
+   Los sumandos de $H_n$ son las áreas de unos rectángulos de base $1$ y alturas $1, \frac{1}{2}, \ldots, \frac{1}{n}$. Colocados sobre los intervalos $[k, k+1]$ quedan por encima de la curva $1/x$, así que $H_n \ge \int_1^{n+1} \frac{dx}{x} = \ln(n + 1)$. Colocados sobre $[k - 1, k]$, los de $k \ge 2$ quedan por debajo, así que $H_n \le 1 + \int_1^n \frac{dx}{x} = 1 + \ln n$.
+
+:::pieza funcion f="1/x" g="1/floor(x)" x=1..12 y=0..1.1
+
+En la figura, la curva y los rectángulos que la cubren por encima. Lo que sobra entre unos y otra se va estabilizando: $H_n - \ln n$ tiende a un número, la **constante de Euler**, $\gamma \approx 0.5772$. De ahí sale una aproximación excelente para hacer cuentas a mano:
+
+$$E[T] \approx n \ln n + 0.5772\, n + \tfrac{1}{2}$$
+
+### Contar sin ordenar
+
+La linealidad tiene un uso todavía más llamativo. ¿Cuántos cromos **distintos** tendremos tras $k$ compras? Calcular la distribución de ese número es complicado. Su media, no, si hacemos la pregunta cromo a cromo.
+
+!!!proposicion:#distintos Cromos distintos tras $k$ compras
+   Tras $k$ compras, el número $D_k$ de cromos distintos cumple $E[D_k] = n\left(1 - \left(1 - \frac{1}{n}\right)^k\right)$.
+
+!!!demo: Demostración
+   Para cada cromo $j$, sea $I_j$ la variable que vale $1$ si el cromo $j$ ha salido en alguna de las $k$ compras, y $0$ si no. Entonces $D_k = I_1 + \cdots + I_n$: contar es sumar unos.
+
+   La esperanza de una variable así es la probabilidad de que valga $1$: $E[I_j] = 1 \cdot P(I_j = 1) + 0 \cdot P(I_j = 0)$. El cromo $j$ falta en todas las compras con probabilidad $\left(1 - \frac{1}{n}\right)^k$, luego $E[I_j] = 1 - \left(1 - \frac{1}{n}\right)^k$. Sumando los $n$, que son todos iguales, sale la fórmula.
+
+Aquí las variables $I_j$ **sí** se influyen: tras una sola compra, si una vale $1$, todas las demás valen $0$. No ha hecho falta pensar en ello ni un momento. Este truco, escribir un recuento como suma de unos y ceros (**variables indicadoras**), volverá a aparecer en todo el libro.
+
+## Verificar
+
+Un teorema demostrado no necesita que lo confirme un ordenador. Entonces, ¿para qué verificar? Por dos razones. Primera, porque nosotros sí nos equivocamos, al demostrar y al programar, y es muy raro que las dos cosas fallen de la misma manera. Segunda, porque así se ve **de qué depende** el resultado: basta con romper una hipótesis y mirar.
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la fórmula frente a la simulación
+   Para varios tamaños de álbum, la media de $4000$ simulaciones junto a $n H_n$. El primero, $n = 6$, es el de tirar un dado hasta ver todas sus caras.
+
+   ~~~~ Julia live
+   using Printf
+   Random.seed!(11)
+   println("    n    simulación     n·Hₙ")
+   for n in (6, 10, 25, 50, 100, 200)
+       simulada = mean(repetir(() -> compras_album(n), 4000))
+       @printf("%5d %12.1f %10.1f\n", n, simulada, compras_esperadas(n))
+   end
+   ~~~~
+
+!!!code: Pruébalo: un álbum concreto y su curva esperada
+   Tres álbumes, cromo a cromo, y encima la curva de la proposición sobre los cromos distintos. La curva explica lo que se nota al jugar: sube deprisa y luego se resiste.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   curva = plot(0:300, k -> distintos_esperados(50, k);
+                linewidth = 3, color = :firebrick,
+                label = "media, según la fórmula",
+                xlabel = "compras", ylabel = "cromos distintos",
+                xlims = (0, 300), legend = :bottomright)
+   for album in 1:3
+       plot!(curva, [0; completar_album(50)], 0:50;
+             seriestype = :steppost, color = :steelblue, alpha = 0.6,
+             label = album == 1 ? "tres álbumes" : "")
+   end
+   curva
+   ~~~~
+
+### Romper una hipótesis: un cromo raro
+
+El teorema pide que todos los cromos sean igual de probables. ¿Y si la editorial imprime uno **diez veces menos** que los demás?
+
+!!!code: Pruébalo: un solo cromo difícil
+   Un cromo tiene la décima parte de probabilidad que cada uno de los otros $49$.
+
+   ~~~~ Julia live
+   Random.seed!(8)
+   pesos = [0.1; ones(49)]                    # uno raro y 49 normales
+   probabilidades = pesos / sum(pesos)
+
+   con_raro = repetir(() -> compras_album(50; probabilidades), 5000)
+   @printf("Todos iguales, según la fórmula: %.1f\n", compras_esperadas(50))
+   @printf("Con un cromo raro, simulado:     %.1f\n", mean(con_raro))
+   @printf("Esperar solo al raro, 1/p:       %.1f\n", 1 / probabilidades[1])
+   ~~~~
+
+Un único cromo raro lleva la media a más del doble. La fórmula ya no sirve, y es útil localizar **dónde** se rompe la demostración. La linealidad sigue valiendo, porque no pedía nada. Lo que falla es la frase «sean cuales sean los que ya tenemos»: ahora la probabilidad de acertar depende de **cuáles** faltan, y no solo de cuántos.
+
+La teoría, aun así, dice algo. Completar el álbum exige, al menos, que salga el cromo raro, y eso ya cuesta $1/p$ compras de media:
+
+!!!proposicion:#raro El cromo más raro manda
+   Si el cromo menos frecuente tiene probabilidad $p$, entonces $E[T] \ge \frac{1}{p}$.
+
+!!!demo: Demostración
+   Sea $W$ la compra en que sale por primera vez ese cromo. El álbum no está completo antes, luego $T \ge W$ siempre, y por tanto $E[T] \ge E[W] = \frac{1}{p}$, por el [[#espera]].
+
+El caso de probabilidades desiguales tiene también una fórmula exacta, menos amable [@schelling1954].
+
+## Resultados
+
+| Para un álbum de $n$ cromos igual de frecuentes | En general | Con $n = 50$ |
+|---|:---:|:---:|
+| Compras esperadas para completarlo | $n H_n \approx n \ln n + 0.58\,n$ | $225$ |
+| Compras esperadas para el último cromo | $n$ | $50$ |
+| Compras esperadas para los cinco últimos | $n H_5 \approx 2.28\,n$ | $114$ |
+| Compras esperadas para la primera mitad | $n(H_n - H_{n/2}) \approx 0.69\,n$ | $34$ |
+| Cromos distintos esperados tras $n$ compras | $n\left(1 - (1 - \frac{1}{n})^n\right) \approx 0.63\,n$ | $32$ |
+
+## De vuelta al álbum
+
+Volvamos a la pregunta con lo que ahora sabemos. Completar un álbum de $50$ cromos cuesta, **de media**, unas $225$ compras: cuatro veces y media los cromos que tiene. Y ese precio está muy mal repartido: los **cinco últimos** cromos se llevan $114$ compras, la mitad de todas.
+
+De ahí sale un consejo práctico. Si la editorial vende cromos sueltos, aunque sean caros, conviene comprar al azar hasta que falten unos pocos y pedir esos: con $45$ cromos conseguidos llevaremos unas $111$ compras, y las cinco que faltan pasan de costar $114$ a costar $5$.
+
+También hay que decir lo que **no** hemos contestado. $225$ es una media, y nuestro álbum es uno solo. En el histograma del principio, más de la mitad de los álbumes se completa antes de las $225$ compras, y alrededor de uno de cada nueve pasa de $300$. Cuánto se puede apartar un caso de su media es otra pregunta, y será el tema de [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html).
+
+## Más allá del álbum
+
+El álbum es un disfraz. Debajo hay una situación muy común: **se recogen cosas al azar hasta tenerlas todas**.
+
+- **Probar un programa con entradas al azar.** Si tiene $n$ comportamientos igual de probables, para verlos todos hacen falta unas $n \ln n$ pruebas, y no $n$. Si uno es muy raro, manda él: es el cromo difícil, y puede ser justo donde está el error.
+- **Repartir peticiones entre servidores.** Si cada petición va a uno de $n$ servidores al azar, ¿cuántas llegan antes de que ninguno esté sin trabajo? La misma cuenta.
+- **Encuestas y muestreos.** Para encontrar al menos a una persona de cada uno de $n$ grupos igual de numerosos, preguntando al azar, ya sabemos cuánto hay que preguntar.
+
+El problema tiene nombre propio, el **problema del coleccionista** (*coupon collector*), y una colección larga de aplicaciones en ingeniería [@boneh1997].
+
+### Cambiar cromos con amigos
+
+En la vida real nadie completa un álbum solo. Si varias personas compran juntas y se cambian los repetidos, el grupo necesita una copia de cada cromo por persona. ¿Sale más barato?
+
+!!!code: Pruébalo: la amistad, en compras
+   `compras_grupo(n, personas)` cuenta las compras de **todo el grupo** hasta que cada persona tiene su álbum completo.
+
+   ~~~~ Julia live
+   Random.seed!(21)
+   println("personas   compras de cada una")
+   for personas in (1, 2, 3, 5, 10)
+       total = mean(repetir(() -> compras_grupo(50, personas), 3000))
+       @printf("%5d %15.1f\n", personas, total / personas)
+   end
+   ~~~~
+
+Con un solo amigo, cada cual compra unos $60$ cromos menos. {@newman1960} demostraron que, para un grupo de $m$ personas, con $m$ fijo, el total del grupo crece como $n \ln n + (m - 1)\, n \ln \ln n$: el primer álbum paga el término grande, y cada uno de los demás añade solo uno mucho más pequeño. Nuestra demostración no se extiende tal cual a este caso, porque ya no basta con saber cuántos cromos distintos hay; es un buen ejemplo de un problema en el que la simulación llega antes que la teoría.
+
+### Los abrigos cambiados
+
+La linealidad resuelve también problemas que no hablan de esperar.
+
+!!!ejemplo:#abrigos ¿Cuántos se llevan su abrigo?
+   Al salir de una fiesta, $n$ personas toman cada una un abrigo al azar. ¿Cuántas, de media, se llevan el suyo?
+
+   Sea $I_j$ la variable que vale $1$ si la persona $j$ acierta. Como cualquiera de los $n$ abrigos es igual de probable para ella, $E[I_j] = \frac{1}{n}$. El número de aciertos es $I_1 + \cdots + I_n$, y su esperanza, $n \cdot \frac{1}{n} = 1$.
+
+   **Una persona, haya diez invitados o diez mil.** Y las variables se influyen: si todos menos uno han acertado, el último acierta seguro.
+
+## Qué ganamos
+
+Hemos contestado dos veces a la misma pregunta: con una simulación y con un teorema. No sobra ninguna de las dos.
+
+!!!note: Lo que dio la simulación
+   Un número creíble en unos segundos, sin saber nada de probabilidad. La pista de que el coste está al final, que es de donde salió la demostración. Y respuestas aproximadas donde no teníamos fórmula: el cromo raro, los amigos.
+
+!!!note: Lo que dio la teoría
+   - **Todos los álbumes a la vez.** La simulación contesta para $n = 50$; la fórmula, para cualquier $n$, y dice cómo crece.
+   - **El porqué.** No solo $225$, sino de qué está hecho: $50 + 25 + 16.7 + \cdots$, contando desde el último cromo hacia atrás.
+   - **Las condiciones.** Sabemos qué hipótesis hacen falta, y al romper una supimos qué paso dejaba de valer.
+   - **Una herramienta que se queda.** El teorema del álbum sirve para álbumes. La linealidad sirve para todo lo que se pueda partir en trozos y sumar, aunque los trozos se influyan.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: ante un recuento complicado, **pártelo en piezas tan simples que cada una sea evidente, y suma sus medias**. El símbolo $E$, las series y las sumas por filas y columnas son la forma de asegurarse de que esa idea no hace trampas.
+
+## Ejercicios
+
+!!!ejercicio:#ej-dado Todas las caras
+   ¿Cuántas veces hay que tirar un dado, de media, para ver sus seis caras? Escribe una función que lo calcule para un dado de `n` caras, sin usar `armonico` ni `compras_esperadas`.
+
+   ~~~~ Julia live ejercicio
+   function tiradas_esperadas(n)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   tiradas_esperadas(1) ≈ 1            # con una cara, basta una tirada
+   tiradas_esperadas(2) ≈ 3            # una moneda: 1 + 2
+   tiradas_esperadas(6) ≈ 14.7         # un dado
+   ~~~~
+
+   ~~~~ Julia solucion
+   tiradas_esperadas(n) = sum(n / faltan for faltan in 1:n)
+   ~~~~
+
+!!!ejercicio:#ej-ultimos Pedir los que faltan
+   La editorial vende cromos sueltos, y decides comprar al azar hasta que falten `f` cromos de los `n`, y pedir esos `f`. Escribe una función que dé el número esperado de compras **al azar**.
+
+   ~~~~ Julia live ejercicio
+   function compras_hasta_faltar(n, f)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   compras_hasta_faltar(50, 0) ≈ compras_esperadas(50)   # sin pedir ninguno
+   compras_hasta_faltar(50, 50) == 0                     # pidiéndolos todos
+   round(compras_hasta_faltar(50, 5); digits = 1) == 110.8   # el consejo del capítulo
+   ~~~~
+
+   ~~~~ Julia solucion
+   compras_hasta_faltar(n, f) = n * (armonico(n) - armonico(f))
+   ~~~~
+
+!!!ejercicio:#ej-abrigos Los abrigos, simulados
+   Escribe un experimento que reparta `n` abrigos al azar y devuelva cuántas personas aciertan. (Pista: `randperm(n)` da los números del $1$ al $n$ desordenados.) Comprueba después, con `repetir`, que la media es $1$ para varios valores de `n`.
+
+   ~~~~ Julia live ejercicio
+   function aciertos(n)
+       return -1   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   aciertos(1) == 1                                        # una sola persona siempre acierta
+   all(a -> 0 <= a <= 5, repetir(() -> aciertos(5), 200))  # entre 0 y 5
+   !(4 in repetir(() -> aciertos(5), 2000))                # nunca exactamente 4 de 5
+   abs(mean(repetir(() -> aciertos(30), 20_000)) - 1) < 0.05   # la media es 1
+   ~~~~
+
+   ~~~~ Julia solucion
+   aciertos(n) = count(randperm(n) .== 1:n)
+   ~~~~
+
+!!!ejercicio:#ej-sobres Sobres de cinco
+   Los cromos se venden en sobres de cinco, **todos distintos entre sí**. ¿Harán falta más o menos cromos, de media, que comprándolos sueltos? Razónalo primero, simúlalo después, y explica por qué la demostración del [[#album]] no vale tal cual.
+
+!!!ejercicio:#ej-moneda La primera pareja
+   Se tira una moneda $n$ veces. Usa variables indicadoras para calcular cuántas veces, de media, salen dos caras **seguidas** (en CCC hay dos parejas). ¿Dónde se influyen las variables, y por qué no importa?
+
+!!!ejercicio:#ej-iguales Lo mejor es que sean iguales
+   Con dos cromos, de probabilidades $p$ y $1 - p$, demuestra que $E[T] = \frac{1}{p} + \frac{1}{1 - p} - 1$, y que el mínimo se alcanza en $p = \frac{1}{2}$. (Pista: mira qué cromo sale primero.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>

@@ -1,0 +1,230 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Simular en Julia
+
+Para leer este libro no hace falta programar. Para **jugar** con él, un poco. Aquí está lo imprescindible: cómo se escribe un experimento, cómo se repite, qué se mira, y qué errores se cometen. No es un curso de Julia: es lo justo para cambiar los bloques de los capítulos y escribir los tuyos.
+
+## Antes de empezar
+
+Los bloques de las páginas enseñan un resultado guardado. Para cambiarlos y volver a ejecutarlos hay que arrancar el servidor del libro en tu ordenador, y luego basta con pulsar el botón del bloque. En una página, los bloques comparten lo que definen: lo que se crea en uno vale en los siguientes, y conviene ejecutarlos en orden.
+
+También puedes trabajar en un editor. Cada capítulo tiene una **práctica**, un fichero con ejemplos que van más allá del texto, preparado para ejecutarse por trozos.
+
+## Un experimento es una función
+
+El azar básico es `rand`.
+
+!!!code: Pruébalo: las formas de `rand`
+   Ejecútalo varias veces: cambia.
+
+   ~~~~ Julia live
+   println(rand())                       # un número entre 0 y 1
+   println(rand(1:6))                    # un dado
+   println(rand(["cara", "cruz"]))       # uno de una lista
+   println(rand(1:6, 10))                # diez dados
+   println(rand() < 0.3)                 # verdad, el 30 % de las veces
+   ~~~~
+
+La última línea es la que más se usa: **algo que ocurre con probabilidad $p$** es `rand() < p`.
+
+Un experimento es una función sin argumentos que hace algo al azar y **devuelve** lo que ha salido. Si la cuenta es corta, cabe en una línea.
+
+!!!code: Pruébalo: tres experimentos
+   La suma de dos dados; las caras en diez tiradas; las tiradas hasta que sale un seis.
+
+   ~~~~ Julia live
+   suma_de_dos() = rand(1:6) + rand(1:6)
+
+   caras_en_diez() = count(rand() < 0.5 for _ in 1:10)
+
+   function hasta_un_seis()
+       tiradas = 1
+       while rand(1:6) != 6
+           tiradas += 1
+       end
+       return tiradas
+   end
+
+   println(suma_de_dos(), "  ", caras_en_diez(), "  ", hasta_un_seis())
+   ~~~~
+
+`for` repite un número de veces conocido; `while`, mientras se cumpla una condición. `count` cuenta cuántas veces se cumple algo.
+
+## Repetir y mirar
+
+`repetir(experimento, veces)` es de este libro, y está en `Simular.jl`. Devuelve una lista. Fíjate en que se le pasa la función **sin paréntesis**: no el resultado de una vez, sino la receta.
+
+!!!code: Pruébalo: de la lista a la respuesta
+   Una media, una probabilidad y una comparación, con la misma lista.
+
+   ~~~~ Julia live
+   include("Simular.jl")
+   using Statistics
+   tiradas = repetir(hasta_un_seis, 100_000)
+
+   println("primeras:                  ", tiradas[1:12])
+   println("media:                     ", mean(tiradas))
+   println("desviación típica:         ", std(tiradas))
+   println("P(más de 10):              ", mean(tiradas .> 10))
+   println("P(más de 10 | más de 5):   ",
+           mean(tiradas[tiradas .> 5] .> 10))
+   ~~~~
+
+Hay dos trucos en ese bloque:
+
+- El punto de `tiradas .> 10` aplica la comparación **a cada elemento**, y da una lista de verdaderos y falsos. Su media es una proporción, que estima una probabilidad.
+- `tiradas[tiradas .> 5]` se queda con los que cumplen algo. Es una probabilidad condicionada, tal como se define: mirar solo los casos en que ha pasado lo otro.
+
+Si el experimento necesita datos, se envuelve en una función sin nombre: `() -> ...`.
+
+!!!code: Pruébalo: un experimento con un parámetro
+   La probabilidad de que salga al menos un seis, según el número de dados.
+
+   ~~~~ Julia live
+   hay_un_seis(dados) = any(rand(1:6) == 6 for _ in 1:dados)
+   for dados in (1, 2, 4, 8)
+       println(dados, " dados: ",
+               mean(repetir(() -> hay_un_seis(dados), 100_000)))
+   end
+   ~~~~
+
+## ¿Cuántas veces?
+
+Lo que da una simulación tiene un margen de error, y se calcula con los mismos datos: dos veces la desviación típica, dividida entre la raíz del número de repeticiones ([La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html), [Preguntar a mil](../Preguntar_a_Mil/index.html)).
+
+!!!code: Pruébalo: una estimación con su margen
+   Acostúmbrate a no dar nunca una sin la otra.
+
+   ~~~~ Julia live
+   margen(datos) = 2 * std(datos) / sqrt(length(datos))
+   for veces in (100, 10_000, 1_000_000)
+       datos = repetir(hasta_un_seis, veces)
+       println(lpad(veces, 8), " veces: ", round(mean(datos); digits = 3),
+               " ± ", round(margen(datos); digits = 3))
+   end
+   ~~~~
+
+Para una cifra decimal más hacen falta **cien veces** más repeticiones. Diez mil dan dos cifras de confianza; para tres, un millón.
+
+## Dibujar
+
+!!!code: Pruébalo: un histograma y una curva
+   `histogram` dibuja una lista; `plot`, una función o unos puntos; con `!` se añade al dibujo que ya hay.
+
+   ~~~~ Julia live
+   using Plots
+   sumas = repetir(() -> sum(rand(1:6) for _ in 1:10), 50_000)
+   histogram(sumas; bins = 9.5:1:60.5, normalize = :pdf, linecolor = :white,
+             label = "suma de diez dados", xlabel = "suma")
+   m, s = mean(sumas), std(sumas)
+   plot!(x -> exp(-(x - m)^2 / (2s^2)) / (s * sqrt(2π)), 10, 60;
+         linewidth = 3, label = "la campana")
+   ~~~~
+
+`normalize = :pdf` ajusta las alturas para que las barras sumen área $1$, y así se pueden comparar con una densidad. Si los valores son enteros, pon los bordes de las barras en los medios, como `9.5:1:60.5`: si no, algunas barras cogen dos valores, y otras, uno.
+
+## La semilla
+
+Los números de `rand` salen de una cuenta que empieza en una **semilla**. Con `Random.seed!(7)` al principio, todo se repite igual: sirve para que otra persona obtenga lo mismo, y para encontrar un error que aparece a veces. La semilla se pone **una vez**, y fuera del experimento.
+
+!!!code: Pruébalo: el error de la semilla
+   Un dado que siempre saca lo mismo.
+
+   ~~~~ Julia live
+   using Random
+   function dado_estropeado()
+       Random.seed!(7)
+       return rand(1:6)
+   end
+   println("mal:  ", repetir(dado_estropeado, 12))
+   Random.seed!(7)
+   println("bien: ", repetir(() -> rand(1:6), 12))
+   ~~~~
+
+El resto está en [Fabricar azar](../Fabricar_Azar/index.html).
+
+## De una pregunta a un programa
+
+Ante un problema nuevo, el orden que mejor funciona es este:
+
+1. **Escribe qué es una vez.** ¿Qué se hace al azar, en qué orden, y cuándo termina? Si no se puede escribir, el problema no está bien planteado, como en [Elegir una cuerda al azar](../Elegir_una_Cuerda_al_Azar/index.html).
+2. **Decide qué devuelve**: un número, o un verdadero o falso.
+3. **Ejecútalo unas cuantas veces** y mira los resultados uno a uno. Casi todos los errores se ven aquí.
+4. **Pruébalo donde sepas la respuesta**: con un dado, con dos personas, con probabilidad $0$ o $1$.
+5. **Repite** muchas veces, y da la media con su margen.
+
+Un ejemplo. Diez personas dejan su abrigo y se los devuelven al azar. ¿Con qué probabilidad **nadie** recibe el suyo? Una vez: barajar los números del $1$ al $10$. Devuelve: si ninguno está en su sitio.
+
+!!!code: Pruébalo: los abrigos
+   Con una persona, la respuesta es $0$; con dos, $\frac12$. Esas dos líneas son la prueba.
+
+   ~~~~ Julia live
+   function nadie_el_suyo(n)
+       reparto = randperm(n)
+       return all(reparto[i] != i for i in 1:n)
+   end
+   for n in (1, 2, 3, 10, 100)
+       println(lpad(n, 4), " personas: ",
+               mean(repetir(() -> nadie_el_suyo(n), 100_000)))
+   end
+   println("1/e = ", exp(-1))
+   ~~~~
+
+En cuanto hay unas pocas personas, la respuesta casi no depende de cuántas son, y la última línea dice a qué se parece. Es el comienzo de un capítulo.
+
+## Errores corrientes
+
+| Síntoma | Causa |
+|---|---|
+| Todos los resultados son iguales | la semilla está dentro del experimento |
+| `objects of type Int64 are not callable` | se escribió `repetir(dado(), 100)` en lugar de `repetir(dado, 100)` |
+| Una probabilidad mayor que $1$ | se han contado veces y no casos: usa `any` o devuelve verdadero o falso |
+| No termina nunca | un `while` cuya condición no llega a fallar: prueba con un caso fácil |
+| Cambia mucho de una vez a otra | faltan repeticiones, o la variable no tiene varianza finita |
+| `UndefVarError` | falta un `include`, un `using`, o ejecutar un bloque anterior |
+| Va muy lento | haz las cuentas dentro de una función, y no sueltas |
+
+## Las librerías del libro
+
+Cada capítulo tiene la suya, corta y comentada, y se carga con `include("Nombre.jl")`. Leerla es buena idea: las funciones siguen, paso a paso, lo que cuenta el texto. Al pasar el ratón por el nombre de una función en un bloque aparece su explicación.
+
+## Ejercicios
+
+!!!ejercicio:#ej-maximo El mayor de tres
+   Escribe un experimento que tire tres dados y devuelva el mayor.
+
+   ~~~~ Julia live ejercicio
+   function mayor_de_tres()
+       return 1   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   abs(mean(repetir(mayor_de_tres, 200_000)) - 1071 / 216) < 0.02
+   extrema(repetir(mayor_de_tres, 20_000)) == (1, 6)
+   ~~~~
+
+   ~~~~ Julia solucion
+   mayor_de_tres() = maximum(rand(1:6) for _ in 1:3)
+   ~~~~
+
+!!!ejercicio:#ej-estimar Estimar una probabilidad
+   Escribe una función que reciba un experimento que devuelve verdadero o falso y un número de veces, y dé la proporción de verdaderos y su margen (el de «¿Cuántas veces?»), como una pareja.
+
+   ~~~~ Julia live ejercicio
+   function estimar(experimento, veces)
+       return (0.0, 0.0)   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   estimar(() -> true, 100) == (1, 0)
+   abs(estimar(() -> rand() < 0.2, 100_000)[1] - 0.2) < 0.01
+   0.0024 < estimar(() -> rand() < 0.2, 100_000)[2] < 0.0026
+   ~~~~
+
+   ~~~~ Julia solucion
+   function estimar(experimento, veces)
+       datos = repetir(experimento, veces)
+       return (mean(datos), 2 * std(datos) / sqrt(veces))
+   end
+   ~~~~

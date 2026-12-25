@@ -1,0 +1,342 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Preguntar a mil para saber de millones
+
+Una encuesta pregunta a mil personas y habla en nombre de cuarenta millones. A mucha gente le parece un abuso. En este capítulo veremos de dónde sale ese atrevimiento, qué significa exactamente el «margen de error», y por qué el tamaño del país **no importa**. Y también lo contrario: el error que ninguna fórmula arregla, por muchas personas a las que se pregunte.
+
+## El problema
+
+!!!note: Mil respuestas
+   En un país de cuarenta millones de personas se quiere saber qué proporción apoya una propuesta. Se elige a mil al azar, y $532$ dicen que sí. El informe dice: «apoyo del $53.2\,\%$, con un margen de error de $\pm 3$ puntos y una confianza del $95\,\%$». **¿De dónde sale ese $3$? ¿Haría falta preguntar a más gente en un país más grande? ¿Qué quiere decir «confianza»?**
+
+## La idea
+
+Para saber si una sopa está salada se prueba una cucharada. No hace falta una cucharada mayor si la olla es mayor. Lo que hace falta es **remover bien**.
+
+En la figura, la verdad es el $52\,\%$, y se han hecho cien encuestas. Cada línea es una: el punto es el resultado, y el segmento, su margen de error. En rojo, las que no contienen la verdad.
+
+:::pieza encuesta
+
+Cada encuesta da un número distinto. Casi todas aciertan **con su margen**; unas pocas, no. Con más personas por encuesta, los segmentos se estrechan, y la proporción de fallos **sigue siendo la misma**, alrededor de cinco de cada cien. El margen no promete acertar. Está calculado para fallar cinco veces de cada cien.
+
+!!!observacion: La idea
+   Mil respuestas al azar son mil tiradas de una moneda cuya probabilidad no conocemos. Lo que se aparta la proporción observada de la verdadera **depende de cuántas tiradas se hacen**, y no de lo grande que es la bolsa de donde se sacó la moneda.
+
+## Experimentar
+
+Probemos lo de la olla. Cuatro poblaciones muy distintas, con la misma proporción a favor, el $52\,\%$, y la misma encuesta de mil personas, todas distintas.
+
+!!!code: Pruébalo: un pueblo, una ciudad y un país
+   `encuesta_en(habitantes, favorables, n)` pregunta a `n` personas distintas. Se hacen dos mil encuestas en cada sitio, y se mide cuánto varían.
+
+   ~~~~ Julia live
+   include("Encuestas.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1000)
+   println(" habitantes   media    desviación típica")
+   for habitantes in (2000, 10_000, 1_000_000, 40_000_000)
+       favorables = round(Int, 0.52habitantes)
+       resultados = repetir(2000) do
+           encuesta_en(habitantes, favorables, 1000)
+       end
+       @printf("%11d %8.4f %12.4f\n", habitantes,
+               mean(resultados), std(resultados))
+   end
+   ~~~~
+
+Entre una ciudad de un millón y un país de cuarenta no hay más diferencia que la del propio azar de la simulación: las dos rondan $0.016$. Donde de verdad se nota es en el pueblo de dos mil: preguntar a la mitad de los habitantes es más preciso, y es lógico. Lo que no hay es ninguna **penalización** por ser grande.
+
+¿Y a cuánta gente hay que preguntar?
+
+!!!code: Pruébalo: más personas, menos error
+   Para cada tamaño, la distancia a la verdad que solo superan $5$ de cada $100$ encuestas. En la última columna, multiplicada por $\sqrt{n}$.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   println("personas   margen (puntos)   margen · √n")
+   for n in (100, 400, 1000, 2500, 10_000)
+       errores = abs.(repetir(() -> encuesta(0.52, n), 4000) .- 0.52)
+       margen = quantile(errores, 0.95)
+       @printf("%8d %12.1f %16.2f\n", n, 100margen, margen * sqrt(n))
+   end
+   ~~~~
+
+Con mil personas, tres puntos. Es el margen del periódico, y no hemos usado ninguna fórmula. La última columna, casi constante, dice cuál es.
+
+## La teoría
+
+### Estimar con margen
+
+!!!def:#intervalo Intervalo de confianza
+   Un **intervalo de confianza** del $95\,\%$ para un número desconocido $p$ es un intervalo **calculado con los datos** que, sea cual sea $p$, lo contiene con probabilidad $0.95$ (al menos).
+
+La definición esconde una trampa de lenguaje. Lo que es aleatorio es **el intervalo**, y no $p$, que es un número fijo aunque no lo sepamos. El $95\,\%$ habla del método: de cada cien intervalos calculados así, unos noventa y cinco contienen la verdad. Es lo que muestra la figura. Del intervalo concreto que tenemos delante, la verdad está dentro o está fuera, y no sabemos cuál de las dos.
+
+!!!teorema:#margen El margen de una encuesta
+   Se pregunta a $n$ personas al azar, de forma independiente, en una población en que la proporción a favor es $p$. Sea $\hat{p}$ la proporción observada. Entonces $E[\hat{p}] = p$, su desviación típica es $\sqrt{\frac{p(1-p)}{n}} \le \frac{1}{2\sqrt{n}}$, y para $n$ grande,
+
+   $$P\left(|\hat{p} - p| \le \frac{0.98}{\sqrt{n}}\right) \gtrsim 0.95$$
+
+!!!demo: Demostración
+   $\hat{p}$ es la media de $n$ variables que valen $1$ con probabilidad $p$ y $0$ si no. La media de cada una es $p$, y su varianza, $p - p^2 = p(1 - p)$. La ley de la raíz da la desviación típica de $\hat{p}$. Además $p(1 - p) \le \frac{1}{4}$, porque $\frac{1}{4} - p(1-p) = \left(p - \frac{1}{2}\right)^2 \ge 0$.
+
+   Por el teorema central del límite, $\hat{p}$ está a menos de $1.96$ desviaciones típicas de $p$ con probabilidad cercana a $0.95$. Y $1.96 \cdot \frac{1}{2\sqrt{n}} = \frac{0.98}{\sqrt{n}}$.
+
+Una regla para llevar en el bolsillo: el margen es, más o menos, $\frac{1}{\sqrt{n}}$. Con mil personas, $\frac{1}{31.6} \approx 3\,\%$. Y se responde a la pregunta del problema: en la fórmula está $n$, y **no está el tamaño del país**.
+
+### Una garantía, sin «para $n$ grande»
+
+El teorema anterior se apoya en la campana, que es una aproximación. ¿Es buena con mil? ¿Y con cincuenta? Si hay que **garantizar** algo, hace falta una desigualdad. Tenemos la de Chebyshev, que es muy holgada. Hay otra mucho mejor, y se obtiene con el mismo truco, usado con más astucia.
+
+La desigualdad de Chebyshev salía de aplicar la de Márkov al **cuadrado** de la distancia. ¿Por qué el cuadrado? Porque agranda lo que está lejos. Entonces, nada como una **exponencial**.
+
+!!!teorema:#hoeffding Desigualdad de Hoeffding
+   Sean $X_1, \ldots, X_n$ independientes, con valores entre $0$ y $1$ y media $\mu$. Para todo $\varepsilon > 0$,
+
+   $$P\left(|\overline{X}_n - \mu| \ge \varepsilon\right) \le 2\, e^{-2n\varepsilon^2}$$
+
+!!!demo: Demostración
+   **Un sumando.** Sea $Y = X - \mu$, y sea $s > 0$. Veamos que $E[e^{sY}] \le e^{s^2/8}$. La exponencial es convexa: entre $0$ y $1$ queda por debajo de la recta que une sus extremos, $e^{sx} \le 1 - x + x\,e^s$. Tomando medias, $E[e^{sX}] \le 1 - \mu + \mu e^s$, y por tanto $E[e^{sY}] \le e^{L(s)}$, con $L(s) = -s\mu + \ln(1 - \mu + \mu e^s)$. Se calcula que $L(0) = 0$, $L'(0) = 0$ y $L''(s) = q(1 - q)$, con $q = \frac{\mu e^s}{1 - \mu + \mu e^s}$, un número entre $0$ y $1$. Luego $L'' \le \frac{1}{4}$, y por Taylor, $L(s) \le \frac{s^2}{8}$.
+
+   **La suma.** Que la media se pase en $\varepsilon$ es que $Y_1 + \cdots + Y_n \ge n\varepsilon$, o lo que es igual, que $e^{s(Y_1 + \cdots + Y_n)} \ge e^{sn\varepsilon}$. Por la desigualdad de Márkov, y porque la media de un producto de variables independientes es el producto de las medias,
+
+   $$P(\overline{X}_n - \mu \ge \varepsilon) \le \frac{E[e^{sY_1}] \cdots E[e^{sY_n}]}{e^{sn\varepsilon}} \le e^{ns^2/8 - sn\varepsilon}$$
+
+   Vale para cualquier $s > 0$. El mejor es $s = 4\varepsilon$, y da $e^{-2n\varepsilon^2}$. Quedarse corto en $\varepsilon$ tiene la misma cota, y se suman las dos.
+
+Es {@hoeffding1963} en su versión más sencilla. Lo que se gana es enorme: la cota de Chebyshev baja como $\frac{1}{n}$, y esta, **exponencialmente**. No es una aproximación, y no pide conocer nada de las $X_i$, salvo que estén entre $0$ y $1$.
+
+!!!ejemplo:#cuantas ¿A cuántas personas hay que preguntar?
+   Queremos un margen de $3$ puntos, y fallar como mucho $5$ veces de cada $100$.
+
+   | Con… | Hacen falta | Tipo de respuesta |
+   |---|:---:|---|
+   | Chebyshev: $\frac{1}{4n\varepsilon^2} \le 0.05$ | $5556$ | garantizada |
+   | Hoeffding: $2e^{-2n\varepsilon^2} \le 0.05$ | $2050$ | garantizada |
+   | La campana: $\frac{0.98}{\sqrt{n}} \le 0.03$ | $1068$ | aproximada, y muy buena |
+
+### Preguntar sin repetir
+
+En una encuesta de verdad no se pregunta dos veces a la misma persona. Entonces las respuestas no son independientes: si ya han salido muchas a favor, quedan menos. ¿Lo estropea?
+
+!!!proposicion:#sin-repetir Sin repetir es mejor
+   Si se eligen al azar $n$ personas **distintas** de una población de $N$, la varianza de la proporción observada es
+
+   $$V(\hat{p}) = \frac{p(1-p)}{n} \cdot \frac{N - n}{N - 1}$$
+
+!!!demo: Demostración
+   Sea $c$ la covarianza entre las respuestas de dos personas elegidas. Es la misma para cualquier pareja, y no depende de $n$. El truco es imaginar que se pregunta a **todo el país**, $n = N$: entonces no hay azar, y la varianza de la suma es cero. Por la fórmula de la varianza de una suma, con $\sigma^2 = p(1-p)$, $0 = N\sigma^2 + N(N-1)\,c$, y así $c = -\frac{\sigma^2}{N - 1}$.
+
+   Con $n$ personas, la varianza de la suma es $n\sigma^2 + n(n-1)c = n\sigma^2\left(1 - \frac{n-1}{N-1}\right) = n\sigma^2 \cdot \frac{N-n}{N-1}$. Se divide entre $n^2$.
+
+La covarianza es **negativa**, y por eso ayuda. El factor $\frac{N-n}{N-1}$ vale casi $1$ si $N$ es mucho mayor que $n$: con mil personas de un millón, $0.999$. En el pueblo de dos mil vale $\frac{1}{2}$, y la desviación típica baja un $30\,\%$, como en la simulación.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: tres maneras de prometer
+   La probabilidad de que una encuesta se equivoque en más de $3$ puntos, según a cuántas personas pregunta. El eje vertical es logarítmico.
+
+   ~~~~ Julia live
+   Random.seed!(77)
+   personas = 200:200:3000
+   fallan = map(personas) do n
+       mean(abs.(repetir(() -> encuesta(0.5, n), 10_000) .- 0.5) .>= 0.03)
+   end
+
+   plot(personas, n -> 1 / (4n * 0.03^2); label = "Chebyshev",
+        yscale = :log10, ylims = (1e-3, 2), linewidth = 2,
+        xlabel = "personas", ylabel = "probabilidad de fallar",
+        legend = :bottomleft)
+   plot!(personas, n -> 2exp(-2n * 0.03^2); label = "Hoeffding",
+         linewidth = 2)
+   scatter!(personas, max.(fallan, 1e-4); label = "simulación",
+            color = :black)
+   ~~~~
+
+Las dos cotas están por encima de la verdad, como deben. Pero la de Hoeffding tiene **la inclinación correcta**, y la de Chebyshev no.
+
+Falta comprobar los intervalos. Como en la práctica no se conoce $p$, se usa $\hat{p}$ para calcular el margen.
+
+!!!code: Pruébalo: ¿aciertan 95 de cada 100?
+   La proporción de intervalos que contienen la verdad, para varios casos.
+
+   ~~~~ Julia live
+   Random.seed!(95)
+   println("   p      n    aciertan")
+   for (p, n) in ((0.52, 1000), (0.52, 100), (0.1, 1000),
+                  (0.1, 100), (0.01, 100))
+       aciertos = mean(repetir(20_000) do
+           desde, hasta = intervalo_confianza(encuesta(p, n), n)
+           desde <= p <= hasta
+       end)
+       @printf("%5.2f %6d %9.3f\n", p, n, aciertos)
+   end
+   ~~~~
+
+Con mil personas, todo va bien. Con cien se queda algo corto, y en la última fila falla de verdad. Si algo lo apoya el $1\,\%$ y se pregunta a cien personas, más de una de cada tres encuestas no encuentra **a nadie**, y la campana no describe un recuento tan pequeño. Es territorio de Poisson.
+
+### Romper una hipótesis: quien quiere contesta
+
+Los teoremas dicen «al azar». ¿Y si las personas a favor son un poco menos dadas a contestar?
+
+!!!code: Pruébalo: más respuestas, el mismo error
+   La propuesta tiene un $60\,\%$ de apoyo. Contesta el $20\,\%$ de quienes están a favor y el $30\,\%$ de quienes están en contra.
+
+   ~~~~ Julia live
+   Random.seed!(1936)
+   for n in (100, 1000, 10_000, 1_000_000)
+       resultado = encuesta_voluntaria(0.6, n;
+                       contesta_favor = 0.2, contesta_contra = 0.3)
+       @printf("%8d respuestas: %.1f %% ± %.1f\n",
+               n, 100resultado, 98 / sqrt(n))
+   end
+   ~~~~
+
+Con un millón de respuestas se obtiene, con una precisión magnífica, **un número equivocado**. El margen se ha reducido a una décima, alrededor del $50\,\%$, y la verdad es el $60\,\%$. El teorema sigue siendo cierto, pero contesta a otra pregunta: qué opinan **quienes contestan**.
+
+Ocurrió de verdad. En 1936, la revista *Literary Digest* envió unos diez millones de papeletas para predecir las elecciones de Estados Unidos, y recibió más de dos millones, una muestra gigantesca. Anunció la derrota de Roosevelt, que ganó con el $61\,\%$ de los votos. Fallaban la lista de direcciones y, sobre todo, quién se molestó en contestar [@squire1988].
+
+## Resultados
+
+| | En general | Con $1000$ personas |
+|---|:---:|:---:|
+| Desviación típica de $\hat{p}$ | $\sqrt{p(1-p)/n} \le \frac{1}{2\sqrt{n}}$ | $1.6$ puntos |
+| Margen, al $95\,\%$ | $\approx \frac{1}{\sqrt{n}}$ | $3.1$ puntos |
+| Garantía de Hoeffding | $2e^{-2n\varepsilon^2}$ | $4.3$ puntos, al $95\,\%$ |
+| Si no se repiten personas | se multiplica por $\sqrt{\frac{N-n}{N-1}}$ | nada, si $N$ es grande |
+| Si la muestra no es al azar | ninguna garantía | ninguna |
+
+## De vuelta a la encuesta
+
+El $\pm 3$ es $\frac{1}{\sqrt{1000}}$. No depende del país, porque la incertidumbre viene de la **cucharada**, y no de la olla. Para reducirlo a la mitad hay que preguntar a cuatro mil personas, y a un punto, a diez mil. Por eso casi todas las encuestas preguntan a unas mil: es donde deja de compensar.
+
+La **confianza** es una propiedad del método. Significa que, de cada veinte encuestas bien hechas, una se equivoca en más de lo que dice, y no avisa. Si se publican veinte cada mes, lo normal es que alguna sorprenda, y conviene no hacer un titular con ella.
+
+Y el margen solo cuenta el error **del azar**. No incluye a quien no contesta, ni la pregunta mal hecha, ni a quien miente. Remover la sopa es lo difícil, y no lo hace ninguna fórmula.
+
+## Más allá de la encuesta
+
+### Preguntar lo que nadie quiere contestar
+
+Si se pregunta «¿ha hecho usted trampas en un examen?», mucha gente mentirá. Una moneda lo arregla. Cada persona la tira **sin enseñarla**. Si sale cara, contesta la verdad. Si sale cruz, dice que sí, sea lo que sea. Quien dice «sí» no se delata, porque pudo ser la moneda. Y sin embargo, la proporción total se puede despejar: si la verdad es $p$, dirán que sí $\frac{1}{2} + \frac{p}{2}$.
+
+!!!code: Pruébalo: la verdad, protegida por el azar
+   La proporción real es el $30\,\%$. Se comparan dos encuestas a mil personas: una con la moneda, y otra en la que la mitad de quienes hicieron trampas lo niega.
+
+   ~~~~ Julia live
+   Random.seed!(12)
+   function con_moneda(p, n)
+       dicen_si = mean(rand(Bool) ? rand() < p : true for _ in 1:n)
+       return 2dicen_si - 1
+   end
+   mintiendo(p, n) = encuesta(p / 2, n)
+
+   a = repetir(() -> con_moneda(0.3, 1000), 5000)
+   b = repetir(() -> mintiendo(0.3, 1000), 5000)
+   @printf("con moneda:  media %.3f, desviación %.3f\n", mean(a), std(a))
+   @printf("directa:     media %.3f, desviación %.3f\n", mean(b), std(b))
+   ~~~~
+
+La encuesta con moneda varía casi el triple, y acierta de media. La otra es más precisa, y está equivocada. Añadir azar cuesta precisión y compra **sinceridad**. La misma idea protege hoy los datos que recogen los teléfonos y los navegadores.
+
+### El margen de nuestras simulaciones
+
+Una simulación es una encuesta. La población son todas las repeticiones posibles, infinitas, y preguntamos a $n$. Tiene además algo que las encuestas envidian: todo el mundo contesta, y dice la verdad. Desde ahora podemos ponerle a cada media su margen, $1.96\,\frac{s}{\sqrt{n}}$, con $s$ la desviación típica de lo obtenido. Una proporción calculada con cien mil repeticiones tiene un margen de $0.3$ puntos, o menos.
+
+### Aprender de ejemplos
+
+Cuando un programa aprende a reconocer imágenes, se prueba con unas que no había visto. Si acierta el $97\,\%$ de diez mil, ¿cuánto acertará en general? Es la misma pregunta, y la respuesta es la de Hoeffding: a menos de $1.4$ puntos, con una confianza del $95\,\%$. Si las imágenes de prueba se parecen a las del futuro, claro. Otra vez, la olla.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Convencer de que el tamaño del país da igual, que es lo que más cuesta creer. Enseñar qué es la confianza, con cien intervalos a la vista. Y descubrir que el intervalo del libro falla cuando se cuentan cosas raras.
+
+!!!note: Lo que dio la teoría
+   - **La regla del bolsillo.** El margen es $\frac{1}{\sqrt{n}}$.
+   - **Una garantía exponencial.** Hoeffding no aproxima: asegura.
+   - **Un truco con futuro.** Aplicar Márkov a una exponencial, y elegir después la mejor.
+   - **La frontera.** Las fórmulas hablan del azar de elegir a quién se pregunta. De lo demás, nada.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **importa el tamaño de la cucharada, no el de la olla, y nada de eso sirve sin remover**. Una muestra pequeña y al azar vale más que una inmensa y torcida.
+
+## Ejercicios
+
+!!!ejercicio:#ej-tamano ¿A cuántas?
+   Escribe una función que dé el menor número de personas con el que Hoeffding **garantiza** un error menor que `margen`, salvo con probabilidad `riesgo`.
+
+   ~~~~ Julia live ejercicio
+   function personas_necesarias(margen, riesgo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   personas_necesarias(0.03, 0.05) == 2050
+   personas_necesarias(0.01, 0.05) == 18445
+   personas_necesarias(0.03, 0.005) == 3329        # diez veces más seguro
+   ~~~~
+
+   ~~~~ Julia solucion
+   personas_necesarias(margen, riesgo) =
+       ceil(Int, log(2 / riesgo) / (2 * margen^2))
+   ~~~~
+
+   Compara la primera prueba con la tercera. ¿Qué sale más caro, más precisión o más seguridad?
+
+!!!ejercicio:#ej-cero Ninguno de treinta
+   Se prueba un medicamento en `n` personas y **ninguna** tiene efectos secundarios. No se puede concluir que no los tenga. Escribe una función que dé la mayor proporción $p$ para la que un resultado así tendría aún una probabilidad de, al menos, el $5\,\%$.
+
+   ~~~~ Julia live ejercicio
+   function como_mucho(n)
+       return 1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   como_mucho(1) ≈ 0.95
+   abs(como_mucho(30) - 0.095) < 0.001
+   abs(como_mucho(3000) - 0.001) < 0.0001          # la regla del tres: 3/n
+   ~~~~
+
+   ~~~~ Julia solucion
+   como_mucho(n) = 1 - 0.05^(1 / n)
+   ~~~~
+
+!!!ejercicio:#ej-sesgo ¿Qué sale, en realidad?
+   Escribe una función que dé la proporción que se observará, con muchísimas respuestas, si la verdadera es `p` y contestan a favor y en contra con las probabilidades dadas. Es el teorema de Bayes, disfrazado.
+
+   ~~~~ Julia live ejercicio
+   function se_observa(p, contesta_favor, contesta_contra)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   se_observa(0.6, 0.2, 0.3) ≈ 0.5            # el caso del capítulo
+   se_observa(0.6, 0.5, 0.5) ≈ 0.6            # si contestan igual, no hay sesgo
+   se_observa(0.5, 0.1, 0.3) ≈ 0.25
+   ~~~~
+
+   ~~~~ Julia solucion
+   function se_observa(p, contesta_favor, contesta_contra)
+       favor = p * contesta_favor
+       contra = (1 - p) * contesta_contra
+       return favor / (favor + contra)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-sube El apoyo sube dos puntos
+   En enero, una encuesta a mil personas da el $51\,\%$. En febrero, otra da el $53\,\%$. ¿Ha subido el apoyo? Calcula la desviación típica de la **diferencia** de dos encuestas independientes, y di qué margen tiene.
+
+!!!ejercicio:#ej-moneda-doble El precio de la moneda
+   Demuestra que el método de la moneda, para estimar $p$, tiene de media el valor correcto, y calcula su varianza. ¿A cuántas personas hay que preguntar para tener el mismo margen que con una pregunta directa, si nadie mintiera?
+
+!!!ejercicio:#ej-tanques El número de serie más alto
+   Un país fabrica máquinas numeradas del $1$ al $N$. Se capturan $k$ al azar, y el mayor de sus números es $m$. ¿Cómo estimarías $N$? Prueba con $m$, con el doble de la media, y con $m + \frac{m}{k} - 1$, y simula cuál se equivoca menos.
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019"></div>

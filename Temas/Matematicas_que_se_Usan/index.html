@@ -1,0 +1,158 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Matemáticas que se usan
+
+Este apéndice no se lee de corrido. Reúne lo que los capítulos dan por sabido, con una razón breve para cada cosa y el lugar del libro donde hace falta. Quien haya pasado por un primer curso de cálculo y de álgebra lo ha visto casi todo.
+
+## Contar y sumar
+
+### Sumas que aparecen una y otra vez
+
+!!!proposicion:#sumas Cuatro sumas
+   1. $1 + 2 + \cdots + n = \dfrac{n(n+1)}{2}$.
+   2. Si $r \ne 1$, $1 + r + r^2 + \cdots + r^{n-1} = \dfrac{1 - r^n}{1 - r}$.
+   3. Si $|r| < 1$, $\displaystyle\sum_{k=0}^\infty r^k = \frac{1}{1-r}$ y $\displaystyle\sum_{k=1}^\infty k\,r^{k-1} = \frac{1}{(1-r)^2}$.
+   4. $\displaystyle(a + b)^n = \sum_{k=0}^n \binom{n}{k} a^k b^{n-k}$.
+
+!!!demo: Demostración
+   **1.** Escribe la suma dos veces, una al derecho y otra al revés: hay $n$ columnas, y cada una suma $n + 1$.
+
+   **2.** Si $s$ es la suma, $s - rs = 1 - r^n$, porque todo lo demás se cancela.
+
+   **3.** La primera es el límite de la anterior, porque $r^n \to 0$. La segunda es su derivada respecto a $r$.
+
+   **4.** Al multiplicar $n$ paréntesis se elige $a$ o $b$ en cada uno. Hay $\binom{n}{k}$ maneras de elegir $a$ en $k$ de ellos.
+
+La segunda está detrás de doblar la apuesta: $1 + 2 + 4 + \cdots + 2^{n-1} = 2^n - 1$ ([No hay sistema que gane](../No_Hay_Sistema_que_Gane/index.html)). La tercera da la espera del primer acierto ([Completar el álbum](../Completar_el_Album/index.html)). Las maneras de contar están en [Cumpleaños repetidos](../Cumpleanos_Repetidos/index.html).
+
+### Los números armónicos
+
+$H_n = 1 + \frac12 + \frac13 + \cdots + \frac1n$ crece sin límite, muy despacio: se parece a $\ln n + 0.5772$. La razón es que la suma es, casi, el área bajo $\frac{1}{x}$ entre $1$ y $n$. En cambio, $\sum \frac{1}{n^2}$ es finita. Esa diferencia, entre $\frac1n$ y $\frac{1}{n^2}$, decide la ley fuerte de los grandes números.
+
+!!!code: Pruébalo: una crece y la otra no
+   Las dos sumas, hasta $n$.
+
+   ~~~~ Julia live
+   using Printf
+   println("       n       Σ 1/k   ln n + 0.5772     Σ 1/k²")
+   for n in (10, 100, 1000, 100_000)
+       @printf("%8d %11.4f %15.4f %10.5f\n", n,
+               sum(1 / k for k in 1:n), log(n) + 0.5772,
+               sum(1 / k^2 for k in 1:n))
+   end
+   ~~~~
+
+## Exponenciales y logaritmos
+
+### Muchas veces algo pequeño
+
+!!!proposicion:#limite-exponencial Dos hechos sobre $e$
+   1. Para todo $x$ real, $1 - x \le e^{-x}$.
+   2. $\left(1 - \dfrac{x}{n}\right)^n \to e^{-x}$ cuando $n \to \infty$.
+
+!!!demo: Demostración
+   **1.** La función $e^{-x} - 1 + x$ tiene derivada $1 - e^{-x}$, negativa antes de $0$ y positiva después. Su mínimo está en $0$, y vale $0$.
+
+   **2.** Su logaritmo es $n \ln\left(1 - \frac{x}{n}\right)$. Como $\frac{\ln(1 - t)}{-t} \to 1$ cuando $t \to 0$, tiende a $-x$.
+
+En la figura, la recta $1 - x$ y la curva $e^{-x}$. Se tocan en $0$, y cerca de ahí no se distinguen.
+
+:::pieza funcion f="exp(-x)" g="1 - x" x=-1..2 y=-0.5..2
+
+Cada vez que en el libro se intenta algo **muchas veces con poca probabilidad**, aparece la segunda: en Méré, en los cumpleaños, en Poisson.
+
+### Por qué los programas usan logaritmos
+
+Un producto de mil probabilidades es un número tan pequeño que el ordenador lo toma por $0$. Con logaritmos, el producto pasa a ser una suma, $\ln(ab) = \ln a + \ln b$, y no hay problema. Comparar dos productos es comparar dos sumas. Así trabaja [Descifrar un mensaje al azar](../Descifrar_un_Mensaje_al_Azar/index.html).
+
+!!!code: Pruébalo: un producto que desaparece
+   Mil factores de $0.1$.
+
+   ~~~~ Julia live
+   factores = fill(0.1, 1000)
+   println("producto:             ", prod(factores))
+   println("suma de logaritmos:   ", sum(log, factores))
+   ~~~~
+
+## Áreas
+
+### La integral
+
+$\int_a^b f(x)\,dx$ es el área entre la curva y el eje (la que queda por debajo del eje, restando), y se calcula con una primitiva. En probabilidad tiene dos usos. Con una densidad $f$, el área de un trozo es la **probabilidad** de caer en él; y $\int x f(x)\,dx$ es la **media**: cada valor, por lo que pesa ([Elegir una cuerda al azar](../Elegir_una_Cuerda_al_Azar/index.html)).
+
+La regla para casi todo es: donde con valores sueltos hay una suma de $P(X = k)$, con valores continuos hay una integral de $f(x)\,dx$.
+
+### Tres que conviene tener a mano
+
+| Integral | Valor | Cómo |
+|---|---|---|
+| $\int_0^\infty e^{-\lambda x}\,dx$ | $\frac{1}{\lambda}$ | primitiva $-\frac{1}{\lambda}e^{-\lambda x}$ |
+| $\int_0^\infty x\,\lambda e^{-\lambda x}\,dx$ | $\frac{1}{\lambda}$ | por partes |
+| $\int_{-\infty}^\infty e^{-x^2/2}\,dx$ | $\sqrt{2\pi}$ | su cuadrado, en coordenadas polares |
+
+La tercera está hecha en [La campana aparece sola](../La_Campana_Aparece_Sola/index.html). El truco, elevar al cuadrado para ganar una dimensión, vuelve a salir en [Fabricar azar](../Fabricar_Azar/index.html).
+
+## Indicadores
+
+El **indicador** de un suceso $A$ vale $1$ si ocurre y $0$ si no. Parece poca cosa, y es la herramienta más rentable del libro, por dos razones:
+
+$$E[\mathbf{1}_A] = P(A) \qquad\qquad \text{«cuántos»} = \text{suma de indicadores}$$
+
+Para saber cuántas cosas ocurren, de media, se suman sus probabilidades, sean independientes o no. En los programas pasa lo mismo: `mean` de una lista de `true` y `false` es una proporción, y `count` y `sum` los cuentan.
+
+## Matrices
+
+De las matrices se usa casi solo el producto, y casi solo en [Olvidar el principio](../Olvidar_el_Principio/index.html). Si $\pi$ es una fila de probabilidades y $P[x, y]$ la probabilidad de pasar de $x$ a $y$, la fila $\pi P$ tiene en el lugar $y$ la suma $\sum_x \pi(x) P(x, y)$: todas las maneras de llegar a $y$. El producto de matrices **es** la fórmula de la probabilidad total, y $P^n$ suma en todos los caminos de $n$ pasos.
+
+En Julia los vectores son columnas, así que la fila $\pi P$ se escribe `P' * π`, con la matriz traspuesta.
+
+## Las distribuciones del libro
+
+| Distribución | Qué cuenta | Media | Varianza | En Julia |
+|---|---|---|---|---|
+| Indicador, $p$ | si ocurre | $p$ | $p(1-p)$ | `rand() < p` |
+| Binomial, $n$, $p$ | aciertos en $n$ intentos | $np$ | $np(1-p)$ | `count(rand() < p for _ in 1:n)` |
+| Geométrica, $p$ | intentos hasta acertar | $\frac1p$ | $\frac{1-p}{p^2}$ | un bucle `while` |
+| Poisson, $\lambda$ | llegadas en un tiempo | $\lambda$ | $\lambda$ | sumar esperas |
+| Uniforme, $(a, b)$ | un punto cualquiera | $\frac{a+b}{2}$ | $\frac{(b-a)^2}{12}$ | `a + (b - a) * rand()` |
+| Exponencial, $\lambda$ | tiempo hasta una llegada | $\frac1\lambda$ | $\frac{1}{\lambda^2}$ | `randexp() / λ` |
+| Normal, $\mu$, $\sigma$ | sumas de muchas cosas | $\mu$ | $\sigma^2$ | `μ + σ * randn()` |
+| Cauchy | cocientes, reflejos | no tiene | no tiene | `tan(π * (rand() - 0.5))` |
+
+`randexp` y `randn` necesitan `using Random`.
+
+!!!code: Pruébalo: la tabla, comprobada
+   Media y varianza de cien mil valores de cada una. La última fila cambia mucho si se cambia la semilla.
+
+   ~~~~ Julia live
+   include("Simular.jl")
+   using Random, Statistics
+   Random.seed!(1)
+
+   function geometrica(p)
+       intentos = 1
+       while rand() >= p
+           intentos += 1
+       end
+       return intentos
+   end
+   fabricas = [
+       ("binomial 10, 0.3",  () -> count(rand() < 0.3 for _ in 1:10)),
+       ("geométrica 0.25",   () -> geometrica(0.25)),
+       ("uniforme (2, 6)",   () -> 2 + 4rand()),
+       ("exponencial 0.5",   () -> randexp() / 0.5),
+       ("normal 5, 3",       () -> 5 + 3randn()),
+       ("Cauchy",            () -> tan(π * (rand() - 0.5)))]
+   for (nombre, fabrica) in fabricas
+       valores = repetir(fabrica, 100_000)
+       @printf("%-18s media %9.3f   varianza %14.3f\n", nombre,
+               mean(valores), var(valores))
+   end
+   ~~~~
+
+## Tamaños
+
+- $a_n \sim b_n$ quiere decir que $\frac{a_n}{b_n} \to 1$: acaban siendo del mismo tamaño, aunque la diferencia crezca.
+- «Del orden de $\frac{1}{\sqrt n}$» quiere decir que se parece a una constante por $\frac{1}{\sqrt n}$. En una gráfica con los dos ejes logarítmicos se acerca a una recta de pendiente $-\frac12$.
+- Una caída **exponencial**, como $e^{-n}$, es una recta si solo es logarítmico el eje vertical. Gana siempre a cualquier potencia.
+
+Mirar una gráfica con los ejes adecuados es, muchas veces, media demostración.

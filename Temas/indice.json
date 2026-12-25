@@ -1,0 +1,165 @@
+{
+ "descripcion": "El ÍNDICE del libro: partes y capítulos, en orden. La sección «Contenido» de la portada se genera desde aquí (herramientas/indice/indice.jl; en el panel, página «Contenido»).",
+ "partes": [
+  {
+   "titulo": "Introducción",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Introduccion",
+     "titulo": "Introducción",
+     "descripcion": "Dos listas de tiradas, una de verdad y otra inventada: el libro entero en pequeño, qué te vas a encontrar, por qué está cada cosa y cómo leerlo",
+     "numerado": false
+    }
+   ]
+  },
+  {
+   "titulo": "Parte I · Poner números al azar",
+   "capitulos": [
+    {
+     "carpeta": "La_Apuesta_de_Mere",
+     "titulo": "La apuesta del caballero de Méré",
+     "descripcion": "¿Un seis en cuatro tiradas o un doble seis en veinticuatro? El espacio muestral, los axiomas y el truco de contar lo contrario",
+     "numerado": true
+    },
+    {
+     "carpeta": "Cumpleanos_Repetidos",
+     "titulo": "Cumpleaños repetidos",
+     "descripcion": "Por qué bastan veintitrés personas: contar sin equivocarse, parejas y la aproximación exponencial",
+     "numerado": true
+    },
+    {
+     "carpeta": "Un_Positivo_que_Casi_Nunca_lo_Es",
+     "titulo": "Un positivo que casi nunca lo es",
+     "descripcion": "Un test muy bueno y una enfermedad rara: probabilidad condicionada, independencia y el teorema de Bayes",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte II · Medir el azar",
+   "capitulos": [
+    {
+     "carpeta": "Completar_el_Album",
+     "titulo": "Completar el álbum",
+     "descripcion": "¿Cuántos cromos hay que comprar? Variables aleatorias, esperanza y su linealidad: partir lo complicado en trozos fáciles",
+     "numerado": true
+    },
+    {
+     "carpeta": "La_Misma_Media_Distinto_Riesgo",
+     "titulo": "La misma media, distinto riesgo",
+     "descripcion": "¿Una apuesta grande o cien pequeñas? Varianza, covarianza y la ley de la raíz de n: el azar independiente se cancela",
+     "numerado": true
+    },
+    {
+     "carpeta": "Elegir_una_Cuerda_al_Azar",
+     "titulo": "Elegir una cuerda al azar",
+     "descripcion": "Una pregunta con tres respuestas: el azar continuo, la densidad, el cambio de variable y la aguja de Buffon",
+     "numerado": true
+    },
+    {
+     "carpeta": "El_Autobus_que_Siempre_Tarda",
+     "titulo": "El autobús que siempre tarda",
+     "descripcion": "Pasan cada diez minutos y esperas diez, no cinco: el proceso de Poisson, la exponencial y el sesgo de inspección",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte III · Mucho azar da orden",
+   "capitulos": [
+    {
+     "carpeta": "Por_que_Funciona_Simular",
+     "titulo": "Por qué funciona simular",
+     "descripcion": "Por qué las medias se asientan, y cuándo no: las leyes de los grandes números y la rebelde distribución de Cauchy",
+     "numerado": true
+    },
+    {
+     "carpeta": "La_Campana_Aparece_Sola",
+     "titulo": "La campana aparece sola",
+     "descripcion": "La misma forma en todas partes: la distribución normal y el teorema central del límite, con una demostración que se entiende",
+     "numerado": true
+    },
+    {
+     "carpeta": "Preguntar_a_Mil",
+     "titulo": "Preguntar a mil para saber de millones",
+     "descripcion": "Cuánta gente hace falta para un ±3 %: desigualdad de Hoeffding, intervalos de confianza y lo que ninguna fórmula arregla",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte IV · Azar con memoria",
+   "capitulos": [
+    {
+     "carpeta": "La_Ruina_del_Jugador",
+     "titulo": "La ruina del jugador",
+     "descripcion": "De euro en euro o todo de golpe: el paseo aleatorio, el método del primer paso y el teorema de Pólya",
+     "numerado": true
+    },
+    {
+     "carpeta": "Olvidar_el_Principio",
+     "titulo": "Olvidar el principio",
+     "descripcion": "La página más importante de la web: cadenas de Márkov, distribución estacionaria y convergencia por acoplamiento",
+     "numerado": true
+    },
+    {
+     "carpeta": "No_Hay_Sistema_que_Gane",
+     "titulo": "No hay sistema que gane",
+     "descripcion": "Doblar la apuesta al perder: martingalas, tiempos de parada y el teorema de parada opcional",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte V · El azar como herramienta",
+   "capitulos": [
+    {
+     "carpeta": "Fabricar_Azar",
+     "titulo": "Fabricar azar",
+     "descripcion": "De dónde saca los dados un ordenador: generadores, la transformada inversa y el método de rechazo",
+     "numerado": true
+    },
+    {
+     "carpeta": "Calcular_Tirando_Dados",
+     "titulo": "Calcular tirando dados",
+     "descripcion": "El volumen de una bola en dimensión diez: el método de Montecarlo y las maneras de quitarle azar",
+     "numerado": true
+    },
+    {
+     "carpeta": "Descifrar_un_Mensaje_al_Azar",
+     "titulo": "Descifrar un mensaje al azar",
+     "descripcion": "Un texto cifrado y demasiadas claves: el algoritmo de Metropolis y el balance detallado",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Apéndices",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Matematicas_que_se_Usan",
+     "titulo": "Matemáticas que se usan",
+     "descripcion": "Conjuntos, sumas, series, exponenciales e integrales: lo justo, con el sitio del libro en que hace falta",
+     "numerado": true,
+     "letra": "A"
+    },
+    {
+     "carpeta": "Simular_en_Julia",
+     "titulo": "Simular en Julia",
+     "descripcion": "Lo imprescindible de Julia para leer, cambiar y escribir los experimentos del libro",
+     "numerado": true,
+     "letra": "B"
+    },
+    {
+     "carpeta": "Que_Anade_la_Medida",
+     "titulo": "Qué añade la teoría de la medida",
+     "descripcion": "Qué se ha dado por bueno en este libro, por qué hace falta más, y qué se gana al dar el paso",
+     "numerado": true,
+     "letra": "C"
+    }
+   ]
+  }
+ ]
+}

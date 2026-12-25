@@ -1,0 +1,356 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# La apuesta del caballero de Méré
+
+En 1654, Blaise Pascal y Pierre de Fermat se escribieron varias cartas sobre juegos de dados. De ellas suele decirse que nació la teoría de la probabilidad. Este capítulo parte de una de las preguntas que discutieron, porque tiene todo lo que hace falta para empezar: un juego sencillo, un razonamiento que suena bien y es falso, y una idea muy corta que lo arregla.
+
+!!!note: Si empiezas por aquí
+   Este capítulo sigue la ruta de todos los demás: un problema, una idea, un experimento, la teoría que lo explica, y vuelta al problema. La [Introducción](../Introduccion/index.html) cuenta por qué, y qué hay en cada parte del libro.
+
+   Los bloques de código se pueden cambiar y volver a ejecutar. No hace falta saber programar para leer el libro, y el apéndice [Simular en Julia](../Simular_en_Julia/index.html) cuenta lo imprescindible.
+
+## El problema
+
+!!!note: Dos apuestas que parecen iguales
+   **La primera.** Tiras un dado cuatro veces. Ganas si sale **algún seis**.
+
+   **La segunda.** Tiras dos dados a la vez, veinticuatro veces. Ganas si sale **algún doble seis**.
+
+   En las dos se juega lo mismo contra lo mismo. **¿Te conviene jugar? ¿A cuál?**
+
+Hay un razonamiento que tienta a cualquiera. En una tirada, el seis sale una vez de cada $6$; en cuatro tiradas habrá $4$ oportunidades de $6$, es decir, $\frac{4}{6}$. El doble seis sale una vez de cada $36$; en veinticuatro tiradas, $\frac{24}{36}$. Son la misma fracción, dos tercios. Las dos apuestas serían iguales, y las dos muy buenas.
+
+Antoine Gombaud, conocido como el caballero de Méré, sostenía que la primera es ventajosa y la segunda no, y le parecía un escándalo: la aritmética se contradecía [@ore1960]. ¿Quién se equivoca?
+
+## La idea
+
+Juega unas cuantas partidas de cada apuesta. Fíjate en los dados de la última partida, y no solo en si has ganado.
+
+:::pieza mere
+
+Con veinte partidas no se puede decir nada. Con miles, las dos líneas se asientan, y ninguna lo hace en dos tercios: las dos se quedan muy cerca de la mitad, una un poco por encima y la otra un poco por debajo.
+
+Algo falla en el razonamiento, y los dados lo enseñan. De vez en cuando salen **dos** seises en la misma partida. En la cuenta de las oportunidades, esa partida se cuenta dos veces; en la realidad se gana una sola. Las oportunidades **se solapan**, y sumarlas exagera.
+
+Se podría intentar descontar los solapes, con cuidado. Hay un camino mejor.
+
+!!!observacion: La idea
+   Hay muchas maneras de ganar: un seis en la primera, o en la tercera, o en la segunda y en la cuarta… Pero **solo hay una manera de perder**: que no salga ningún seis. Cuando lo que interesa es complicado, conviene contar **lo contrario**.
+
+## Experimentar
+
+En todo el libro, un **experimento** será una función que hace algo al azar y devuelve lo que ha salido. `repetir(experimento, veces)` lo hace muchas veces y guarda los resultados.
+
+!!!code: Pruébalo: cien mil partidas de cada apuesta
+   `gana_con_un_dado()` juega una partida de la primera apuesta y dice si se ha ganado; `gana_con_dos_dados()`, de la segunda.
+
+   ~~~~ Julia live
+   include("Dados.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1654)
+   primera = repetir(gana_con_un_dado, 100_000)
+   segunda = repetir(gana_con_dos_dados, 100_000)
+
+   println("Un seis en 4 tiradas:        ", mean(primera))
+   println("Un doble seis en 24 tiradas: ", mean(segunda))
+   ~~~~
+
+`mean` hace la media, y la media de una lista de aciertos y fallos es la **proporción de aciertos**. La primera apuesta se gana algo más de la mitad de las veces, y la segunda, algo menos. Méré tenía razón en los hechos.
+
+¿Cuántas tiradas harían falta para que la segunda fuera ventajosa? Preguntemos a la simulación, para cada número de tiradas.
+
+!!!code: Pruébalo: ¿cuántas tiradas hacen falta?
+   La proporción de partidas ganadas según el número de tiradas. Los puntos son simulaciones, y la línea discontinua, el razonamiento de las oportunidades.
+
+   ~~~~ Julia live
+   Random.seed!(7)
+   tiradas = 0:2:60
+   ganadas = [mean(repetir(() -> gana_con_dos_dados(n), 20_000))
+              for n in tiradas]
+
+   scatter(tiradas, ganadas; label = "simulación", ylims = (0, 1.05),
+           xlabel = "tiradas de los dos dados",
+           ylabel = "proporción de partidas ganadas",
+           legend = :topleft)
+   plot!(n -> min(n / 36, 1), 0, 60; linestyle = :dash,
+         color = :firebrick, label = "n / 36")
+   hline!([0.5]; color = :gray, label = "")
+   ~~~~
+
+Al principio, las dos cosas coinciden. Con pocas tiradas casi no hay solapes, y sumar oportunidades es una buena aproximación. Después se separan. La recta diría que con $36$ tiradas se gana **siempre**, y es evidente que no: se puede tener mala suerte treinta y seis veces. La curva verdadera se dobla, y se acerca a $1$ sin llegar. ¿Qué curva es?
+
+## La teoría
+
+### Decir qué puede pasar
+
+Lo primero es una lista de todo lo que puede ocurrir.
+
+!!!def:#espacio Espacio muestral, suceso y probabilidad
+   El **espacio muestral** $\Omega$ es el conjunto de los resultados posibles de un experimento. Un **suceso** es un subconjunto de $\Omega$: el de los resultados en los que ocurre algo. Una **probabilidad** asigna a cada suceso $A$ un número $P(A)$ de modo que
+
+   1. $P(A) \ge 0$;
+   2. $P(\Omega) = 1$;
+   3. si $A_1, A_2, \ldots$ es una lista, finita o infinita, de sucesos que no pueden ocurrir a la vez dos a dos, $P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots$.
+
+Esas tres condiciones son los **axiomas** de Kolmogórov. Parecen muy abstractas, y son lo que cumple cualquier **proporción**: en cien mil partidas, la proporción de las que tienen cierta propiedad no es negativa, la del total es $1$, y si dos propiedades son incompatibles, sus proporciones se suman. Los axiomas dicen: una probabilidad es algo que se comporta como una proporción.
+
+Fíjate en la condición de la tercera: **que no puedan ocurrir a la vez**. Es la que se saltaba el razonamiento de las oportunidades.
+
+En los juegos de azar hay además una simetría que lo decide todo.
+
+!!!proposicion:#laplace Resultados igual de probables
+   Si $\Omega$ es finito y todos sus resultados tienen la misma probabilidad, entonces $P(A) = \dfrac{\text{número de resultados de } A}{\text{número de resultados de } \Omega}$.
+
+!!!demo: Demostración
+   Si hay $m$ resultados con la misma probabilidad $q$, por los axiomas segundo y tercero $mq = 1$, luego $q = \frac{1}{m}$. Un suceso con $k$ resultados tiene probabilidad $k \cdot \frac{1}{m}$.
+
+Para cuatro tiradas de un dado, un resultado es una lista de cuatro números, como $(2, 6, 1, 6)$. Hay $6 \cdot 6 \cdot 6 \cdot 6 = 1296$, y si el dado es equilibrado y las tiradas no se influyen, ninguna tiene ventaja sobre otra.
+
+### Lo que sale gratis de los axiomas
+
+!!!proposicion:#propiedades Tres reglas
+   Para sucesos cualesquiera $A$ y $B$:
+
+   - **Lo contrario.** $P(A^c) = 1 - P(A)$, donde $A^c$ es que no ocurra $A$.
+   - **La unión.** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+   - **La cota de la suma.** $P(A_1 \cup \cdots \cup A_n) \le P(A_1) + \cdots + P(A_n)$.
+
+!!!demo: Demostración
+   $A$ y $A^c$ no pueden ocurrir a la vez, y entre los dos son todo $\Omega$. Por los axiomas, $P(A) + P(A^c) = 1$.
+
+   $A \cup B$ se parte en dos trozos sin solape: $A$, y lo de $B$ que no está en $A$. A su vez, $B$ se parte en lo que está en $A$ y lo que no. Así que $P(A \cup B) = P(A) + P(B \setminus A)$ y $P(B) = P(A \cap B) + P(B \setminus A)$. Restando sale la fórmula.
+
+   De ella, $P(A \cup B) \le P(A) + P(B)$, porque $P(A \cap B) \ge 0$. Añadiendo los sucesos de uno en uno se llega a $n$.
+
+La tercera regla rescata el razonamiento de Méré, puesto en su sitio. Sumar las oportunidades **no da la probabilidad, sino un tope**: la de ganar en cuatro tiradas es, *como mucho*, $\frac{4}{6}$. El tope es bueno cuando los solapes son raros, y por eso la recta y la curva coincidían al principio.
+
+### Contar lo contrario
+
+!!!teorema:#al-menos-uno Al menos una vez
+   Se hacen $n$ intentos independientes, y en cada uno se acierta con probabilidad $p$. La probabilidad de acertar **al menos una vez** es
+
+   $$1 - (1 - p)^n$$
+
+«Independientes» significa que el resultado de unos no cambia las probabilidades de los otros. Entonces la probabilidad de que ocurran todas las cosas de una lista es el **producto** de sus probabilidades. Con los dados se ve contando: hay $5$ caras que no son un seis, y $5 \cdot 5 \cdot 5 \cdot 5$ listas de cuatro sin ningún seis. En [Un positivo que casi nunca lo es](../Un_Positivo_que_Casi_Nunca_lo_Es/index.html) definiremos esto con más cuidado.
+
+!!!demo: Demostración
+   Lo contrario de acertar al menos una vez es fallar los $n$ intentos. Cada fallo tiene probabilidad $1 - p$ y, como son independientes, fallarlos todos tiene probabilidad $(1 - p)^n$. Se aplica la regla de lo contrario.
+
+Para las dos apuestas,
+
+$$1 - \left(\tfrac{5}{6}\right)^4 = \tfrac{671}{1296} \approx 0.5177 \qquad\text{y}\qquad 1 - \left(\tfrac{35}{36}\right)^{24} \approx 0.4914$$
+
+### ¿Por qué la regla de tres engaña?
+
+La regla de las oportunidades decía: si el suceso es seis veces más raro, hacen falta seis veces más tiradas. No está tan lejos de la verdad.
+
+!!!proposicion:#umbral Tiradas para igualar la apuesta
+   El número de intentos con el que la probabilidad de acertar alguna vez llega a $\frac{1}{2}$ es $n = \dfrac{\ln 2}{-\ln(1 - p)}$ (redondeado hacia arriba), y cumple $\dfrac{\ln 2}{p} - \ln 2 \le n \le \dfrac{\ln 2}{p}$ antes de redondear.
+
+!!!demo: Demostración
+   Despejando en $(1 - p)^n = \frac{1}{2}$ sale $n = \frac{\ln 2}{-\ln(1 - p)}$. Para las cotas, $-\ln(1 - p) = \int_{1-p}^{1} \frac{dx}{x}$ es el área bajo $\frac{1}{x}$ en un intervalo de anchura $p$, donde la curva vale entre $1$ y $\frac{1}{1 - p}$. Por tanto $p \le -\ln(1 - p) \le \frac{p}{1 - p}$. Dando la vuelta a las fracciones, $n$ está entre $\ln 2 \cdot \frac{1 - p}{p} = \frac{\ln 2}{p} - \ln 2$ y $\frac{\ln 2}{p}$.
+
+Así que el umbral es, más o menos, $\frac{0.69}{p}$, y la proporción de Méré **casi** se cumple. Con un dado, el umbral exacto es $3.8$, que se redondea a $4$ y deja un poco de ventaja. Con dos dados es $24.6$, y $24$ se queda corto por muy poco. Con $25$ tiradas, la segunda apuesta también sería ventajosa.
+
+## Verificar
+
+### Lo que el teorema predice
+
+La primera apuesta se puede comprobar sin azar, porque los resultados caben en una lista.
+
+!!!code: Pruébalo: los 1296 resultados, uno a uno
+   `resultados(6, 4)` escribe todas las listas de cuatro tiradas. Se cuentan las que tienen algún seis.
+
+   ~~~~ Julia live
+   todos = resultados(6, 4)
+   con_seis = count(tiradas -> 6 in tiradas, todos)
+   sumando = sum(count(==(6), tiradas) for tiradas in todos)
+
+   println("listas posibles:        ", length(todos))
+   println("con algún seis:         ", con_seis)
+   println("fracción:               ", con_seis / length(todos))
+   println("seises que hay en total: ", sumando,
+           "  (fracción ", sumando / length(todos), ")")
+   ~~~~
+
+La última línea es el error, puesto en números. Si en vez de contar **listas con algún seis** se cuentan **seises**, salen los dos tercios de Méré: las listas con dos seises se han contado dos veces, y las de tres, tres ^[Contar seises no es absurdo. Es calcular cuántos seises salen **de media** en cuatro tiradas, que en efecto son $\frac{2}{3}$. Es otra pregunta, y le dedicaremos el capítulo [Completar el álbum](../Completar_el_Album/index.html).].
+
+Para la segunda habría que escribir $36^{24}$ listas, un número de treinta y ocho cifras. Ahí ya no se puede contar: o se simula, o se piensa.
+
+!!!code: Pruébalo: la curva
+   Los puntos de antes, con la fórmula encima.
+
+   ~~~~ Julia live
+   scatter(tiradas, ganadas; label = "simulación", ylims = (0, 1.05),
+           xlabel = "tiradas de los dos dados",
+           ylabel = "probabilidad de ganar", legend = :bottomright)
+   plot!(n -> prob_al_menos_uno(1 / 36, n), 0, 60;
+         linewidth = 2, color = :firebrick, label = "1 − (35/36)ⁿ")
+   vline!([24, 25]; color = :gray, linestyle = :dot, label = "")
+   hline!([0.5]; color = :gray, label = "")
+   ~~~~
+
+### Romper una hipótesis: sin devolver
+
+El teorema necesita que los intentos sean independientes. Cambiemos el dado por **seis cartas** numeradas del uno al seis, y saquemos cuatro **sin devolverlas** a la baraja.
+
+!!!code: Pruébalo: cuatro cartas de seis
+   `randperm(6)` baraja los números del 1 al 6; nos quedamos con los cuatro primeros.
+
+   ~~~~ Julia live
+   Random.seed!(6)
+   gana_con_cartas() = 6 in randperm(6)[1:4]
+   println("Con cartas, sin devolver: ",
+           mean(repetir(gana_con_cartas, 100_000)))
+   println("Con dado:                 ",
+           mean(repetir(gana_con_un_dado, 100_000)))
+   ~~~~
+
+Con cartas se gana **dos tercios** de las veces, justo lo que decía Méré. Ahora los intentos se influyen: si el seis ha salido, no puede volver a salir. Eso rompe el producto, y hace que los sucesos «sale en la primera», «sale en la segunda»… **no puedan ocurrir a la vez**. Es la condición del tercer axioma, y entonces sumar es correcto. El razonamiento no era malo: era el de otro juego.
+
+## Resultados
+
+| | En general | Un seis en $4$ | Doble seis en $24$ |
+|---|:---:|:---:|:---:|
+| Sumar oportunidades (solo un tope) | $np$ | $0.667$ | $0.667$ |
+| Probabilidad de ganar | $1 - (1 - p)^n$ | $0.518$ | $0.491$ |
+| Tiradas para llegar a la mitad | $\approx \frac{0.69}{p}$ | $4$ | $25$ |
+
+## De vuelta a la apuesta
+
+La primera apuesta conviene, y la segunda no. La diferencia con un juego justo es pequeña en las dos: de cada cien partidas se ganan, de media, unas $52$ de la primera y unas $49$ de la segunda.
+
+¿Pudo notar Méré, jugando, que la segunda era desfavorable? Apunta la duda. Para distinguir un $49.1\,\%$ de un $50\,\%$ hacen falta **miles** de partidas: en [La misma media, distinto riesgo](../La_Misma_Media_Distinto_Riesgo/index.html) aprenderemos a calcular cuántas, y con un margen razonable son más de diez mil. Es más verosímil que lo supiera por un cálculo. Y es una buena advertencia sobre lo que se puede aprender mirando y lo que no.
+
+Nos hemos apoyado, además, en algo que no hemos demostrado: que la proporción de partidas ganadas **se acerca** a la probabilidad. Todo este libro se apoya en eso. Lo usaremos con confianza, porque funciona ante nuestros ojos, y lo demostraremos en [Por qué funciona simular](../Por_que_Funciona_Simular/index.html).
+
+## Más allá de los dados
+
+### Lo que casi nunca pasa acaba pasando
+
+El teorema habla de cualquier cosa poco probable que se intenta muchas veces.
+
+- **La crecida de los cien años.** Si cada año hay una probabilidad del $1\,\%$ de una gran inundación, en los $30$ años de una hipoteca la probabilidad de ver alguna es $1 - 0.99^{30} \approx 26\,\%$.
+- **Muchas piezas fiables.** Una máquina con $1000$ piezas, cada una con una probabilidad de fallo de uno entre mil, falla el $63\,\%$ de las veces. Tener buenas piezas no basta.
+- **Buscar hasta encontrar.** Si se prueban veinte hipótesis falsas con un método que se equivoca una vez de cada veinte, la probabilidad de «descubrir» algo es del $64\,\%$.
+
+!!!code: Pruébalo: uno entre $n$, $n$ veces
+   Si algo tiene probabilidad $\frac{1}{n}$ y se intenta $n$ veces, ¿ocurre alguna vez?
+
+   ~~~~ Julia live
+   for n in (2, 6, 36, 1000, 1_000_000)
+       @printf("%8d intentos: %.4f\n", n, prob_al_menos_uno(1 / n, n))
+   end
+   println("1 − 1/e =          ", round(1 - exp(-1); digits = 4))
+   ~~~~
+
+El número se queda quieto en $1 - \frac{1}{e} \approx 0.632$, porque $\left(1 - \frac{1}{n}\right)^n$ tiende a $\frac{1}{e}$. Es una cifra que conviene recordar, y que volverá muchas veces: «uno entre un millón», un millón de veces, ocurre casi dos veces de cada tres.
+
+### El reparto de una partida interrumpida
+
+El otro problema de las cartas fue más difícil. Dos personas juegan a cara o cruz, y se lleva el bote quien gane antes tres tiradas. La partida se interrumpe cuando a una le falta **una** y a la otra **dos**. ¿Cómo se reparte el bote?
+
+Durante siglos se había propuesto repartir según lo **ya jugado**. Pascal y Fermat vieron que solo cuenta lo que **falta**, y Fermat lo resolvió escribiendo un espacio muestral. Como mucho quedan dos tiradas, así que imaginemos que se hacen las dos, aunque una sobre: hay cuatro resultados igual de probables, y la primera persona gana en tres. Le tocan **tres cuartas partes**.
+
+Lo valioso no fue la respuesta, sino la forma de buscarla: hacer la lista de lo que puede pasar, y contar.
+
+## Qué ganamos
+
+!!!note: Lo que dio la simulación
+   Decidir quién tenía razón, en un segundo y sin argumentos. Enseñar la curva que se dobla. Y avisar de que una diferencia pequeña necesita muchas repeticiones para verse.
+
+!!!note: Lo que dio la teoría
+   - **Dónde estaba el error.** No en la aritmética, sino en sumar sucesos que pueden ocurrir a la vez.
+   - **Un truco que se queda.** Para «al menos uno», contar lo contrario.
+   - **La respuesta para cualquier juego.** La misma fórmula sirve para dados, inundaciones y piezas.
+   - **Unas reglas de juego.** Tres axiomas que cumple cualquier proporción, y de los que sale todo lo demás.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **antes de sumar probabilidades, pregunta si las cosas pueden ocurrir a la vez**. Y si pueden, prueba a contar lo contrario.
+
+## Ejercicios
+
+!!!ejercicio:#ej-tiradas ¿Cuántos intentos?
+   Escribe una función que dé el menor número de intentos con el que la probabilidad de acertar alguna vez es, al menos, `objetivo`. (Pista: puedes ir probando $1, 2, 3 \ldots$)
+
+   ~~~~ Julia live ejercicio
+   function intentos_necesarios(p, objetivo)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   intentos_necesarios(1 / 6, 0.5) == 4         # un seis
+   intentos_necesarios(1 / 36, 0.5) == 25       # un doble seis
+   intentos_necesarios(0.01, 0.95) == 299       # algo raro, casi seguro
+   ~~~~
+
+   ~~~~ Julia solucion
+   function intentos_necesarios(p, objetivo)
+       n = 1
+       while prob_al_menos_uno(p, n) < objetivo
+           n += 1
+       end
+       return n
+   end
+   ~~~~
+
+!!!ejercicio:#ej-reparto El reparto del bote
+   Escribe una función que dé la parte del bote que le toca a quien le faltan `a` tiradas para ganar, cuando a su rival le faltan `b`. (Pista de Pascal: imagina **una sola** tirada más, y haz la media de lo que tocaría en cada caso.)
+
+   ~~~~ Julia live ejercicio
+   function parte_del_bote(a, b)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   parte_del_bote(1, 1) ≈ 0.5
+   parte_del_bote(1, 2) ≈ 0.75                  # el caso del capítulo
+   parte_del_bote(1, 3) ≈ 0.875
+   parte_del_bote(2, 3) ≈ 11 / 16
+   ~~~~
+
+   ~~~~ Julia solucion
+   function parte_del_bote(a, b)
+       a == 0 && return 1.0
+       b == 0 && return 0.0
+       return (parte_del_bote(a - 1, b) + parte_del_bote(a, b - 1)) / 2
+   end
+   ~~~~
+
+!!!ejercicio:#ej-galileo El problema de Galileo
+   Al tirar tres dados, $9$ se puede obtener con seis combinaciones ($1+2+6$, $1+3+5$…), y $10$ también con seis. Pero los jugadores decían que el $10$ sale más. Escribe una función que dé la probabilidad de que tres dados sumen `s`, contando con `resultados`.
+
+   ~~~~ Julia live ejercicio
+   function prob_suma(s)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   prob_suma(3) ≈ 1 / 216              # solo 1 + 1 + 1
+   prob_suma(9) ≈ 25 / 216
+   prob_suma(10) ≈ 27 / 216            # tenían razón
+   ~~~~
+
+   ~~~~ Julia solucion
+   function prob_suma(s)
+       todos = resultados(6, 3)
+       return count(tirada -> sum(tirada) == s, todos) / length(todos)
+   end
+   ~~~~
+
+   ¿Qué estaban contando mal quienes esperaban que salieran igual?
+
+!!!ejercicio:#ej-tres-sucesos Tres sucesos
+   Encuentra la fórmula de $P(A \cup B \cup C)$ con las probabilidades de los sucesos, de sus parejas y del trío. Úsala para calcular la probabilidad de sacar algún seis en tres tiradas, y comprueba que coincide con $1 - \left(\frac{5}{6}\right)^3$.
+
+!!!ejercicio:#ej-infinito Un número al azar entre todos
+   Demuestra que no existe una probabilidad sobre $\{1, 2, 3, \ldots\}$ que dé a todos los números la misma. ¿Qué axioma lo impide? Entonces, ¿qué quiere decir quien dice «elige un número cualquiera»?
+
+!!!ejercicio:#ej-newton Lo que preguntó Pepys
+   ¿Qué es más probable: al menos un seis en $6$ tiradas, al menos dos en $12$, o al menos tres en $18$? Simúlalo primero. Después calcula las dos primeras probabilidades. Samuel Pepys se lo preguntó por carta a Isaac Newton.
+
+## Referencias
+
+<div class="referencias" data-lecturas="blitzstein2019,grinstead1997"></div>
