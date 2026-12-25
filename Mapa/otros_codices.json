@@ -146,6 +146,15 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Sistemas_Complejos/index.html#redes_complejas/epidemias_en_redes"
    }
   ],
+  "elegir_una_cuerda_al_azar.densidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "La cuna: el reparto de la logística con r = 4",
+    "capitulo": "Dónde pasa el tiempo",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Donde_Pasa_el_Tiempo/index.html#la_teor%C3%ADa/el_reparto_que_no_se_mueve"
+   }
+  ],
   "fabricar_azar.pseudoaleatorios": [
    {
     "tipo": "mismo",
@@ -153,6 +162,13 @@
     "nombre": "Números pseudoaleatorios",
     "capitulo": "Familiarizándonos con NetLogo",
     "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Familiarizandonos/index.html#centro_de_comandos/trabajando_con_n%C3%BAmeros_n%C3%BAmeros_aleatorios"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Dependencia sensible de las condiciones iniciales",
+    "capitulo": "Un decimal de menos",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Un_Decimal_de_Menos/index.html#la_teor%C3%ADa/una_regla_que_solo_separa"
    }
   ],
   "fabricar_azar.rechazo": [
@@ -269,6 +285,13 @@
     "nombre": "Camino aleatorio",
     "capitulo": "Uso avanzado de listas",
     "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#obteniendo_informaci%C3%B3n_de_agentes"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Teorema de recurrencia de Poincaré",
+    "capitulo": "El gato que vuelve",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/El_Gato_que_Vuelve/index.html#la_teor%C3%ADa/con_infinitos_puntos"
    }
   ],
   "la_ruina_del_jugador.ruina": [
@@ -342,6 +365,13 @@
     "nombre": "Propiedad de Markov",
     "capitulo": "Razonamiento Probabilístico",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Razonamiento_Probabilistico/index.html#razonar_en_el_tiempo/cadenas_de_markov"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "El reparto invariante, con una matriz",
+    "capitulo": "Dónde pasa el tiempo",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Donde_Pasa_el_Tiempo/index.html#verificar/cuando_no_hay_f%C3%B3rmula"
    }
   ],
   "olvidar_el_principio.cadena_regular": [
@@ -360,6 +390,13 @@
     "nombre": "Existencia y unicidad de la medida invariante",
     "capitulo": "Medida invariante asociada a un IFS probabilístico",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/Medida_Invariante_Asociada_a_un_ifs_Probabilistico/index.html#primera_demostraci%C3%B3n_el_operador_de_markov_es_contractivo"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Una regla que mezcla",
+    "capitulo": "El gato que vuelve",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/El_Gato_que_Vuelve/index.html#la_teor%C3%ADa/por_qu%C3%A9_parece_ruido"
    }
   ],
   "olvidar_el_principio.estacionaria": [
@@ -383,6 +420,13 @@
     "nombre": "Medida invariante de un IFS probabilístico",
     "capitulo": "Medida invariante asociada a un IFS probabilístico",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/Medida_Invariante_Asociada_a_un_ifs_Probabilistico/index.html"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Reparto invariante",
+    "capitulo": "Dónde pasa el tiempo",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Donde_Pasa_el_Tiempo/index.html#la_teor%C3%ADa/el_reparto_que_no_se_mueve"
    }
   ],
   "olvidar_el_principio.pagerank": [
@@ -399,6 +443,15 @@
     "nombre": "Centralidad de un nodo",
     "capitulo": "Extendiendo el lenguaje: Profiler, Sonido, SIG, Arrays y Tablas,...",
     "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Extensiones/index.html#algunas_extensiones_desarrolladas_por_el_equipo_de_netlogo/new_netlogo_network_extension_nw"
+   }
+  ],
+  "por_que_funciona_simular.frecuencias": [
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Teorema de equidistribución de Weyl",
+    "capitulo": "Dar vueltas sin repetir",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Dar_Vueltas_sin_Repetir/index.html#la_teor%C3%ADa/y_por_todas_lo_que_le_toca"
    }
   ],
   "por_que_funciona_simular.ley_debil": [
@@ -424,6 +477,13 @@
     "nombre": "Teorema ergódico de Birkhoff",
     "capitulo": "Convergencia del juego del caos a la medida invariante",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/Convergencia_del_Juego_del_Caos_a_la_Medida_Invariante/index.html#una_demostraci%C3%B3n_con_teor%C3%ADa_erg%C3%B3dica_el_teorema_de_elton"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Teorema ergódico de Birkhoff",
+    "capitulo": "Dónde pasa el tiempo",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Donde_Pasa_el_Tiempo/index.html#la_teor%C3%ADa/el_tiempo_de_una_%C3%B3rbita"
    }
   ],
   "preguntar_a_mil.hoeffding": [
@@ -524,6 +584,13 @@
     "nombre": "Conjuntos elementales e independencia en el espacio de códigos",
     "capitulo": "El juego del caos: un algoritmo para generar el atractor de un IFS",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/El_Juego_del_Caos_un_Algoritmo_Para_Generar_el_Atractor_de_u/index.html"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Sin correlación y sin azar",
+    "capitulo": "¿Azar o regla?",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Azar_o_Regla/index.html#la_teor%C3%ADa/por_qu%C3%A9_la_correlaci%C3%B3n_no_ve_nada"
    }
   ],
   "un_positivo_que_casi_nunca_lo_es.probabilidad_total": [
