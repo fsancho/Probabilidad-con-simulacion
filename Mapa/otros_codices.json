@@ -28,6 +28,13 @@
     "nombre": "Método de Monte Carlo",
     "capitulo": "Adversarios e Incertidumbre",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Incertidumbre/index.html#monte_carlo_tree_search"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Las Vegas y Montecarlo",
+    "capitulo": "Un pivote al azar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Un_Pivote_al_Azar/index.html#m%C3%A1s_all%C3%A1_de_la_mediana/dos_clases_de_azar"
    }
   ],
   "calcular_tirando_dados.volumen_bola": [
@@ -40,6 +47,13 @@
    }
   ],
   "completar_el_album.esperanza": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Coste esperado con azar propio",
+    "capitulo": "Un pivote al azar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Un_Pivote_al_Azar/index.html#la_teor%C3%ADa/sumar_parejas"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
@@ -55,6 +69,24 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Fundamentos_Matematicos/index.html#probabilidad_y_estad%C3%ADstica/variables_aleatorias_esperanza_y_varianza"
    }
   ],
+  "completar_el_album.indicadoras": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Sumar parejas (linealidad de la esperanza)",
+    "capitulo": "Un pivote al azar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Un_Pivote_al_Azar/index.html#la_teor%C3%ADa/sumar_parejas"
+   }
+  ],
+  "completar_el_album.linealidad": [
+   {
+    "tipo": "mismo",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Sumar parejas (linealidad de la esperanza)",
+    "capitulo": "Un pivote al azar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Un_Pivote_al_Azar/index.html#la_teor%C3%ADa/sumar_parejas"
+   }
+  ],
   "completar_el_album.variable_aleatoria": [
    {
     "tipo": "mismo",
@@ -62,6 +94,15 @@
     "nombre": "Variable aleatoria",
     "capitulo": "Razonamiento Probabilístico",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Razonamiento_Probabilistico/index.html#el_lenguaje_de_la_probabilidad/variables_aleatorias_y_distribuciones"
+   }
+  ],
+  "cumpleanos_repetidos.problema_cumpleanos": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Familia universal",
+    "capitulo": "Encontrar sin buscar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Encontrar_sin_Buscar/index.html#la_teor%C3%ADa/elegir_al_azar"
    }
   ],
   "descifrar_un_mensaje_al_azar.metropolis": [
@@ -87,6 +128,13 @@
     "nombre": "Templado simulado",
     "capitulo": "Búsqueda por Optimización",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Optimizacion/index.html#templado_simulado/algoritmo"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Búsqueda local",
+    "capitulo": "Casi lo mejor",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Casi_lo_Mejor/index.html#m%C3%A1s_all%C3%A1_de_la_vuelta/sin_garant%C3%ADa_y_mucha_honra"
    }
   ],
   "el_autobus_que_siempre_tarda.paradoja_amistad": [
@@ -117,6 +165,13 @@
    }
   ],
   "la_apuesta_de_mere.al_menos_una_vez": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Repetir para reducir el error",
+    "capitulo": "Dudar un poco",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Dudar_un_Poco/index.html#la_teor%C3%ADa/repetir"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
