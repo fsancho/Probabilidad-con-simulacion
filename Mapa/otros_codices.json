@@ -96,6 +96,15 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Razonamiento_Probabilistico/index.html#el_lenguaje_de_la_probabilidad/variables_aleatorias_y_distribuciones"
    }
   ],
+  "cumpleanos_repetidos.colision_huellas": [
+   {
+    "tipo": "mismo",
+    "libro": "Información y criptografía",
+    "nombre": "La trampa de los cumpleaños",
+    "capitulo": "La huella de un fichero",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Huella_de_un_Fichero/index.html#la_teor%C3%ADa/la_trampa_de_los_cumplea%C3%B1os"
+   }
+  ],
   "cumpleanos_repetidos.problema_cumpleanos": [
    {
     "tipo": "relacionado",
@@ -103,9 +112,32 @@
     "nombre": "Familia universal",
     "capitulo": "Encontrar sin buscar",
     "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Encontrar_sin_Buscar/index.html#la_teor%C3%ADa/elegir_al_azar"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "La trampa de los cumpleaños",
+    "capitulo": "La huella de un fichero",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Huella_de_un_Fichero/index.html#la_teor%C3%ADa/la_trampa_de_los_cumplea%C3%B1os"
+   }
+  ],
+  "cumpleanos_repetidos.regla_raiz_dias": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Método rho de Pollard",
+    "capitulo": "Un candado abierto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Candado_Abierto/index.html#la_teor%C3%ADa/separar_mejor_que_probando"
    }
   ],
   "descifrar_un_mensaje_al_azar.metropolis": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "La letra buena es la que más casa",
+    "capitulo": "La clave que se repite",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Clave_que_se_Repite/index.html#la_teor%C3%ADa/qu%C3%A9_letra_se_ha_sumado"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
@@ -155,6 +187,24 @@
     "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Donde_Pasa_el_Tiempo/index.html#la_teor%C3%ADa/el_reparto_que_no_se_mueve"
    }
   ],
+  "fabricar_azar.moneda_justa": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Cuaderno de un solo uso",
+    "capitulo": "Un secreto perfecto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Secreto_Perfecto/index.html#la_teor%C3%ADa/qu%C3%A9_es_no_decir_nada"
+   }
+  ],
+  "fabricar_azar.periodo_generador": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Período de un registro",
+    "capitulo": "Una máquina de fabricar claves",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Una_Maquina_de_Fabricar_Claves/index.html#la_teor%C3%ADa/cu%C3%A1nto_dura_sin_repetirse"
+   }
+  ],
   "fabricar_azar.pseudoaleatorios": [
    {
     "tipo": "mismo",
@@ -162,6 +212,13 @@
     "nombre": "Números pseudoaleatorios",
     "capitulo": "Familiarizándonos con NetLogo",
     "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Familiarizandonos/index.html#centro_de_comandos/trabajando_con_n%C3%BAmeros_n%C3%BAmeros_aleatorios"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Generador pseudoaleatorio",
+    "capitulo": "Una máquina de fabricar claves",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Una_Maquina_de_Fabricar_Claves/index.html#la_teor%C3%ADa/qu%C3%A9_deber%C3%ADa_querer_decir_parecer_sorteado"
    },
    {
     "tipo": "relacionado",
@@ -347,6 +404,13 @@
    },
    {
     "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Medir con lo ya visto engaña",
+    "capitulo": "La letra que sigue",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Letra_que_Sigue/index.html#verificar/romper_una_hip%C3%B3tesis_contar_con_lo_que_ya_se_ha_visto"
+   },
+   {
+    "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "LLM de juguete: cadena de Markov de orden k",
     "capitulo": "Agentes basados en LLM",
@@ -457,6 +521,13 @@
   "por_que_funciona_simular.ley_debil": [
    {
     "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Lo que pasa casi siempre",
+    "capitulo": "Lo que no se puede encoger",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Lo_que_no_se_Puede_Encoger/index.html#la_teor%C3%ADa/lo_t%C3%ADpico"
+   },
+   {
+    "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "Ley de los grandes números y teorema central del límite",
     "capitulo": "Fundamentos Matemáticos",
@@ -511,6 +582,15 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Metodologia_Experimental/index.html#cu%C3%A1nta_incertidumbre_intervalos_de_confianza"
    }
   ],
+  "preguntar_a_mil.respuesta_aleatorizada": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Sumar sin enseñar",
+    "capitulo": "Que hagan falta tres",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Que_Hagan_Falta_Tres/index.html#la_teor%C3%ADa/sumar_sin_ense%C3%B1ar"
+   }
+  ],
   "preguntar_a_mil.sesgo_respuesta": [
    {
     "tipo": "relacionado",
@@ -555,6 +635,13 @@
    },
    {
     "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "El cuaderno es perfecto",
+    "capitulo": "Un secreto perfecto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Secreto_Perfecto/index.html#la_teor%C3%ADa/qu%C3%A9_es_no_decir_nada"
+   },
+   {
+    "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "Falacia de la tasa base",
     "capitulo": "Razonamiento Probabilístico",
@@ -584,6 +671,20 @@
     "nombre": "Conjuntos elementales e independencia en el espacio de códigos",
     "capitulo": "El juego del caos: un algoritmo para generar el atractor de un IFS",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/El_Juego_del_Caos_un_Algoritmo_Para_Generar_el_Atractor_de_u/index.html"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Con menos partes, nada",
+    "capitulo": "Que hagan falta tres",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Que_Hagan_Falta_Tres/index.html#la_teor%C3%ADa/el_reparto"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Secreto perfecto",
+    "capitulo": "Un secreto perfecto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Secreto_Perfecto/index.html#la_teor%C3%ADa/qu%C3%A9_es_no_decir_nada"
    },
    {
     "tipo": "relacionado",
